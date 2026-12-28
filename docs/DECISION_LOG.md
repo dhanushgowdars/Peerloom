@@ -53,6 +53,13 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D56 | 2026-12-28 | Replacements that keep the original time come first, then open seats before people, then the usual ranking order. The teacher who cancelled is not suggested again. | Working | Keeps the learner's plan, and an open seat needs no answer from anyone. Ranking weights are not used differently. |
 | D57 | 2026-12-28 | A deadlock is retried twice, then reported as `try_again` | Working | The locking order should prevent them, so this is a second line of defence |
 | D58 | 2026-12-28 | Three endpoints were added to the contract: withdraw a swap, keep half a swap, and preview leaving | Working | Section 7 of the roadmap and D37 need them, but the list of endpoints did not have them |
+| D59 | 2026-12-28 | D48 to D58 are accepted | Approved | The owner accepted Phase 3 with them |
+| D60 | 2026-12-28 | Changing a password or email, or deleting an account, needs the current password. A change signs the person out everywhere else and gives this browser a new token. | Working | A stolen session cannot take over the account. There is no email service, so a new address is not checked. That must change before public hosting. |
+| D61 | 2026-12-28 | A session that is still `confirmed` 14 days after it ended becomes `unconfirmed`, which is final. Adds one state to section 7 of the roadmap. | Proposed | Nobody can say for certain what happened, so it is neither completed nor "not held". Conflicting answers stay visible. Stored when someone involved looks, like D55. |
+| D62 | 2026-12-28 | A browser that has signed in to an account before has its own limit on wrong passwords, and ignores the limit shared by everyone else | Working | Strangers could use up the shared limit to block someone. A new browser can still be blocked for up to 15 minutes. |
+| D63 | 2026-12-28 | Deleting an account leaves every space, then erases the name, email, password and sign-ins. Past sessions and history remain as "Former member". It is refused while others depend on the person as their only organiser. A space with nobody else is closed. | Proposed | Other people keep their own learning history, without the identity of the person who left |
+| D64 | 2026-12-28 | Show what is waiting for someone with one read-only count, instead of notifications | Working | The roadmap asks for this in the interface only. Nothing is sent or stored. |
+| D65 | 2026-12-28 | Someone who leaves a space keeps their name in past sessions, for the people who took part | Working | They already knew it. Only deleting the account removes it. |
 
 ## Template for larger decisions
 
