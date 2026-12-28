@@ -15,9 +15,9 @@ log = logging.getLogger("peerloom")
 class Problem(Exception):
     """A refusal that the caller can understand and act on."""
 
-    def __init__(self, status: int, code: str, title: str) -> None:
+    def __init__(self, status: int, code: str, title: str, **extra: Any) -> None:
         super().__init__(title)
-        self.status, self.code, self.title = status, code, title
+        self.status, self.code, self.title, self.extra = status, code, title, extra
 
 
 def not_found() -> Problem:
@@ -42,7 +42,7 @@ def _respond(status: int, code: str, title: str, **extra: Any) -> JSONResponse:
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Problem)
     def problem(_: Request, error: Problem) -> JSONResponse:
-        return _respond(error.status, error.code, error.title)
+        return _respond(error.status, error.code, error.title, **error.extra)
 
     @app.exception_handler(RequestValidationError)
     def invalid(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -62,6 +62,7 @@ def install_error_handlers(app: FastAPI) -> None:
     def database(request: Request, error: DBAPIError) -> JSONResponse:
         state = getattr(error.orig, "sqlstate", None)
         if state in {"40001", "40P01"}:
+            request.state.busy = True  # See app/retry.py
             return _respond(409, "try_again", "Someone else was changing this. Try again.")
         # PostgreSQL's own message can quote the row, so only its codes are logged.
         constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", None)

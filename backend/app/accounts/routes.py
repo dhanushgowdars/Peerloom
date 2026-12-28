@@ -1,9 +1,10 @@
 import uuid
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app import security
+from app import idempotency, security
 from app.accounts import schemas as s
 from app.accounts import service
 from app.accounts.models import Membership, User
@@ -15,6 +16,8 @@ from app.permissions import Action
 from app.profiles import service as profiles
 from app.ratelimit import by_address, client_address, count_attempt, forget_attempts
 from app.schemas import Cursor, Limit, Page
+from app.sessions import asking
+from app.sessions import service as sessions
 from app.settings import Settings
 
 router = APIRouter()
@@ -182,14 +185,29 @@ def change_role(membership_id: uuid.UUID, body: s.RoleIn, me: MemberManager, db:
     return _member(service.change_role(db, me, membership_id, body.role))
 
 
+@router.get("/spaces/{space_id}/members/{membership_id}/leaving-preview", tags=["members"])
+def preview_leaving(membership_id: uuid.UUID, me: Leaver, db: Db) -> s.LeavingOut:
+    """What ending a membership would do to coming sessions. Counts only, never who or what."""
+    leaver = service.find_leaver(db, me, membership_id)
+    return s.LeavingOut(
+        **asdict(sessions.preview_leaving(db, leaver.id)),
+        requests_closed=asking.count_waiting(db, leaver.id),
+    )
+
+
 @router.delete("/spaces/{space_id}/members/{membership_id}", status_code=204, tags=["members"])
 def end_membership(membership_id: uuid.UUID, me: Leaver, db: Db) -> None:
     """Leave the space, or remove someone else as an organiser.
 
     This also deletes the skills, goals, free time and suggestions that the person had in this
-    space. It cannot be undone, so an interface must ask for confirmation first.
+    space. Their coming sessions are cancelled, their seats are given up, and requests that are
+    waiting are closed. It cannot be undone, so an interface must show the preview and ask for
+    confirmation first.
     """
-    service.end_membership(db, me, membership_id)
+    leaver = service.end_membership(db, me, membership_id)
+    asking.close_all(db, me, leaver)
+    sessions.withdraw_from_all(db, me, leaver)
+    idempotency.forget(db, leaver)
     profiles.delete_profile(db, membership_id)
     discovery.forget(db, membership_id)
 

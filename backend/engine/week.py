@@ -60,3 +60,29 @@ def shared_windows(a: Week, b: Week) -> tuple[tuple[int, int], ...]:
     if len(found) > 1 and found[0][0] == 0 and found[-1][1] == WEEK_MINUTES:
         found[-1] = (found[-1][0], WEEK_MINUTES + found.pop(0)[1])
     return tuple(window for window in found if window[1] - window[0] >= SHORTEST)
+
+
+def dated_windows(
+    slots: Iterable[tuple[int, int, int, str]], start: datetime, end: datetime
+) -> list[tuple[datetime, datetime]]:
+    """The actual times, between two moments, when someone is usually free.
+
+    Each date is converted by itself, so this is right on both sides of a clock change.
+    """
+    found = []
+    # Two extra days on each side cover every time zone.
+    first_day = (start - timedelta(days=2)).date()
+    last_day = (end + timedelta(days=2)).date()
+    for weekday, first, last, zone in slots:
+        place = ZoneInfo(zone)
+        day = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
+        while day <= last_day:
+            midnight = datetime.combine(day, time())
+            a, b = (
+                (midnight + timedelta(minutes=m)).replace(tzinfo=place).astimezone(UTC)
+                for m in (first, last)
+            )
+            if max(a, start) < min(b, end):
+                found.append((max(a, start), min(b, end)))
+            day += timedelta(days=7)
+    return sorted(found)

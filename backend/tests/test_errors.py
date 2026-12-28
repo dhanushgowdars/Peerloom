@@ -104,7 +104,7 @@ def test_other_constraint_errors_are_not_mistaken_for_friendly_ones(
 
 def test_modules_do_not_use_each_others_tables() -> None:
     """Architecture rule 1. A Membership or Skill may be named, for its type, by any module."""
-    modules = ("accounts", "profiles", "events", "discovery", "organiser")
+    modules = ("accounts", "profiles", "events", "discovery", "organiser", "sessions")
     for module in modules:
         for file in (APP / module).glob("*.py"):
             for node in ast.walk(ast.parse(file.read_text("utf-8"))):
@@ -117,7 +117,7 @@ def test_modules_do_not_use_each_others_tables() -> None:
 
 
 def test_every_table_is_registered() -> None:
-    assert len(models.Base.metadata.tables) == 13
+    assert len(models.Base.metadata.tables) == 20
 
 
 def test_the_engine_knows_nothing_about_the_web_or_the_database() -> None:

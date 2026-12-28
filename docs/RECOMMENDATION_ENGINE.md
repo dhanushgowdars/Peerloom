@@ -38,7 +38,7 @@ A related match is used only when a wanted skill has no eligible direct match. I
 | Time fit | 25 | Shared hours divided by 2, up to 1. If either person has not entered free time, a quarter. |
 | Mutual benefit | 15 | 1 if the learner can teach something the helper wants, otherwise 0 |
 
-The final pass subtracts 50 × (sessions this week ÷ weekly limit), so people move down as their week fills.
+The final pass subtracts 50 × (sessions this week ÷ weekly limit), so people move down as their week fills. "This week" means sessions they have agreed to teach in the next seven days (D48). Someone at their limit is left out.
 
 Each person appears once, for the wanted skill that scores best. Equal scores are ordered by a hash of the two people. The order is therefore fixed for one learner, but differs between learners, so ties do not send everyone to the same helper.
 
@@ -62,6 +62,10 @@ Each reason is a code with data. The interface turns it into a sentence. A separ
 
 A reason never reveals private data beyond what the [permission table](PRODUCT_SPECIFICATION.md#permissions) allows.
 
+## Replacements
+
+After a cancellation, a learner sees people and open seats for the same skill. People come from the usual ranking, without related skills and without the teacher who cancelled. Each is shown at the closest time to the original that both have free, when neither is booked in any space and the teacher's week has room. Those that keep the original time come first (D56). The search covers 14 days after the original time.
+
 ## Rule versions
 
 Any change to eligibility, factors, weights, tie-breaking or spreading creates a new version. Stored suggestions keep the version that produced them.
@@ -75,7 +79,7 @@ Any change to eligibility, factors, weights, tie-breaking or spreading creates a
 - The ranking met its target without any tuning.
 - It is **not** the best at spreading load. Simply choosing the least busy person, baseline C, does that better in every case.
 - Its advantage is in choosing people with shared time, a possible swap or a link to a goal. Its rules reward exactly those things, so this shows that they work as written. It does not show that people learn more.
-- **Spreading works only once sessions are counted.** Until Phase 3 every count is zero, and the busiest helpers get about as many first places as with baseline B.
+- **Spreading works only when sessions are counted.** With counts hidden, the busiest helpers get about as many first places as with baseline B. Since Phase 3 the product counts them, and makes the same choices as the benchmark. See [workload in the product](evidence/phase-3/README.md#workload-in-the-real-application).
 
 The [evidence](evidence/phase-2/README.md) has the figures.
 

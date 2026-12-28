@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the suites for Phases 1 and 2 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
+**Status:** the suites for Phases 1 to 3 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#9-testing-strategy) holds the test layers and rules. This document maps criteria to suites and explains how difficult tests are written and reported.
 
@@ -36,6 +36,12 @@ Run from `backend/`, after the set-up in its [README](../backend/README.md).
 | `isolation` and roles | `test_permissions.py` | `uv run pytest tests/test_permissions.py` |
 | Engine, with worked examples and 1,200 generated spaces | `engine/` | `uv run pytest tests/engine` |
 | Suggestions, privacy and membership changes | `test_discovery.py` | `uv run pytest tests/test_discovery.py` |
+| Requests, swaps, states and repeats | `test_requests.py` | `uv run pytest tests/test_requests.py` |
+| `recovery`, sessions and privacy | `test_sessions.py`, `test_replacements.py` | `uv run pytest tests/test_sessions.py tests/test_replacements.py` |
+| `concurrency` and forced failures | `test_booking_safety.py` | `uv run pytest tests/test_booking_safety.py` |
+| `time` | `test_time.py` | `uv run pytest tests/test_time.py` |
+| Session counts in the real ranking | `test_workload.py` | `uv run pytest tests/test_workload.py` |
+| The whole journey | `test_journey.py` | `uv run pytest tests/test_journey.py` |
 | Speed with 500 members | `test_speed.py` | `uv run pytest tests/test_speed.py` |
 | Simultaneous requests | `test_concurrency.py` | `uv run pytest tests/test_concurrency.py` |
 
@@ -47,7 +53,9 @@ Tests use quick password hashing, except for one that checks the real strength.
 
 **Concurrency.** Each attempt uses its own database connection and transaction. A barrier releases them together. The test then checks the stored rows, not only the responses. Mocked databases are not accepted as evidence.
 
-**Swap failure.** A fault is forced after each write inside the transaction. The test then counts sessions, seats, bookings and events.
+**Swap failure.** A fault is forced after each write inside the transaction, and at the commit: first an error, then a lost connection. The test then compares every stored row with those before.
+
+**Workload.** The benchmark's invented week is played through the API, and must give the choices already published. This proves that the product is connected, not that spreading requests helps anyone.
 
 **Property tests.** Failing examples are saved as permanent regression tests. The checker shares no code with the engine.
 

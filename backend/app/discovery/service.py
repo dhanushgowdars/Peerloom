@@ -4,18 +4,23 @@ import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.discovery.models import Recommendation
 from app.errors import Problem, not_found
 from app.profiles import service as profiles
 from app.profiles.models import Skill
+from app.sessions import asking
+from app.sessions import service as sessions
+from app.sessions.service import Connection
 from engine import RULES
 from engine.graph import Lens, Link, View, WhatIf, around, shortest_path, what_if
 from engine.model import Member, Space
@@ -34,6 +39,7 @@ class Snapshot:
     skills: dict[uuid.UUID, Skill]
     goals: dict[uuid.UUID, list[str]]  # Active goals of the person asking, by skill
     monday: date
+    slots: dict[uuid.UUID, list[tuple[int, int, int, str]]]
 
     @property
     def hash(self) -> bytes:
@@ -49,12 +55,17 @@ class Snapshot:
 
 
 def now() -> datetime:
-    return datetime.now(UTC)
+    return clock.now()
 
 
-def take_snapshot(session: Session, me: Membership) -> Snapshot:
-    """Load the caller's space. Other people's goals are never read."""
-    today = now().astimezone(ZoneInfo(me.space.time_zone)).date()
+def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -> Snapshot:
+    """Load the caller's space. Other people's goals are never read.
+
+    The engine leaves out anyone whose next seven days are full. To search further ahead, use
+    `hide_full=False`, which keeps them near the end, and check each week separately.
+    """
+    moment = now()
+    today = moment.astimezone(ZoneInfo(me.space.time_zone)).date()
     monday = today - timedelta(days=today.weekday())
     stored = profiles.read_space(session, me.space_id)
     goals: dict[uuid.UUID, list[str]] = {}
@@ -81,6 +92,8 @@ def take_snapshot(session: Session, me: Membership) -> Snapshot:
         if person in ids:
             slots[person].append(tuple(slot))  # type: ignore[arg-type]
 
+    # A calendar week would ignore next week's sessions on a Friday, so look seven days ahead.
+    teaching = sessions.teaching_counts(session, me.space_id, moment, moment + timedelta(days=7))
     members = [
         Member(
             id=id_,
@@ -90,6 +103,7 @@ def take_snapshot(session: Session, me: Membership) -> Snapshot:
             goals=frozenset(goals) if id_ == me.id else frozenset(),
             week=make_week(slots[id_], monday),
             weekly_limit=limit,
+            sessions=min(teaching.get(id_, 0), limit if hide_full else limit - 1),
         )
         for id_, _, limit in people
     ]
@@ -102,6 +116,7 @@ def take_snapshot(session: Session, me: Membership) -> Snapshot:
         skills=stored.skills,
         goals=goals,
         monday=monday,
+        slots=slots,
     )
 
 
@@ -186,9 +201,35 @@ def forget(session: Session, membership_id: uuid.UUID) -> None:
     )
 
 
-def get_graph(session: Session, me: Membership, lens: Lens, limit: int) -> tuple[Snapshot, View]:
+def get_graph(
+    session: Session, me: Membership, lens: Lens | Literal["completed"], limit: int
+) -> tuple[Snapshot, View, list[Connection]]:
     snapshot = take_snapshot(session, me)
-    return snapshot, around(snapshot.space, _myself(snapshot, me), lens, limit)
+    myself = _myself(snapshot, me)
+    found = sessions.session_connections(session, me) | asking.request_connections(session, me)
+    found = {c for c in found if c.person_id in snapshot.names}
+    if lens == "completed":
+        found = {c for c in found if c.state == "completed"}
+        view = _completed(snapshot, me, found, limit)
+    else:
+        view = around(snapshot.space, myself, lens, limit)
+    shown = [c for c in found if c.person_id in view.people]
+    shown.sort(key=lambda c: (c.person_id, c.skill_id, c.state, c.i_teach))
+    return snapshot, view, shown
+
+
+def _completed(snapshot: Snapshot, me: Membership, found: set[Connection], limit: int) -> View:
+    """People still in the space with whom this person has completed a session."""
+    people = sorted(
+        {c.person_id for c in found}, key=lambda id_: (snapshot.names[id_].lower(), id_)
+    )
+    links = set()
+    for c in found:
+        if c.person_id in people[:limit]:
+            teacher, learner = (me.id, c.person_id) if c.i_teach else (c.person_id, me.id)
+            links |= {Link("teaches", teacher, c.skill_id), Link("learned", learner, c.skill_id)}
+    skills = sorted({link.target for link in links})
+    return View(tuple(people[:limit]), len(people), tuple(skills), tuple(sorted(links)))
 
 
 def get_path(session: Session, me: Membership, to: uuid.UUID) -> tuple[Snapshot, list[Link] | None]:

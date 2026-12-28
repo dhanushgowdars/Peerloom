@@ -15,6 +15,7 @@ from app.discovery import routes as discovery
 from app.errors import install_error_handlers
 from app.organiser import routes as organiser
 from app.profiles import routes as profiles
+from app.sessions import routes as sessions
 from app.settings import Settings, get_settings
 
 
@@ -78,6 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api.include_router(accounts.router)
     api.include_router(profiles.router)
+    api.include_router(sessions.router)
     api.include_router(discovery.router)
     api.include_router(organiser.router)
     app.include_router(api)

@@ -1,6 +1,6 @@
 # Peerloom backend
 
-The API for accounts, spaces, invites, profiles, and suggestions with reasons. Sessions come in a later phase. There is no Peerloom interface yet, so try it through the interactive documentation.
+The API for accounts, spaces, invites, profiles, suggestions with reasons, requests, swaps and sessions. There is no Peerloom interface yet, so try it through the interactive documentation.
 
 ## Try it with Docker
 
@@ -10,7 +10,7 @@ From this folder:
 docker compose up --build --wait
 ```
 
-Open <http://localhost:8000/docs>. To enter the sample space, run `POST /api/v1/auth/demo` and copy the `csrf_token` from the answer. Changes need it in the `x-csrf-token` field.
+Open <http://localhost:8000/docs>. To enter the sample space, run `POST /api/v1/auth/demo` and copy the `csrf_token` from the answer. Changes need it in the `x-csrf-token` field. Asking, booking and cancelling also need an `Idempotency-Key`: any new random text of 8 to 100 characters.
 
 If a port is already in use, set `PEERLOOM_API_PORT` or `PEERLOOM_DB_PORT` first.
 
@@ -95,11 +95,13 @@ uv run python -m app.cli reset-password someone@example.com
 | `app/accounts/` | Accounts, sign-in, spaces, members and invites |
 | `app/profiles/` | Skills, goals and free time |
 | `app/discovery/` | Suggestions, the graph around a person, paths and "what if" |
+| `app/sessions/` | Requests, swaps, booking, cancellation and reflections |
 | `app/organiser/` | Counts for organisers |
 | `app/events/` | History of changes |
 | `engine/` | Finds, ranks and explains. Plain Python, with no database. |
 | `benchmark/` | Compares the ranking with simpler ones |
 | `app/permissions.py` | Who may do what |
+| `app/idempotency.py` | Makes a repeated request safe |
 | `migrations/` | Database changes |
 | `seeds/` | Shared skill list and sample space |
 

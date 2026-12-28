@@ -114,6 +114,55 @@ def add_my_skill(session: Session, me: Membership, **values: Any) -> MemberSkill
     return row
 
 
+def teaches_openly(session: Session, membership_id: uuid.UUID, skill_id: uuid.UUID) -> bool:
+    query = select(MemberSkill.id).where(
+        MemberSkill.membership_id == membership_id,
+        MemberSkill.skill_id == skill_id,
+        MemberSkill.direction == "teach",
+        MemberSkill.open_to_requests,
+    )
+    return session.scalar(query) is not None
+
+
+def raise_level(session: Session, me: Membership, skill_id: uuid.UUID, level: int) -> None:
+    """Record a level that someone says they reached in a session. It never goes down.
+
+    Reaching the target ends the wish to learn. The level is kept as something they could
+    teach, but closed to requests until they choose to open it.
+    """
+    rows = {
+        row.direction: row
+        for row in session.scalars(
+            select(MemberSkill)
+            .where(MemberSkill.membership_id == me.id, MemberSkill.skill_id == skill_id)
+            .with_for_update()
+        )
+    }
+    if not rows or level <= max(row.level for row in rows.values()):
+        return
+    learn, teach = rows.get("learn"), rows.get("teach")
+    if teach:
+        teach.level = level
+        _record(session, me, "member_skill.updated", teach.id)
+    if learn and learn.target_level is not None and level < learn.target_level:
+        learn.level = level
+        _record(session, me, "member_skill.updated", learn.id)
+    elif learn:
+        session.delete(learn)
+        _record(session, me, "member_skill.removed", learn.id)
+        if not teach:
+            row = MemberSkill(
+                membership_id=me.id,
+                skill_id=skill_id,
+                direction="teach",
+                level=level,
+                open_to_requests=False,
+            )
+            session.add(row)
+            session.flush()
+            _record(session, me, "member_skill.added", row.id)
+
+
 def _get_mine[T: (MemberSkill, Goal)](
     session: Session, model: type[T], me: Membership, id_: uuid.UUID
 ) -> T:

@@ -19,11 +19,22 @@ class Action(StrEnum):
     ADD_SKILL = "Add a skill to the space"
     LEAVE_SPACE = "Leave the space"
     VIEW_SHARED_TIME = "See another member's free time"  # Only the hours both share
-    VIEW_GAPS = "See skill gaps and unanswered request counts"  # Requests come in Phase 3
+    ASK = "Request a session or join an open seat"
+    ANSWER = "Accept, decline or cancel"
+    READ_PRIVATE = "Read request text, notes or reflections"  # Only one's own
+    VIEW_GAPS = "See skill gaps and unanswered request counts"
 
 
 _EVERYONE = frozenset(
-    {Action.VIEW_SPACE, Action.EDIT_OWN_PROFILE, Action.LEAVE_SPACE, Action.VIEW_SHARED_TIME}
+    {
+        Action.VIEW_SPACE,
+        Action.EDIT_OWN_PROFILE,
+        Action.LEAVE_SPACE,
+        Action.VIEW_SHARED_TIME,
+        Action.ASK,
+        Action.ANSWER,
+        Action.READ_PRIVATE,
+    }
 )
 
 PERMISSIONS: dict[Role, frozenset[Action]] = {

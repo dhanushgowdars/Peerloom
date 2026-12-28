@@ -1,8 +1,10 @@
 """Tests use a real PostgreSQL database, which is emptied before each test."""
 
 import os
+import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from itertools import count
 from typing import Any
 
@@ -80,6 +82,24 @@ def engine(app: FastAPI) -> Engine:
     return engine
 
 
+class Clock:
+    """A clock that only moves when a test moves it. It starts on a Monday morning."""
+
+    def __init__(self) -> None:
+        self.time = datetime(2027, 1, 11, 9, 0, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.time
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    """Set the time, and move it by changing `clock.time`."""
+    fixed = Clock()
+    monkeypatch.setattr("app.clock.now", fixed)
+    return fixed
+
+
 @pytest.fixture
 def db(app: FastAPI) -> Iterator[Session]:
     """A session for looking at, or attacking, the stored rows directly."""
@@ -98,6 +118,8 @@ class Person:
 
     def call(self, method: str, path: str, json: Any = None, **kwargs: Any) -> Any:
         headers = {"X-CSRF-Token": self.csrf, **kwargs.pop("headers", {})}
+        if method == "POST":
+            headers.setdefault("Idempotency-Key", str(uuid.uuid4()))
         return self.client.request(method, API + path, json=json, headers=headers, **kwargs)
 
     def get(self, path: str, **kwargs: Any) -> Any:
@@ -159,8 +181,9 @@ def world(new_person: NewPerson) -> World:
     space = organiser.post("/spaces", {"name": "Robotics"}).json()
     other = stranger.post("/spaces", {"name": "Chess"}).json()
     path = f"/spaces/{space['id']}"
-    organiser.ids["membership"] = space["my_membership_id"]
+    organiser.ids["membership"] = organiser.ids[path] = space["my_membership_id"]
     stranger.ids["membership"] = other["my_membership_id"]
+    stranger.ids[f"/spaces/{other['id']}"] = other["my_membership_id"]
     member.ids["membership"] = join(organiser, member, path)
     return World(organiser, member, stranger, path, f"/spaces/{other['id']}")
 
@@ -175,7 +198,18 @@ def join(organiser: Person, person: Person, space: str) -> str:
     code = invite(organiser, space)["code"]
     response = person.post("/invites/accept", {"code": code})
     assert response.status_code == 200, response.text
-    return str(response.json()["my_membership_id"])
+    person.ids[space] = str(response.json()["my_membership_id"])
+    return person.ids[space]
+
+
+def crowd(world: World, new_person: NewPerson, *names: str) -> list[Person]:
+    """More members of the first space."""
+    people = [new_person(name) for name in names]
+    code = invite(world.organiser, world.space, max_uses=max(len(names), 1))["code"]
+    for person in people:
+        made = person.post("/invites/accept", {"code": code}).json()
+        person.ids[world.space] = made["my_membership_id"]
+    return people
 
 
 def skill(name: str) -> str:

@@ -1,9 +1,10 @@
 import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import Field
 
-from app.schemas import Input, Output
+from app.schemas import Input, Output, PersonRef, SkillRef
 from engine.graph import Lens, LinkKind
 
 ReasonCode = Literal[
@@ -18,16 +19,6 @@ ReasonCode = Literal[
 
 
 Hint = Literal["add_skills_to_learn", "add_free_time"]
-
-
-class PersonRef(Output):
-    id: uuid.UUID
-    display_name: str
-
-
-class SkillRef(Output):
-    id: uuid.UUID
-    name: str
 
 
 class SharedTime(Output):
@@ -83,13 +74,26 @@ class LinkOut(Output):
     target: uuid.UUID
 
 
+class ConnectionOut(Output):
+    """What exists between you and someone in this view."""
+
+    person_id: uuid.UUID
+    skill_id: uuid.UUID
+    state: Literal["requested", "confirmed", "completed"]
+    i_teach: bool
+
+
+AnyLens = Lens | Literal["completed"]
+
+
 class GraphOut(Output):
     me: PersonRef
-    lens: Lens
+    lens: AnyLens
     people: list[PersonRef]
     people_total: int = Field(description="Including people left out by the limit")
     skills: list[SkillRef]
     links: list[LinkOut]
+    connections: list[ConnectionOut]
 
 
 class PathOut(Output):
@@ -113,3 +117,22 @@ class WhatIfOut(Output):
     can_help: list[PersonRef] = Field(description="New people you could help with this skill")
     new_swaps: list[PersonRef]
     ended_swaps: list[PersonRef]
+
+
+class ReplacementOut(Output):
+    """Another way to learn the same skill. Nothing is booked until it is requested or joined."""
+
+    kind: Literal["person", "open_session"]
+    person: PersonRef
+    session_id: uuid.UUID | None = Field(None, description="For an open session, which one")
+    starts_at: datetime
+    ends_at: datetime
+    time_changes: bool = Field(description="Whether this differs from the cancelled time")
+    reasons: list[ReasonOut] = Field([], description="For a person")
+
+
+class ReplacementsOut(Output):
+    """In order, best first. Those that keep the original time come before the others."""
+
+    skill: SkillRef
+    items: list[ReplacementOut]

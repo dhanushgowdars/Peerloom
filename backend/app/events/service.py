@@ -9,7 +9,7 @@ def record(
     session: Session,
     type_: str,
     *,
-    actor_id: uuid.UUID,
+    actor_id: uuid.UUID | None,
     subject_id: uuid.UUID,
     space_id: uuid.UUID | None = None,
 ) -> None:

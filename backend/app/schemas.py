@@ -53,6 +53,16 @@ class Output(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PersonRef(Output):
+    id: uuid.UUID
+    display_name: str
+
+
+class SkillRef(Output):
+    id: uuid.UUID
+    name: str
+
+
 class Page[T](BaseModel):
     items: list[T]
     next_cursor: str | None = None

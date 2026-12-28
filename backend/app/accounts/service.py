@@ -184,6 +184,34 @@ def find_membership(
     return membership
 
 
+def lock_members(
+    session: Session, space_id: uuid.UUID, ids: set[uuid.UUID]
+) -> dict[uuid.UUID, Membership]:
+    """Lock the active members among these, in order, so that nobody can leave until we finish."""
+    query = (
+        select(Membership)
+        .where(Membership.id.in_(ids), Membership.space_id == space_id)
+        .where(Membership.status == "active")
+        .order_by(Membership.id)
+        .options(joinedload(Membership.space), joinedload(Membership.user))
+        .with_for_update(of=Membership, key_share=True)
+        .execution_options(populate_existing=True)
+    )
+    return {member.id: member for member in session.scalars(query)}
+
+
+def names_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """The names of current and former members."""
+    query = select(Membership.id, User.display_name).join(Membership.user)
+    return {id_: name for id_, name in session.execute(query.where(Membership.id.in_(ids)))}
+
+
+def lock_users(session: Session, ids: set[uuid.UUID]) -> None:
+    """Make changes to these people's bookings happen in turn, across every space."""
+    query = select(User.id).where(User.id.in_(ids)).order_by(User.id)
+    session.execute(query.with_for_update(key_share=True)).all()
+
+
 def update_space(session: Session, actor: Membership, changes: dict[str, Any]) -> None:
     if apply_changes(actor.space, changes):
         record(
@@ -300,13 +328,26 @@ def change_role(
     return target
 
 
-def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID) -> None:
-    """Leave a space, or remove someone else from it."""
-    actor, target = _lock_for_change(session, actor, membership_id)
+def _check_leaving(session: Session, actor: Membership, target: Membership) -> bool:
+    """Whether they are leaving by themselves. Refuses anything that is not allowed."""
     leaving = actor.id == target.id
     if not leaving and actor.role != "organiser":
         raise _forbidden()
     _keep_an_organiser(session, target)
+    return leaving
+
+
+def find_leaver(session: Session, actor: Membership, membership_id: uuid.UUID) -> Membership:
+    """The person whose membership would end, if that is allowed. Nothing changes."""
+    target = get_member(session, actor.space_id, membership_id)
+    _check_leaving(session, actor, target)
+    return target
+
+
+def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID) -> Membership:
+    """Leave a space, or remove someone else from it."""
+    actor, target = _lock_for_change(session, actor, membership_id)
+    leaving = _check_leaving(session, actor, target)
     # Read the time first. A query would save the row half changed, which the database refuses.
     now = session.scalar(select(func.now()))
     target.status, target.ended_at = "left" if leaving else "removed", now
@@ -317,6 +358,9 @@ def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID
         subject_id=target.id,
         space_id=target.space_id,
     )
+    # From here until the end, nobody can book, ask or answer this person.
+    session.flush()
+    return target
 
 
 # --- Invites ----------------------------------------------------------------------------
