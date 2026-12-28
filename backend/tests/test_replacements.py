@@ -174,3 +174,20 @@ def test_replacements_after_the_original_time_has_passed(
     clock.time = AT + timedelta(minutes=5)
     [item] = replacements(me, space, lost)
     assert (item["starts_at"], item["time_changes"]) == ("2027-01-20T18:00:00Z", True)
+
+
+def test_an_open_session_must_have_something_to_teach(
+    world: World, new_person: NewPerson, db: Session
+) -> None:
+    """A teacher at the learner's own level is no more use in an open seat than as a suggestion."""
+    ana, bo, dee = crowd(world, new_person, "Ana", "Bo", "Dee")
+    space, me, teacher = world.space, world.member, world.organiser
+    wants(me, space, "SQL", 1, 3)
+    offers(teacher, space, "SQL")
+    offers(ana, space, "SQL", level=1)
+    offers(bo, space, "SQL", level=2)
+    lost = book(me, teacher, space)
+    for n, person in enumerate((ana, bo)):
+        book(dee, person, space, AT + n * 2 * HOUR, seats=2)
+    cancel(db, teacher, space, lost["id"])
+    assert summary(replacements(me, space, lost)) == [("Bo", "open_session", True)]

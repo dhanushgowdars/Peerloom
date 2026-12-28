@@ -70,7 +70,7 @@ jobs:
       - name: Coverage
         run: uv run coverage report
       - name: Coverage of the account and profile modules
-        run: uv run coverage report --include="app/accounts/*,app/profiles/*" --fail-under=85
+        run: uv run coverage report --include="app/accounts/*,app/profiles/*,app/sessions/*" --fail-under=85
 
   generated-spaces:
     # Separate, because it is long and does not need a database or coverage.
