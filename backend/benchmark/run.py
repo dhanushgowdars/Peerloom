@@ -1,6 +1,9 @@
-"""Run it with: uv run python -m benchmark.run FOLDER
+"""Run it with: uv run python -m benchmark.run FOLDER [--sessions-unknown]
 
 Writes raw.csv, with one row for each space and method, and summary.md.
+
+--sessions-unknown keeps every session count at zero, as in the product before Phase 3. It was
+added after the first run, and is not part of the fixed method.
 """
 
 import csv
@@ -10,6 +13,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from uuid import UUID
 
@@ -74,7 +78,7 @@ def with_session(space: Space, helper: Member) -> None:
             people[:] = [busier if m.id == helper.id else m for m in people]
 
 
-def simulate(task: tuple[str, int, int]) -> list[Row]:
+def simulate(task: tuple[str, int, int], counted: bool = True) -> list[Row]:
     condition, size, number = task
     rows: list[Row] = []
     for method in METHODS:
@@ -106,7 +110,8 @@ def simulate(task: tuple[str, int, int]) -> list[Row]:
             total["swap"] += "can_swap" in said
             total["goal"] += any(m.wanted in me.goals for m in top)
             chosen[helper.id] += 1
-            with_session(space, helper)
+            if counted:
+                with_session(space, helper)
         helpers = [m for m in space.members.values() if set(m.teaches) - m.closed]
         busiest = max(1, round(len(helpers) / 10))
         rows.append(
@@ -150,7 +155,7 @@ def summarise(rows: list[Row]) -> str:
             lines += [
                 f"### {condition.capitalize()}, {size} people, {count} spaces",
                 "",
-                "| Method | Load on busiest tenth | Share of all first places | Level fit "
+                "| Method | Load on busiest tenth | Share of all first places | Level fit, of 100 "
                 "| Found someone | Shared time | Possible swap | Serves a goal | Helpers used |",
                 "| --- " * 9 + "|",
             ]
@@ -159,7 +164,7 @@ def summarise(rows: list[Row]) -> str:
                 shares = [f"{p[k]:.1%}" for k in ("found", "time", "swap", "goal", "used")]
                 lines.append(
                     f"| {NAMES[method]} | {p['busiest']:.0f} | {p['busiest share']:.1%} "
-                    f"| {p['fit']:.3f} | " + " | ".join(shares) + " |"
+                    f"| {100 * p['fit']:.1f} | " + " | ".join(shares) + " |"
                 )
             lines.append("")
     lines += [
@@ -177,12 +182,16 @@ def summarise(rows: list[Row]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(folder: Path) -> None:
+def main(folder: Path, counted: bool) -> None:
     tasks = [
         (c, size, n) for c in CONDITIONS for size, count in SPACES.items() for n in range(count)
     ]
     with ProcessPoolExecutor() as pool:
-        rows = [row for part in pool.map(simulate, tasks[::-1], chunksize=4) for row in part]
+        rows = [
+            row
+            for part in pool.map(partial(simulate, counted=counted), tasks[::-1], chunksize=4)
+            for row in part
+        ]
     rows.sort(
         key=lambda r: (r["condition"], r["size"], r["number"], METHODS.index(str(r["method"])))
     )
@@ -191,9 +200,13 @@ def main(folder: Path) -> None:
         writer = csv.DictWriter(file, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    (folder / "summary.md").write_text(summarise(rows), "utf-8")
-    print(summarise(rows))
+    text = summarise(rows)
+    if not counted:
+        note = "Session counts stay at zero, as in the product before Phase 3.\n\n"
+        text = note + text.replace("### Criterion 2.7", "### The test in criterion 2.7, repeated")
+    (folder / "summary.md").write_text(text, "utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), "--sessions-unknown" not in sys.argv)
