@@ -129,7 +129,7 @@ function Edit({ session, path, reload }: Part) {
       {session.meeting_link && (
         <p>
           <a href={session.meeting_link} rel="noreferrer noopener" target="_blank">
-            Open the meeting link
+            Open the meeting link on {new URL(session.meeting_link).hostname}
           </a>
         </p>
       )}

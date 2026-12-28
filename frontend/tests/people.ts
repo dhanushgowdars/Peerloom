@@ -143,7 +143,7 @@ export async function newBrowser(browser: Browser, faults: string[], name: strin
     if (message.type() === "error" && !message.text().startsWith("Failed to load resource"))
       faults.push(`${name}: ${message.text()}`);
   });
-  return new Person(page, name, `${name}-${crypto.randomUUID()}@example.com`.toLowerCase());
+  return new Person(page, name, `${crypto.randomUUID()}@example.com`);
 }
 
 /** The first person creates a space, and the others join with its code. */

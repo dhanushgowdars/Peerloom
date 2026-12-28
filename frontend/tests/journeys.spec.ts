@@ -197,6 +197,29 @@ test("answering with another time, declining, and an open seat", async ({ regist
   await expect(asha.page.getByRole("heading", { name: "Git with Ravi: declined" })).toBeVisible();
 });
 
+test("text from other people is only ever shown as text", async ({ register }) => {
+  const harmful = "<img src=x onerror=document.title='Attacked'>";
+  const asha = await register(harmful);
+  const mina = await register("Mina");
+  await together([asha, mina], "<b>Club</b>");
+  await expect(mina.page.getByRole("heading", { name: "<b>Club</b>" })).toBeVisible();
+  await asha.teaches("Git");
+  await mina.wants("Git");
+  await mina.asksFor("Git", asha, inDays(3, "10:00"));
+  await asha.accepts("Git with Mina");
+  await asha.opensSession("Teach Git with Mina");
+  await asha.page.getByLabel("Agenda").fill(`<script>document.title="Attacked"</script>`);
+  await asha.page.getByLabel("Meeting link").fill("https://meet.example.com/room");
+  await asha.press("Save plan");
+  await mina.opensSession(`Learn Git with ${harmful}`);
+  await expect(mina.page.getByText(`Teacher: ${harmful}`)).toBeVisible();
+  // The address shows where the link leads, before it is opened.
+  const link = mina.page.getByRole("link", { name: "Open the meeting link on meet.example.com" });
+  await expect(link).toHaveAttribute("rel", "noreferrer noopener");
+  await expect(mina.page).toHaveTitle("Peerloom");
+  await expect(mina.page.locator("img, main script")).toHaveCount(0);
+});
+
 test("leaving a space, and removing someone", async ({ register }) => {
   const asha = await register("Asha");
   const mina = await register("Mina");
