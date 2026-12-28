@@ -2,6 +2,7 @@
 
 from app.accounts.models import Invite, Membership, Space, User, UserSession
 from app.db import Base
+from app.discovery.models import Recommendation
 from app.events.models import Event
 from app.profiles.models import Availability, Goal, MemberSkill, Skill, SkillLink
 from app.ratelimit import RateLimit
@@ -15,6 +16,7 @@ __all__ = [
     "MemberSkill",
     "Membership",
     "RateLimit",
+    "Recommendation",
     "Skill",
     "SkillLink",
     "Space",

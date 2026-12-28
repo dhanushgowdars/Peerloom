@@ -1,0 +1,146 @@
+import uuid
+from collections.abc import Iterable
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from app.accounts.models import Membership
+from app.db import Db
+from app.deps import require
+from app.discovery import schemas as s
+from app.discovery import service
+from app.discovery.service import Snapshot
+from app.permissions import Action
+from app.schemas import Limit
+from engine import RULES
+from engine.graph import Lens, Link
+from engine.suggest import Reason
+
+router = APIRouter(prefix="/spaces/{space_id}", tags=["discovery"])
+
+Viewer = Annotated[Membership, Depends(require(Action.VIEW_SPACE))]
+TimeViewer = Annotated[Membership, Depends(require(Action.VIEW_SHARED_TIME))]
+
+
+def _person(snapshot: Snapshot, id_: uuid.UUID) -> s.PersonRef:
+    return s.PersonRef(id=id_, display_name=snapshot.names[id_])
+
+
+def _people(snapshot: Snapshot, ids: Iterable[uuid.UUID]) -> list[s.PersonRef]:
+    people = [_person(snapshot, id_) for id_ in ids]
+    return sorted(people, key=lambda p: (p.display_name.lower(), p.id))
+
+
+def _skill(snapshot: Snapshot, id_: uuid.UUID) -> s.SkillRef:
+    return s.SkillRef(id=id_, name=snapshot.skills[id_].name)
+
+
+def _links(links: Iterable[Link]) -> list[s.LinkOut]:
+    return [s.LinkOut(kind=link.kind, source=link.source, target=link.target) for link in links]
+
+
+def _reason(snapshot: Snapshot, reason: Reason, time_zone: str) -> s.ReasonOut:
+    times = []
+    for start, end in reason.windows:
+        first, last = (service.local_time(snapshot.monday, m, time_zone) for m in (start, end))
+        times.append(
+            s.SharedTime(
+                weekday=first.weekday(),
+                start=f"{first:%H:%M}",
+                end=f"{last:%H:%M}",
+                minutes=end - start,
+            )
+        )
+    goals = snapshot.goals.get(reason.skills[0], []) if reason.code == "serves_goal" else []
+    return s.ReasonOut(
+        code=reason.code,
+        skills=[_skill(snapshot, id_) for id_ in reason.skills],
+        levels=reason.levels or None,
+        goals=goals,
+        times=times,
+    )
+
+
+@router.get("/suggestions")
+def get_suggestions(
+    me: TimeViewer, db: Db, skill_id: uuid.UUID | None = None, limit: Limit = 20
+) -> s.SuggestionsOut:
+    """Who could help with one skill, or with everything on your learning list, and why."""
+    snapshot, myself, answer = service.get_suggestions(db, me, skill_id, limit)
+    zone = me.user.time_zone
+    hints: list[s.Hint] = []
+    if skill_id is None and not any(myself.wants(skill) for skill in myself.learns):
+        hints.append("add_skills_to_learn")
+    if not myself.week:
+        hints.append("add_free_time")
+    return s.SuggestionsOut(
+        items=[
+            s.SuggestionOut(
+                person=_person(snapshot, item.member_id),
+                wanted=_skill(snapshot, item.wanted),
+                taught=_skill(snapshot, item.taught),
+                related=not item.direct,
+                reasons=[_reason(snapshot, r, zone) for r in item.reasons],
+                warnings=[_reason(snapshot, r, zone) for r in item.warnings],
+            )
+            for item in answer.people[:limit]
+        ],
+        total=len(answer.people),
+        gaps=[
+            s.GapOut(
+                skill=_skill(snapshot, gap.skill),
+                teachers=gap.teachers,
+                closed=gap.closed,
+                not_above=gap.not_above,
+                full=gap.full,
+            )
+            for gap in answer.gaps
+        ],
+        hints=hints,
+        time_zone=zone,
+        rule_version=RULES,
+    )
+
+
+@router.get("/graph")
+def get_graph(me: Viewer, db: Db, lens: Lens = "help_me", limit: Limit = 30) -> s.GraphOut:
+    """The people and skills around you: who can help you, or whom you can help."""
+    snapshot, view = service.get_graph(db, me, lens, limit)
+    return s.GraphOut(
+        me=_person(snapshot, me.id),
+        lens=lens,
+        people=[_person(snapshot, id_) for id_ in view.people],
+        people_total=view.people_total,
+        skills=[_skill(snapshot, id_) for id_ in view.skills],
+        links=_links(view.links),
+    )
+
+
+@router.get("/graph/path")
+def get_path(to: uuid.UUID, me: Viewer, db: Db) -> s.PathOut:
+    """How you are connected to a person or a skill in this space."""
+    snapshot, links = service.get_path(db, me, to)
+    ids = [me.id]
+    for link in links or []:
+        ids.append(link.target if ids[-1] == link.source else link.source)
+    return s.PathOut(
+        connected=links is not None,
+        nodes=[
+            _person(snapshot, id_) if id_ in snapshot.names else _skill(snapshot, id_)
+            for id_ in (ids if links is not None else [])
+        ],
+        links=_links(links or []),
+    )
+
+
+@router.post("/graph/what-if")
+def what_if(body: s.WhatIfIn, me: Viewer, db: Db) -> s.WhatIfOut:
+    """Preview reaching a level in a skill. Nothing is saved."""
+    snapshot, result = service.preview_skill(db, me, body.skill_id, body.level)
+    return s.WhatIfOut(
+        skill=_skill(snapshot, body.skill_id),
+        level=body.level,
+        can_help=_people(snapshot, result.can_help),
+        new_swaps=_people(snapshot, result.new_swaps),
+        ended_swaps=_people(snapshot, result.ended_swaps),
+    )

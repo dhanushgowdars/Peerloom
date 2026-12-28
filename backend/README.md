@@ -1,6 +1,6 @@
 # Peerloom backend
 
-The API for accounts, spaces, invites and profiles. Suggestions and sessions come in later phases. There is no Peerloom interface yet, so try it through the interactive documentation.
+The API for accounts, spaces, invites, profiles, and suggestions with reasons. Sessions come in a later phase. There is no Peerloom interface yet, so try it through the interactive documentation.
 
 ## Try it with Docker
 
@@ -72,6 +72,14 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 ```
 
+## Repeat the benchmark
+
+This takes about a minute and needs no database. The results are [explained here](../docs/evidence/phase-2/README.md).
+
+```bash
+uv run python -m benchmark.run ../docs/evidence/phase-2/benchmark-v1
+```
+
 ## Reset a forgotten password
 
 There is no email yet, so this is done from the command line. It also signs the person out everywhere.
@@ -86,7 +94,11 @@ uv run python -m app.cli reset-password someone@example.com
 | --- | --- |
 | `app/accounts/` | Accounts, sign-in, spaces, members and invites |
 | `app/profiles/` | Skills, goals and free time |
+| `app/discovery/` | Suggestions, the graph around a person, paths and "what if" |
+| `app/organiser/` | Counts for organisers |
 | `app/events/` | History of changes |
+| `engine/` | Finds, ranks and explains. Plain Python, with no database. |
+| `benchmark/` | Compares the ranking with simpler ones |
 | `app/permissions.py` | Who may do what |
 | `migrations/` | Database changes |
 | `seeds/` | Shared skill list and sample space |

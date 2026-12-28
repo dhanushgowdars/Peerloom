@@ -1,6 +1,7 @@
 """Skills, goals and free time. Everything here belongs to one membership."""
 
 import uuid
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -12,7 +13,7 @@ from app.accounts.models import Membership
 from app.accounts.service import apply_changes, lock_space
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
-from app.profiles.models import Availability, Goal, MemberSkill, Skill
+from app.profiles.models import Availability, Goal, MemberSkill, Skill, SkillLink
 from app.schemas import decode_cursor, encode_cursor
 
 MAX_GOALS = 50
@@ -43,7 +44,7 @@ def list_skills(
     return [row[0] for row in rows[:limit]], more
 
 
-def _get_skill(session: Session, space_id: uuid.UUID, skill_id: uuid.UUID) -> Skill:
+def get_skill(session: Session, space_id: uuid.UUID, skill_id: uuid.UUID) -> Skill:
     """Find a skill this space may use. Another space's skill does not exist here."""
     skill = session.scalar(
         select(Skill)
@@ -100,7 +101,7 @@ def _check_levels(direction: str, level: int, target_level: int | None) -> None:
 
 def add_my_skill(session: Session, me: Membership, **values: Any) -> MemberSkill:
     _check_levels(values["direction"], values["level"], values["target_level"])
-    skill = _get_skill(session, me.space_id, values.pop("skill_id"))
+    skill = get_skill(session, me.space_id, values.pop("skill_id"))
     row = MemberSkill(membership_id=me.id, skill=skill, **values)
     session.add(row)
     try:
@@ -164,7 +165,7 @@ def list_goals(session: Session, me: Membership) -> list[Goal]:
 def add_goal(
     session: Session, me: Membership, *, text: str, skill_id: uuid.UUID, target_date: date | None
 ) -> Goal:
-    skill = _get_skill(session, me.space_id, skill_id)
+    skill = get_skill(session, me.space_id, skill_id)
     if len(list_goals(session, me)) >= MAX_GOALS:
         raise Problem(409, "too_many_goals", "Remove a goal before adding another")
     goal = Goal(
@@ -179,7 +180,7 @@ def add_goal(
 def update_goal(session: Session, me: Membership, id_: uuid.UUID, changes: dict[str, Any]) -> Goal:
     goal = _get_mine(session, Goal, me, id_)
     if "skill_id" in changes:
-        changes = {**changes, "skill": _get_skill(session, me.space_id, changes["skill_id"])}
+        changes = {**changes, "skill": get_skill(session, me.space_id, changes["skill_id"])}
         del changes["skill_id"]
     if apply_changes(goal, changes):
         _record(session, me, "goal.updated", goal.id)
@@ -232,3 +233,49 @@ def delete_profile(session: Session, membership_id: uuid.UUID) -> None:
     """Delete what a person told a space, once they are no longer in it."""
     for model in (MemberSkill, Goal, Availability):
         session.execute(delete(model).where(model.membership_id == membership_id))
+
+
+# --- The whole space, for discovery -----------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SpaceProfiles:
+    """What the engine needs. Free time is private, so only shared hours may leave the server."""
+
+    skills: dict[uuid.UUID, Skill]
+    member_skills: list[tuple[uuid.UUID, uuid.UUID, str, int, int | None, bool]]
+    free_time: list[tuple[uuid.UUID, int, int, int, str]]
+    links: list[tuple[uuid.UUID, uuid.UUID, str]]
+
+
+def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
+    """Everything listed by active members, except goals."""
+    active = select(Membership.id).where(
+        Membership.space_id == space_id, Membership.status == "active"
+    )
+    skills = {
+        skill.id: skill
+        for skill in session.scalars(
+            select(Skill).where(or_(Skill.space_id.is_(None), Skill.space_id == space_id))
+        )
+    }
+    ms, free = MemberSkill, Availability
+    member_skills = session.execute(
+        select(
+            ms.membership_id, ms.skill_id, ms.direction, ms.level, ms.target_level,
+            ms.open_to_requests,
+        ).where(ms.membership_id.in_(active))
+    )  # fmt: skip
+    free_time = session.execute(
+        select(
+            free.membership_id, free.weekday, free.start_minute, free.end_minute, free.time_zone
+        ).where(free.membership_id.in_(active))
+    )
+    links = session.execute(select(SkillLink.skill_a_id, SkillLink.skill_b_id, SkillLink.kind))
+    return SpaceProfiles(
+        skills=skills,
+        # A skill added between two of these queries is left for the next request.
+        member_skills=[row for row in member_skills if row[1] in skills],
+        free_time=list(free_time),
+        links=[row for row in links if row[0] in skills and row[1] in skills],
+    )

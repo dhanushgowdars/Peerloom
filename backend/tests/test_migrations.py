@@ -27,7 +27,7 @@ def test_migrations_run_forwards_back_and_forwards_again() -> None:
     config = alembic_config(MIGRATION_URL)
     command.upgrade(config, "head")
     first = leftovers()
-    assert len(first["tables"]) == 12
+    assert len(first["tables"]) == 13
     command.check(config)  # The tables match the models.
 
     command.downgrade(config, "base")
