@@ -65,7 +65,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Phase 1 | `9c338dd12198511d7286d1245ca1bb9eaab3b94a` |
 | Phase 2 | `888b5ee16e0a7b2e085fa8d892c1e1db5a877f99` |
 | Phase 3 | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
-| Phase 4 code | `b600af8`, branch `phase-4-backend-completion` |
+| Phase 4 code | `fd4db29`, branch `phase-4-backend-completion` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know

@@ -86,7 +86,7 @@ Press **Sign out** in both windows first. Window A is now the **helper**, and wi
 | 3h | B | Open **Find people** | **Helper: SQL**, with the skill, the level, your goal, and the shared time 18:00 to 20:00 |
 | 3i | B | Ask Helper. **Change the time to five minutes from now, and the minutes to 15.** | **SQL with Helper: waiting for an answer** |
 | 3j | A | From **Overview**, accept it **before it starts** | **Teach SQL with Learner**, agreed |
-| 3k | A | Open the session, write an agenda, and save it | **Done.** or the saved text |
+| 3k | A | Open the session, write an agenda, and save it | **Plan saved.** |
 | 3l | B | Open the session | The same agenda, and a note that you have 14 days after it ends to say whether it took place |
 
 ## Part 4: while the session runs
