@@ -1,15 +1,15 @@
 # Recommendation engine
 
-**Status:** rules fixed for the first benchmark. Being built. **Update when:** a rule, weight or benchmark result changes.
+**Status:** version 1 is built and measured. **Update when:** a rule, weight or benchmark result changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#6-recommendation-and-graph-methodology) holds the method, graph features, baselines and limits on what may be claimed. This document adds the engine's inputs and outputs, working definitions, and the benchmark procedure.
 
 ## Interface
 
-`engine` is a plain Python library with no database or web code.
+[`engine`](../backend/engine/) is a plain Python library with no database or web code.
 
-- **Input:** a snapshot of one space (members, skills, skill links, free time, remaining weekly capacity, completed sessions), the member asking, the skill wanted, and the rule version.
-- **Output:** an ordered list of people, or a stated gap. Each person has reasons, warnings, the value of each ranking factor, and whether the match is direct or related.
+- **Input:** a snapshot of one space (members, skills, skill links, free time, remaining weekly capacity, sessions this week), the member asking, and optionally one skill. Without a skill, it covers everything they want.
+- **Output:** an ordered list of people, or a stated gap. Each person has reasons, warnings, and whether the match is direct or related. Scores stay inside the server.
 
 The same input and rule version always give the same output.
 
@@ -58,7 +58,7 @@ Each reason is a code with data. The interface turns it into a sentence. A separ
 | `shared_time` | You are both free on Tuesday and Thursday evening |
 | `can_swap` | Wants SQL, which you teach |
 | `related_skill` | Teaches Sketch, related to Figma |
-| `no_shared_time` (warning) | You have no free hours in common |
+| `no_shared_time` (warning) | No free time in common is listed. Also used when someone has not entered any. |
 
 A reason never reveals private data beyond what the [permission table](PRODUCT_SPECIFICATION.md#permissions) allows.
 
@@ -68,7 +68,16 @@ Any change to eligibility, factors, weights, tie-breaking or spreading creates a
 
 | Version | Date | Change | Benchmark evidence |
 | --- | --- | --- | --- |
-| None yet | | | |
+| 1 | 2026-12-28 | First version | [Phase 2 evidence](evidence/phase-2/README.md). Passed criterion 2.7. |
+
+## What the first benchmark showed
+
+- The ranking met its target without any tuning.
+- It is **not** the best at spreading load. Simply choosing the least busy person, baseline C, does that better in every case.
+- Its advantage is in choosing people with shared time, a possible swap or a link to a goal. Its rules reward exactly those things, so this shows that they work as written. It does not show that people learn more.
+- **Spreading works only once sessions are counted.** Until Phase 3 every count is zero, and the busiest helpers get about as many first places as with baseline B.
+
+The [evidence](evidence/phase-2/README.md) has the figures.
 
 ## Benchmark protocol
 

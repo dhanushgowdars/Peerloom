@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the Phase 1 suites and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
+**Status:** the suites for Phases 1 and 2 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#9-testing-strategy) holds the test layers and rules. This document maps criteria to suites and explains how difficult tests are written and reported.
 
@@ -34,6 +34,9 @@ Run from `backend/`, after the set-up in its [README](../backend/README.md).
 | `database` | `test_migrations.py`, `test_database_rules.py` | `uv run pytest tests/test_migrations.py tests/test_database_rules.py` |
 | `api` | `test_accounts.py`, `test_spaces.py`, `test_profiles.py`, `test_sample.py`, `test_errors.py`, `test_running_service.py` | `uv run pytest` and the file |
 | `isolation` and roles | `test_permissions.py` | `uv run pytest tests/test_permissions.py` |
+| Engine, with worked examples and 1,200 generated spaces | `engine/` | `uv run pytest tests/engine` |
+| Suggestions, privacy and membership changes | `test_discovery.py` | `uv run pytest tests/test_discovery.py` |
+| Speed with 500 members | `test_speed.py` | `uv run pytest tests/test_speed.py` |
 | Simultaneous requests | `test_concurrency.py` | `uv run pytest tests/test_concurrency.py` |
 
 Tests use quick password hashing, except for one that checks the real strength.
@@ -56,6 +59,8 @@ The [workflow](../.github/workflows/ci.yml) runs on each pull request and on `ma
 
 - lint, format, types, a package audit and the documentation check
 - every suite against PostgreSQL 16, on Python 3.12 and 3.13, with the coverage minimum
+- the generated spaces and the speed check, separately, because measuring coverage slows them down
+- the benchmark, which must produce exactly the committed results
 - the Docker demo from a fresh clone, including a restart
 
 ## Reporting results

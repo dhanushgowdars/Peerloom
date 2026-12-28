@@ -7,9 +7,9 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | | |
 | --- | --- |
 | Direction approved | 28 December 2026, by the project owner |
-| Completed | Phase 0 |
-| Current phase | Phase 1, built and awaiting owner review |
-| Next phase | Phase 2, **not authorised yet** |
+| Completed | Phases 0 and 1 |
+| Current phase | Phase 2, built and awaiting owner review |
+| Next phase | Phase 3, **not authorised yet** |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
 **Contents:** [1 Product](#1-product-definition) · [2 Decisions](#2-decision-log) · [3 Features](#3-feature-matrix) · [4 Architecture](#4-architecture) · [5 Database](#5-database-proposal) · [6 Recommendations](#6-recommendation-and-graph-methodology) · [7 Sessions](#7-booking-swap-and-cancellation-rules) · [8 Frontend](#8-frontend-requirements) · [9 Testing](#9-testing-strategy) · [10 Phases](#10-phases-and-acceptance-criteria) · [11 Checkpoints](#11-approval-and-git-checkpoints) · [12 Deferred](#12-deferred-and-rejected-features) · [13 Risks](#13-risks-and-open-questions) · [14 Legacy record](#14-legacy-record)
@@ -611,6 +611,20 @@ Never cut saved profiles, reasons, booking safety, completion or the list view.
 | Future of the original folder | Phase 6 |
 | Licence. The repository has none at present. | Phase 6 |
 | Hosting and privacy requirements | Before any public deployment |
+
+### Known limits and where they belong
+
+Carried forward from finished phases. Naming a milestone here does not authorise the work. Where it would add scope, the owner decides when that phase is authorised.
+
+| Limit | From | Milestone |
+| --- | --- | --- |
+| Load is not spread fairly until sessions are counted | Phase 2 | Phase 3. Connect session counts to the engine, then repeat the benchmark's check in the product. |
+| People cannot change their email or password, or delete their account | Phase 1 | Decide when authorising Phase 4. Required before any public deployment. |
+| A forgotten password can be reset only from the command line | Phase 1 | Before any public deployment. Needs an email service. |
+| Someone can block another person's sign-in for up to 15 minutes by guessing | Phase 1 | Security review in Phase 6 |
+| A member can learn more of a helper's free time by claiming to be always free | Phase 2 | Security review in Phase 6 |
+| PostgreSQL's own log can quote a refused row | Phase 1 | Before any public deployment |
+| No independent security review | Phase 1 | Phase 6, criterion 6.2 |
 
 ---
 

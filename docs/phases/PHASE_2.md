@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Status | In progress |
+| Status | Built and verified. Awaiting owner approval. |
 | Authorised | 28 December 2026. "Phase 1 is accepted, and I have merged PR #2. Proceed with Phase 2 according to the authoritative master roadmap." |
-| Branch and pull request | `phase-2-discovery` |
+| Branch and pull request | `phase-2-discovery`, [pull request 3](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/3) |
 | Starting commit | `9c338dd12198511d7286d1245ca1bb9eaab3b94a` |
-| Final commit | Added at the end |
+| Final commit | Code: `bcc3257951fed1687e01b9784b2c1686c9e8f761`. Documents: the head of pull request 3. |
 
 ## 1. Readiness
 
@@ -35,12 +35,12 @@ New package: NetworkX, for tests only (D20, BSD licence).
 
 | Step | Result | Criteria | Done |
 | --- | --- | --- | --- |
-| 1 | Rules, weights and benchmark protocol written down | 2.4, 2.7 | |
-| 2 | Engine: week, graph, suggestions, what-if and gaps | 2.1 to 2.6 | |
-| 3 | Independent checker and generated spaces | 2.1 to 2.4, 2.6 | |
-| 4 | Benchmark code committed, then run | 2.7, 2.9 | |
-| 5 | Endpoints, permissions and stored suggestions | 2.5, 2.8 | |
-| 6 | Verification, evidence and documents | All | |
+| 1 | Rules, weights and benchmark protocol written down | 2.4, 2.7 | Yes |
+| 2 | Engine: week, graph, suggestions, what-if and gaps | 2.1 to 2.6 | Yes |
+| 3 | Independent checker and generated spaces | 2.1 to 2.4, 2.6 | Yes |
+| 4 | Benchmark code committed, then run | 2.7, 2.9 | Yes |
+| 5 | Endpoints, permissions and stored suggestions | 2.5, 2.8 | Yes |
+| 6 | Verification, evidence and documents | All | Yes |
 
 ## 5. Risks and questions
 
@@ -56,17 +56,26 @@ New package: NetworkX, for tests only (D20, BSD licence).
 
 | ID | Result: passed, failed or not run | Evidence |
 | --- | --- | --- |
-| 2.1 | Not run | |
-| 2.2 | Not run | |
-| 2.3 | Not run | |
-| 2.4 | Not run | |
-| 2.5 | Not run | |
-| 2.6 | Not run | |
-| 2.7 | Not run | |
-| 2.8 | Not run | |
-| 2.9 | Not run | |
-| 2.10 | Not run | |
+| 2.1 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.2 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.3 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.4 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.5 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.6 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.7 | Passed, in the benchmark. Not yet true in the product, because sessions are not counted until Phase 3. | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.8 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.9 | Passed | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
+| 2.10 | Does not apply. Random-walk ranking was not tried (D40). | [Evidence](../evidence/phase-2/README.md#acceptance-criteria) |
 
 ## 7. Close-out
 
-Completed at the end of the phase.
+- **What changed from the plan, and why:** an extra benchmark run was added after the first, to show what happens while session counts are unknown. It is labelled as an addition.
+- **Decisions recorded:** D37 to D46. The owner also approved D30, D31, D32 and D36.
+- **Documents updated:** roadmap header and known limits, product specification, architecture, database, API, recommendation engine, security, testing, frontend roadmap, decision log, handoff and README. Acceptance criteria are unchanged.
+- **CI status:** passing. See the [evidence](../evidence/phase-2/README.md).
+- **Known problems:**
+  - Load is not spread better than baseline B until Phase 3 counts sessions.
+  - A member can learn more of a helper's week by entering many different free times.
+  - Both are in the roadmap's list of [known limits](../PEERLOOM_ROADMAP.md#known-limits-and-where-they-belong).
+- **Not verified:** anything about real people, Windows, macOS, and an independent security review
+- **Owner approval needed for:** the ranking rules, then authorising Phase 3

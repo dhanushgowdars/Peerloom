@@ -62,7 +62,11 @@ jobs:
         with: { python-version: "${{ matrix.python-version }}" }
       - run: pip install "uv==$UV_VERSION" && uv sync --locked
       - name: Tests
-        run: uv run coverage run -m pytest --ignore tests/engine/test_generated.py
+        run: >-
+          uv run coverage run -m pytest
+          --ignore tests/engine/test_generated.py --ignore tests/test_speed.py
+      - name: Speed, without coverage, which would slow it down
+        run: uv run pytest tests/test_speed.py
       - name: Coverage
         run: uv run coverage report
       - name: Coverage of the account and profile modules
