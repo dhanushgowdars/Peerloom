@@ -21,7 +21,8 @@ Required from Phase 4, and part of the approved decisions (D37). The API carries
 - The safe choice has the first keyboard focus. Escape cancels.
 - Leaving a space and removing someone always use a dialog. Smaller deletions may offer "Undo" instead.
 - When the last organiser tries to leave, explain why they cannot and how to choose another. Do not show a confirmation that will fail.
-- From Phase 3, also list the booked sessions that would be affected.
+- Also show what `leaving-preview` returns: sessions cancelled, seats given up, people affected and requests closed.
+- Before cancelling a session, name everyone in `cancellation-preview`, and send its version. If the answer is `out_of_date`, show the new list and ask again.
 - Phase 4 browser tests must cover confirming and cancelling for the first two.
 
 ## Stages of Phase 5

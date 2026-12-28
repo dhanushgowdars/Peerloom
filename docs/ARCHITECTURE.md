@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** every module except `sessions` is built, in [`backend/`](../backend/README.md). The rest is design. **Update when:** a module, dependency or runtime component changes.
+**Status:** every backend module is built, in [`backend/`](../backend/README.md). The interface is design. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -15,12 +15,12 @@ Only the owning module writes to a table. Other modules use its service function
 | `accounts` | `users`, `user_sessions`, `spaces`, `memberships`, `invites` | `events` | 1 |
 | `profiles` | `skills`, `skill_links`, `member_skills`, `goals`, `availability` | `accounts`, `events` | 1 |
 | `discovery` | `recommendations` | `accounts`, `profiles`, `sessions` (read), `engine` | 2 |
-| `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections` | `accounts`, `profiles`, `events` | 3 |
+| `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`. Also the shared `idempotency_keys`, through `app/idempotency.py`. | `accounts`, `profiles`, `events` | 3 |
 | `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `discovery`, `sessions` | 2 and 3 |
 | `events` | `events` | Nothing | 1 |
 | `engine` | Nothing. Plain data in, plain data out. | Nothing | 2 |
 
-`sessions` never imports `discovery`. When a cancellation needs replacements, the route calls `discovery` after the cancellation has been committed. A ranking failure can therefore never undo or block a cancellation.
+`sessions` never imports `discovery`. Replacements are a separate request to `discovery`, made after the cancellation has been committed. A ranking failure can therefore never undo or block a cancellation.
 
 ## What happens in a request
 
@@ -39,7 +39,7 @@ Routes contain no business rules. Service functions contain no HTTP details.
 
 - One user action is one transaction.
 - Work that can fail for outside reasons happens after the commit.
-- A deadlock or serialisation failure is reported as `try_again`. Automatic retries arrive in Phase 3, where several rows are locked together.
+- In `sessions`, a deadlock or serialisation failure is retried twice, and then reported as `try_again`. Elsewhere it is reported at once.
 - Changes to a person's own profile lock their membership first. Two edits happen in turn, and none can be saved after they have left.
 - Locking order is defined in the [database design](DATABASE_DESIGN.md#locking-order).
 
@@ -67,14 +67,24 @@ Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
 
 - The weekly limit moved to the membership (D30).
 - A `rate_limits` table was added (D33).
-- Automatic retries wait until Phase 3, as described above.
-- Leaving a space calls two modules in one transaction, because `accounts` may not call `profiles`. The route joins them.
+- Leaving a space calls four modules in one transaction, because `accounts` may not call the others. The route joins them.
 - Every module may name the `Membership` and `Skill` models, for their types. A test stops any other borrowing.
 - `organiser` may call `discovery` (D46).
 
+## How a booking is made
+
+1. The key in `Idempotency-Key` is saved first. A repeat waits here, and then gets the first answer.
+2. Everyone involved is locked as a member, so nobody can leave halfway.
+3. The request or swap is locked, and its state is checked.
+4. The weekly limit is checked, and the session and seat are added.
+5. Everyone's account is locked, their time is checked across every space, and the bookings are added.
+6. The events and the answer are saved, and everything commits together.
+
+Any failure undoes all of it, including the key.
+
 ## How a suggestion is made
 
-1. `discovery` asks `accounts` and `profiles` for one space, in a few plain queries. Other people's goals are never read.
+1. `discovery` asks `accounts`, `profiles` and `sessions` for one space, in a few plain queries. It counts the sessions that each person will teach in the next seven days (D48). Other people's goals are never read.
 2. Weekly times are converted to UTC for the current week.
 3. `engine` finds, ranks and explains, without touching the database.
 4. `discovery` adds names, and turns shared times into the reader's own time zone.

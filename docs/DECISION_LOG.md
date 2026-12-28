@@ -41,6 +41,18 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D44 | 2026-12-28 | Only the learning list decides what someone wants. A goal raises a skill on it, and never adds one. | Working | Goals are private, and one list is easier to understand. Any skill can still be searched for directly. |
 | D45 | 2026-12-28 | Keep only the latest suggestion for each person and skill, for 30 days, without goal text or times | Working | Enough to trace a result. Settles an open question in the database design. |
 | D46 | 2026-12-28 | `organiser` may call `discovery` | Working | Both need the same picture of a space |
+| D47 | 2026-12-28 | The Phase 2 ranking weights, confirmation requirements and recorded limits are accepted | Approved | The owner said so when authorising Phase 3. Applies to D37 and D38. |
+| D48 | 2026-12-28 | In the ranking, "sessions this week" means sessions a helper has agreed to teach in the next seven days | Working | It had no definition while every count was zero. A calendar week would ignore next week's bookings on a Friday. No weight or rule changed. |
+| D49 | 2026-12-28 | A weekly limit is enforced when booking, for the calendar week of the session in the space's time zone | Working | It is easy to explain, and gives the same answer whenever it is checked. An extra learner in an open seat adds nothing. |
+| D50 | 2026-12-28 | Idempotency keys are kept for 24 hours, and deleted when someone leaves the space | Working | Long enough for a lost connection, and the stored answers contain private text. Settles an open question in the database design. |
+| D51 | 2026-12-28 | Leaving or being removed cancels sessions the person would teach, gives up their seats and closes their waiting requests, all with the removal | Working | Nobody is left with a session that cannot happen. Past sessions stay, without the person's own notes and messages. |
+| D52 | 2026-12-28 | A session becomes `not_held` when the teacher and every learner still in the space say that it did not happen | Working | The roadmap defines only completion. This is stricter, so one silent learner keeps the question open. |
+| D53 | 2026-12-28 | A new level is applied only when the session is completed. It never lowers a level. Reaching the target ends the wish to learn, and the skill is kept as closed to requests. | Working | Levels stay the learner's own statement, and nobody starts receiving requests without choosing to |
+| D54 | 2026-12-28 | A request may be for a time outside someone's listed free time. The other person's bookings are checked only when they accept. | Working | Free time is a guide. Checking earlier would let anyone test when another person is busy. |
+| D55 | 2026-12-28 | Expiry is applied when read, and stored when someone involved next looks, as an event with no actor | Working | Correct at every moment without a background worker |
+| D56 | 2026-12-28 | Replacements that keep the original time come first, then open seats before people, then the usual ranking order. The teacher who cancelled is not suggested again. | Working | Keeps the learner's plan, and an open seat needs no answer from anyone. Ranking weights are not used differently. |
+| D57 | 2026-12-28 | A deadlock is retried twice, then reported as `try_again` | Working | The locking order should prevent them, so this is a second line of defence |
+| D58 | 2026-12-28 | Three endpoints were added to the contract: withdraw a swap, keep half a swap, and preview leaving | Working | Section 7 of the roadmap and D37 need them, but the list of endpoints did not have them |
 
 ## Template for larger decisions
 

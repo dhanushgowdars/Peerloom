@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Status | In progress |
+| Status | Built and verified. Awaiting owner approval. |
 | Authorised | 28 December 2026. "Phase 2 is accepted, and I have merged PR #3. Proceed with Phase 3 according to the authoritative committed roadmap." |
-| Branch and pull request | `phase-3-sessions` |
+| Branch and pull request | `phase-3-sessions`, [pull request 4](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/4) |
 | Starting commit | `888b5ee16e0a7b2e085fa8d892c1e1db5a877f99` |
-| Final commit | Added at the end |
+| Final commit | Code: `e4b5ff2bb4cb1e54562415682a377a517f2914c0`. Documents: the head of pull request 4. |
 
 ## 1. Readiness
 
@@ -35,13 +35,13 @@ No new packages.
 
 | Step | Result | Criteria | Done |
 | --- | --- | --- | --- |
-| 1 | Tables, constraints and state rules | 3.1, 3.3 | |
-| 2 | Requests, swaps and safe repeats | 3.1, 3.4, 3.5 | |
-| 3 | Sessions, seats, completion and cancellation | 3.1, 3.2, 3.6, 3.8 | |
-| 4 | Leaving a space, replacements, session counts in ranking, organiser counts | 3.7, 3.11 | |
-| 5 | Simultaneous requests, forced failures and clock changes | 3.2 to 3.5, 3.9, 3.10 | |
-| 6 | Workload-aware ranking checked in the real application | 2.7 in the product | |
-| 7 | Verification, evidence and documents | All | |
+| 1 | Tables, constraints and state rules | 3.1, 3.3 | Yes |
+| 2 | Requests, swaps and safe repeats | 3.1, 3.4, 3.5 | Yes |
+| 3 | Sessions, seats, completion and cancellation | 3.1, 3.2, 3.6, 3.8 | Yes |
+| 4 | Leaving a space, replacements, session counts in ranking, organiser counts | 3.7, 3.11 | Yes |
+| 5 | Simultaneous requests, forced failures and clock changes | 3.2 to 3.5, 3.9, 3.10 | Yes |
+| 6 | Workload-aware ranking checked in the real application | 2.7 in the product | Yes |
+| 7 | Verification, evidence and documents | All | Yes |
 
 ## 5. Risks and questions
 
@@ -58,20 +58,29 @@ No new packages.
 
 | ID | Result: passed, failed or not run | Evidence |
 | --- | --- | --- |
-| 3.1 | Not run | |
-| 3.2 | Not run | |
-| 3.3 | Not run | |
-| 3.4 | Not run | |
-| 3.5 | Not run | |
-| 3.6 | Not run | |
-| 3.7 | Not run | |
-| 3.8 | Not run | |
-| 3.9 | Not run | |
-| 3.10 | Not run | |
-| 3.11 | Not run | |
+| 3.1 | Passed | Every action in every state, 175 cases |
+| 3.2 | Passed | 100 runs of 50 connections |
+| 3.3 | Passed | 100 runs, and 100 more with only the database constraint |
+| 3.4 | Passed | Errors and lost connections at every write and at the commit |
+| 3.5 | Passed | In a row and at the same moment |
+| 3.6 | Passed | Checked on every cancellation in the session tests |
+| 3.7 | Passed | 12 random groups. Each replacement was then booked. |
+| 3.8 | Passed | No stored value of the other half changes |
+| 3.9 | Passed | New York, London and Kolkata |
+| 3.10 | Passed | Exact events compared for each action |
+| 3.11 | Passed | Hidden text never reaches an organiser |
 
-Criterion 2.7 is also checked again, in the product.
+Details are in the [evidence](../evidence/phase-3/README.md). Criterion 2.7 is unchanged and still passes in the benchmark. The product now makes the same choices as the benchmark in all 40 spaces compared.
 
 ## 7. Close-out
 
-Completed at the end of the phase.
+- **What changed from the plan, and why:** three endpoints were added, because the approved rules needed them (D58). Finding replacements was made faster after measuring it with 1,000 sessions.
+- **Decisions recorded:** D47 to D58
+- **Documents updated:** roadmap header and known limits, product specification status, architecture, database, API, recommendation engine, security, testing, frontend roadmap, decision log, handoff and READMEs. Acceptance criteria and the permission table are unchanged.
+- **CI status:** see the [evidence](../evidence/phase-3/README.md)
+- **Known problems:**
+  - Nobody is told about a request or cancellation until they look.
+  - Replacement times can suggest when a helper is busy. Listed for the Phase 6 security review.
+  - A session stays confirmed if its teacher leaves before saying that it happened.
+- **Not verified:** anything about real people, Windows, macOS, and an independent security review
+- **Owner approval needed for:** decisions D48 to D58, merging, and the `m3-sessions` tag. Then authorising Phase 4.
