@@ -97,6 +97,40 @@ jobs:
       - run: uv run python -m benchmark.run ../docs/evidence/phase-2/sessions-unknown --sessions-unknown
       - run: git diff --exit-code
 
+  browser:
+    # The whole journey in a real browser. The tests run with no network at all, so nothing
+    # can depend on an outside service.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install "uv==$UV_VERSION" && uv sync --locked
+      - run: npm ci
+        working-directory: frontend
+      - name: Known faults in packages
+        run: npm audit
+        working-directory: frontend
+      - name: Types and build
+        run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: PostgreSQL, reached through a file so that it needs no network
+        run: sudo systemctl start postgresql && sudo -u postgres createuser --superuser "$USER"
+      - name: Browser journeys without a network
+        run: sudo --preserve-env=PATH,PEERLOOM_TEST_DATABASE_URL,UV_OFFLINE tests/offline.sh
+        working-directory: frontend
+        env:
+          PEERLOOM_TEST_DATABASE_URL: "postgresql+psycopg:///browser_test?host=/var/run/postgresql"
+          UV_OFFLINE: "1"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: browser-tests, path: frontend/test-results }
+
   fresh-clone:
     # Follows the README with nothing prepared and no credentials.
     runs-on: ubuntu-24.04
@@ -105,6 +139,12 @@ jobs:
       - uses: actions/checkout@v5
       - run: docker compose up --build --wait
       - run: ./smoke_test.sh
+      - name: The interface is served, and may load nothing from outside
+        run: |
+          curl -fsS http://127.0.0.1:8000/ | grep -q '<title>Peerloom</title>'
+          curl -fsSI -X GET http://127.0.0.1:8000/ | grep -i "content-security-policy: default-src 'self'"
+      - name: Ready for use, by its own check
+        run: docker compose exec -T api python -m app.cli check
       - name: Data survives a restart of every container
         run: |
           count() { docker compose exec -T db psql -U peerloom -Atc "SELECT count(*) FROM users WHERE NOT is_sample"; }
@@ -114,5 +154,13 @@ jobs:
           docker compose up --wait
           test "$(count)" = 1
           ./smoke_test.sh
+      - name: Private text stays out of every log
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --json '{"display_name":"A","email":"a@example.com","password":"long enough here"}' http://127.0.0.1:8000/api/v1/auth/register)
+          test "$status" = 409
+          docker compose logs db | grep -q uq_users_email_lower
+          ! docker compose logs | grep -E 'a@example.com|long enough here'
+      - name: A backup can be restored
+        run: ./restore_test.sh && ./smoke_test.sh
       - if: failure()
         run: docker compose logs

@@ -1,0 +1,58 @@
+"""A server for the browser tests: the real application, with a clock that tests can move.
+
+Sessions can be confirmed only after they end, so a browser test has to reach that time.
+This file is not in the Docker image. Run it from backend/ with: python -m tests.browser_server
+"""
+
+import os
+from datetime import UTC, datetime, timedelta
+
+import uvicorn
+from alembic import command
+from fastapi import FastAPI
+
+from app import clock, ratelimit
+from app.cli import alembic_config
+from app.main import create_app
+from seeds.sample import load_sample
+from seeds.skills import load_skills
+from tests.conftest import TEST_DATABASE_URL, create_database, make_settings
+
+PORT = int(os.environ.get("PEERLOOM_BROWSER_PORT", "8765"))
+
+
+def build() -> FastAPI:
+    create_database(TEST_DATABASE_URL)
+    command.upgrade(alembic_config(TEST_DATABASE_URL), "head")
+    # Every test browser has the same address, so they share its limit.
+    ratelimit.LIMITS["register_address"] = (10_000, timedelta(hours=1))
+
+    origin = f"http://127.0.0.1:{PORT}"
+    settings = make_settings(
+        web_dir=os.environ["PEERLOOM_WEB_DIR"], allowed_origins=[origin], demo_mode=True
+    )
+    ahead = timedelta()
+
+    def moved() -> datetime:
+        return datetime.now(UTC) + ahead
+
+    clock.now = moved
+
+    server = FastAPI()
+
+    @server.post("/test/clock/{hours}")
+    def move(hours: int) -> None:
+        """Set how far ahead of the real time the application is."""
+        nonlocal ahead
+        ahead = timedelta(hours=hours)
+
+    app = create_app(settings)
+    with app.state.session_factory.begin() as session:
+        load_skills(session)
+        load_sample(session)
+    server.mount("/", app)
+    return server
+
+
+if __name__ == "__main__":
+    uvicorn.run(build(), host="127.0.0.1", port=PORT, log_level="warning")

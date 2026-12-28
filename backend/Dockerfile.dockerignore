@@ -1,0 +1,13 @@
+*
+!backend
+!frontend
+backend/.venv
+backend/tests
+backend/benchmark
+**/.env
+**/__pycache__
+**/.coverage*
+**/.*_cache
+**/node_modules
+**/dist
+**/test-results

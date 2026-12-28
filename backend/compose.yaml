@@ -20,7 +20,7 @@ services:
       retries: 30
 
   api:
-    build: .
+    build: { context: .., dockerfile: backend/Dockerfile }
     # Each start gives a fresh sample space. Everything else is kept.
     command: >
       sh -c "python -m app.cli setup && python -m app.cli sample
@@ -28,6 +28,7 @@ services:
     environment:
       PEERLOOM_DATABASE_URL: postgresql+psycopg://peerloom:peerloom@db:5432/peerloom
       PEERLOOM_DEMO_MODE: "true"
+      PEERLOOM_ALLOWED_ORIGINS: '["http://localhost:${PEERLOOM_API_PORT:-8000}", "http://127.0.0.1:${PEERLOOM_API_PORT:-8000}"]'
     ports: ["127.0.0.1:${PEERLOOM_API_PORT:-8000}:8000"]
     depends_on:
       db: { condition: service_healthy }
