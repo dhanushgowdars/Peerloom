@@ -147,8 +147,8 @@ function Mine(props: { space: Space; last: boolean; reload: () => Promise<void> 
         body={(found) =>
           !found ? (
             <p>
-              You are the only organiser, so you cannot leave. Make someone else an organiser
-              first, in the list of people.
+              You are the only organiser, so you cannot leave yet. In the list of people, press
+              “Make … an organiser” beside someone who agrees to look after this space. Then leave.
             </p>
           ) : (
             <>

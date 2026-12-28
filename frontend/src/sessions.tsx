@@ -19,7 +19,7 @@ function statusText(session: Session): string {
     case "not_held":
       return "Did not take place";
     case "unconfirmed":
-      return "Never confirmed. The time to say what happened is over.";
+      return "Unconfirmed. Nobody settled it within 14 days, so it does not count as completed.";
   }
 }
 
@@ -38,6 +38,12 @@ export function SessionsPage({ space }: { space: Space }) {
               {session.i_teach ? names(session.learners) || "nobody" : session.teacher.display_name}
             </a>
             , <When from={session.starts_at} to={session.ends_at} />. {statusText(session)}
+            {session.status === "confirmed" && new Date(session.ends_at).getTime() <= Date.now() && (
+              <>
+                {" "}
+                Answer by <When from={session.answer_by} />.
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -94,6 +100,12 @@ export function SessionPage({ space, id }: { space: Space; id: string }) {
             )}
             {agreed && !ended && (
               <Edit key={session.version} session={session} path={path} reload={load.reload} />
+            )}
+            {agreed && !ended && (
+              <p>
+                After it ends, you each have 14 days to say whether it took place. It counts as
+                completed only when the teacher and a learner both say so.
+              </p>
             )}
             {!(agreed && !ended) && <Notes session={session} />}
             {agreed && !started && (
@@ -225,8 +237,12 @@ function Reflect({ session, path, reload, open }: Part & { open: boolean }) {
       {open && (
         <>
           <p>
-            It counts as done when the teacher and a learner both say so, by{" "}
-            <When from={session.answer_by} />.
+            It counts as completed when the teacher and a learner both say that it took place.{" "}
+            <strong>
+              The last moment to answer is <When from={session.answer_by} />.
+            </strong>{" "}
+            After that it becomes unconfirmed for good. An unconfirmed session does not count as
+            completed, does not appear in your connections, and changes no skill level.
           </p>
           <Form
             label={mine ? "Change my answer" : "Save my answer"}
@@ -266,7 +282,8 @@ function LevelOrSame({ skill }: { skill: SkillRef }) {
     <>
       <p>
         One session does not prove a level. Change yours only if you think that it is true now. It
-        is always shown as your own statement.
+        is always shown as your own statement, and it is saved to your profile only when the
+        session is completed.
       </p>
       <LevelField name="level" label={`My level in ${skill.name} now`} same />
     </>

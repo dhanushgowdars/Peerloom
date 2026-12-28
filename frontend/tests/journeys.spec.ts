@@ -306,6 +306,70 @@ test("changing a password, and deleting an account", async ({ register, browser 
   await asha.page.keyboard.press("Escape");
 });
 
+test("the 14-day deadline, and deleting the account of a sole organiser", async ({
+  register,
+  later,
+}) => {
+  const asha = await register("Asha");
+  const mina = await register("Mina");
+  await together([asha, mina]);
+  await asha.teaches("SQL");
+  await mina.wants("SQL");
+  for (const day of [1, 3]) {
+    await mina.asksFor("SQL", asha, inDays(day, "18:00"));
+    await asha.accepts("SQL with Mina");
+  }
+  await mina.go("Sessions");
+  await mina.page.getByRole("link", { name: "Learn SQL with Asha" }).first().click();
+  await expect(mina.page.getByText("you each have 14 days to say")).toBeVisible();
+
+  // The first session is confirmed by both, and the second only by the learner.
+  await later(4 * 24);
+  for (const [person, link] of [
+    [mina, "Learn SQL with Asha"],
+    [asha, "Teach SQL with Mina"],
+  ] as const) {
+    await person.go("Sessions");
+    await expect(person.page.getByText(/Answer by/)).toHaveCount(2);
+    await person.page.getByRole("link", { name: link }).last().click();
+    await expect(person.page.getByText(/The last moment to answer is/)).toBeVisible();
+    await expect(person.page.getByText("An unconfirmed session does not count as")).toBeVisible();
+    await person.saysItTookPlace();
+  }
+  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await mina.go("Sessions");
+  await mina.page.getByRole("link", { name: "Learn SQL with Asha" }).first().click();
+  await mina.saysItTookPlace("Advanced");
+  await expect(mina.page.getByText("You said that it took place")).toBeVisible();
+  await later(18 * 24);
+  await expect(mina.page.getByText("Unconfirmed. Nobody settled it within 14 days")).toBeVisible();
+  await mina.go("My skills and time");
+  await expect(mina.page.getByText("SQL: New to it")).toBeVisible();
+  await later(0);
+
+  await asha.go("Account");
+  await asha.press("Delete my account");
+  const dialog = asha.page.getByRole("dialog");
+  await expect(dialog).toContainText("You are the only organiser of these spaces");
+  await expect(dialog.getByRole("button")).toHaveText(["Close"]);
+  await dialog.getByRole("link", { name: "Robotics Club" }).click();
+  await asha.press("Make Mina an organiser");
+  await expect(asha.page.getByText("Mina (organiser)")).toBeVisible();
+  await asha.go("Account");
+  await asha.press("Delete my account");
+  await dialog.getByLabel("Current password").fill(PASSWORD);
+  await dialog.getByRole("button", { name: "Delete my account for good" }).click();
+  await expect(asha.page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+
+  await mina.page.reload();
+  await mina.go("Sessions");
+  await expect(mina.page.getByRole("link", { name: "Learn SQL with Former member" })).toHaveCount(2);
+  await expect(mina.page.getByText("Asha")).toHaveCount(0);
+  await expect(mina.page.getByText("Took place")).toBeVisible();
+  await mina.go("People");
+  await expect(mina.page.getByRole("listitem").filter({ hasText: "Former member" })).toHaveCount(0);
+});
+
 test("the sample space, and an address that does not exist", async ({ browser }) => {
   const faults: string[] = [];
   const visitor = await newBrowser(browser, faults, "Visitor");

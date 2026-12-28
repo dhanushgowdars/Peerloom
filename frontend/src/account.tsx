@@ -202,7 +202,13 @@ export function AccountPage(props: {
                   </li>
                 ))}
               </ul>
-              <p>Make someone else an organiser there first.</p>
+              <p>They would be left without anyone to manage it. In each space:</p>
+              <ol>
+                <li>Open the space, and then People.</li>
+                <li>Agree with someone there that they will look after it.</li>
+                <li>Press “Make … an organiser” beside their name.</li>
+                <li>Come back here and delete your account.</li>
+              </ol>
             </>
           ) : (
             <>
