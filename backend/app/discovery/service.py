@@ -58,8 +58,12 @@ def now() -> datetime:
     return clock.now()
 
 
-def take_snapshot(session: Session, me: Membership) -> Snapshot:
-    """Load the caller's space. Other people's goals are never read."""
+def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -> Snapshot:
+    """Load the caller's space. Other people's goals are never read.
+
+    The engine leaves out anyone whose next seven days are full. To search further ahead, use
+    `hide_full=False`, which keeps them near the end, and check each week separately.
+    """
     moment = now()
     today = moment.astimezone(ZoneInfo(me.space.time_zone)).date()
     monday = today - timedelta(days=today.weekday())
@@ -99,7 +103,7 @@ def take_snapshot(session: Session, me: Membership) -> Snapshot:
             goals=frozenset(goals) if id_ == me.id else frozenset(),
             week=make_week(slots[id_], monday),
             weekly_limit=limit,
-            sessions=teaching.get(id_, 0),
+            sessions=min(teaching.get(id_, 0), limit if hide_full else limit - 1),
         )
         for id_, _, limit in people
     ]

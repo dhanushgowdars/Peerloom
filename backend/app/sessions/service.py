@@ -215,16 +215,24 @@ def busy_times(
     session: Session, space_id: uuid.UUID, start: datetime, end: datetime
 ) -> dict[uuid.UUID, list[tuple[datetime, datetime]]]:
     """When each member of a space is booked, in any space. Never shown to anyone directly."""
+    # Two queries, because PostgreSQL chose a slow plan for a join before it had any statistics.
+    members = {
+        user: member
+        for member, user in session.execute(
+            select(Membership.id, Membership.user_id).where(
+                Membership.space_id == space_id, Membership.status == "active"
+            )
+        )
+    }
     rows = session.execute(
-        select(Membership.id, Booking.during)
-        .join(Booking, Booking.user_id == Membership.user_id)
-        .where(Membership.space_id == space_id, Membership.status == "active")
-        .where(Booking.status == "active", Booking.during.overlaps(Range(start, end)))
+        select(Booking.user_id, Booking.during)
+        .where(Booking.user_id.in_(list(members)), Booking.status == "active")
+        .where(Booking.during.overlaps(Range(start, end)))
     )
     found: dict[uuid.UUID, list[tuple[datetime, datetime]]] = {}
-    for member, during in rows:
+    for user, during in rows:
         if during.lower and during.upper:  # Always true. It satisfies the type checker.
-            found.setdefault(member, []).append((during.lower, during.upper))
+            found.setdefault(members[user], []).append((during.lower, during.upper))
     return found
 
 
@@ -234,9 +242,10 @@ def _book(
     """Give people's time to sessions. Nobody can have two at once, in any space."""
     accounts.lock_users(session, {person.user_id for person, _ in wanted})
     for person, row in sorted(wanted, key=lambda w: (w[0].user_id, w[1].starts_at)):
+        mine = person.id == me.id  # Read now, because nothing can be read after a failed insert.
         if is_booked(session, person.user_id, row.starts_at, row.ends_at):
             # Which space it is in, or what it is, is never said.
-            raise _busy(person.id == me.id)
+            raise _busy(mine)
         session.add(
             Booking(
                 user_id=person.user_id,
@@ -250,7 +259,7 @@ def _book(
         except IntegrityError as error:
             # The lock should make this impossible. The database has the last word.
             if is_conflict_of(error, "ex_bookings_no_overlap"):
-                raise _busy(person.id == me.id) from error
+                raise _busy(mine) from error
             raise
 
 

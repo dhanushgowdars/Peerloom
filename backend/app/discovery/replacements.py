@@ -72,7 +72,7 @@ def find_replacements(
     to requests, or the session has a seat. People keep the order of the usual suggestions.
     """
     lost = sessions.get_lost(session, me, session_id)
-    snapshot = take_snapshot(session, me)
+    snapshot = take_snapshot(session, me, hide_full=False)
     space, myself = snapshot.space, snapshot.space.members.get(me.id)
     original, length = lost.starts_at, lost.ends_at - lost.starts_at
     start = _next_quarter(clock.now())

@@ -70,17 +70,19 @@ def dated_windows(
     Each date is converted by itself, so this is right on both sides of a clock change.
     """
     found = []
+    # Two extra days on each side cover every time zone.
     first_day = (start - timedelta(days=2)).date()
-    days = [first_day + timedelta(days=n) for n in range((end - start).days + 5)]
+    last_day = (end + timedelta(days=2)).date()
     for weekday, first, last, zone in slots:
-        for day in days:
-            if day.weekday() != weekday:
-                continue
+        place = ZoneInfo(zone)
+        day = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
+        while day <= last_day:
             midnight = datetime.combine(day, time())
             a, b = (
-                (midnight + timedelta(minutes=m)).replace(tzinfo=ZoneInfo(zone)).astimezone(UTC)
+                (midnight + timedelta(minutes=m)).replace(tzinfo=place).astimezone(UTC)
                 for m in (first, last)
             )
             if max(a, start) < min(b, end):
                 found.append((max(a, start), min(b, end)))
+            day += timedelta(days=7)
     return sorted(found)
