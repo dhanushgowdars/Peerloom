@@ -30,6 +30,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | [Security](SECURITY.md) | Threats, controls and proof |
 | [Frontend roadmap](FRONTEND_ROADMAP.md) | Design stages and toolkit |
 | [From interface to API](FRONTEND_BACKEND_MAP.md) | What each page needs from the backend |
+| [Owner walkthrough](OWNER_WALKTHROUGH.md) | Steps for criterion 4.5 |
 | [Evidence](evidence/README.md), [design](design/README.md) | Results, and design work |
 
 ---
@@ -304,7 +305,7 @@ These figures come from simulations on generated groups during the investigation
 
 ### Session states
 
-`confirmed` → `completed`, `cancelled`, `not_held` or `unconfirmed`. A session is `completed` when the teacher and at least one learner confirm that it happened after its end time. If their answers conflict, it stays `confirmed` and both can see that. If nobody settles it within 14 days of its end, it becomes `unconfirmed` (D61, proposed).
+`confirmed` → `completed`, `cancelled`, `not_held` or `unconfirmed`. A session is `completed` when the teacher and at least one learner confirm that it happened after its end time. If their answers conflict, it stays `confirmed` and both can see that. If nobody settles it within 14 days of its end, it becomes `unconfirmed` for good (D61, approved). It then counts as neither completed nor progress in a skill. The interface states the deadline.
 
 ### Guarantees
 
@@ -313,6 +314,10 @@ These figures come from simulations on generated groups during the investigation
 3. **Both or neither.** A swap creates two sessions in one transaction, after both people accept, or creates none.
 4. **Safe repeats.** Repeating a request with the same idempotency key returns the first result.
 5. **No stale edits.** Changing something that has since changed is refused, with its current state.
+
+### Deleting an account
+
+Approved as D63. The person's name, email, password, skills, goals, free time, messages and private notes are erased. Past sessions stay for the other participants, with "Former member". A sole organiser must first make someone else an organiser. A space with nobody else is closed.
 
 ### Cancellation
 

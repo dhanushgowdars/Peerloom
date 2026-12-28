@@ -6,7 +6,7 @@
 | Authorised | 28 December 2026. "Phase 3 is accepted, and I have merged PR #4. Proceed with Phase 4 according to the authoritative committed roadmap." The owner also authorised account management, a security review, and work on the recorded limits. |
 | Branch and pull request | `phase-4-backend-completion`, [pull request 5](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/5) |
 | Starting commit | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
-| Final code commit | `d7da0d98469a2e46d968c4383488ccb97f109fd6` |
+| Final code commit | `b600af8c19bbb441a3d3b280d8da01ada313d3e2` |
 
 ## 1. Readiness
 
@@ -61,7 +61,7 @@ All fit the roadmap. One gap was found: **D52 lets a session stay `confirmed` fo
 
 ### Proposed changes to approved behaviour
 
-Written before the code. Each is in the [decision log](../DECISION_LOG.md) for the owner to accept or reject.
+Written before the code. The owner has since approved both decisions in the [decision log](../DECISION_LOG.md).
 
 | Topic | Today | Proposed |
 | --- | --- | --- |
@@ -95,8 +95,8 @@ Written before the code. Each is in the [decision log](../DECISION_LOG.md) for t
 - [x] Evidence saved, including the faults that were found
 - [x] Technical documents, roadmap, decision log and handoff updated
 - [x] Pull request opened, and CI passed on the code commit
-- [ ] The owner completes the walkthrough (4.5), and each issue is handled (4.6)
-- [ ] The owner approves or rejects D61 and D63
+- [ ] The owner completes the [walkthrough](../OWNER_WALKTHROUGH.md) (4.5), and each issue is handled (4.6)
+- [x] The owner approved D61 and D63 on 28 December 2026
 - [ ] The owner merges
 
 **Differences from the plan:** none in scope. The deployment check, and the backup test in CI, are new commands that the plan described only as checks.
