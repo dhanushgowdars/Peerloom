@@ -82,6 +82,11 @@ export function App() {
   const [fresh, setFresh] = useState(false);
   useTitle(route, Boolean(user));
 
+  const inSpace = route[0] === "space";
+  useEffect(() => {
+    if (inSpace) setFresh(false); // From now on, "Change space" shows the list.
+  }, [inSpace]);
+
   function enter(answer: SignedIn) {
     setUser(keepToken(answer).user);
     returning(true);

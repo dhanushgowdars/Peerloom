@@ -410,6 +410,11 @@ test("the sample space, and an address that does not exist", async ({ browser })
   // The sample is in Asia/Kolkata. The browser gives that zone another name, and still offers a time.
   await visitor.signsOut();
   await visitor.press("Enter the sample space as a member");
+  // It opens at once, and the way back to the list of spaces works.
+  await expect(visitor.page.getByRole("heading", { level: 1 })).toBeVisible();
+  await visitor.page.getByRole("link", { name: "Sample: Riverside Makers Club" }).click();
+  await expect(visitor.page.getByRole("heading", { name: "Your spaces" })).toBeVisible();
+  await visitor.page.getByRole("link", { name: /Riverside/ }).click();
   await visitor.go("Find people");
   await visitor.press("Ask Ben to teach me Figma");
   await expect(visitor.page.getByLabel("When to learn Figma").first()).toHaveValue(/T18:30$/);
