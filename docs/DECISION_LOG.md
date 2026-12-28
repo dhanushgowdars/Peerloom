@@ -63,7 +63,8 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D66 | 2026-12-28 | Phase 5 starts provisionally before the walkthrough for 4.5 and 4.6, on its own branch. The gates after 5a and 5b move to the end of the phase. | Approved | The owner authorised it while away. Nothing is merged, both directions are kept, and the walkthrough stays open. |
 | D67 | 2026-12-28 | Direction A, "Warp and weft", over direction B, "Lines" | Provisional | The [comparison](design/directions/README.md) gives the reasons. Two colours replace the single thread colour that the roadmap suggested: saffron for what is offered, petrol for what is wanted. Madder red stays reserved for change and warnings. The owner decides at the end. |
 | D68 | 2026-12-28 | Members are shown with a woven swatch, worked out from their identifier | Working | There are no profile pictures, by decision. A swatch helps people recognise each other, and reveals nothing. "Former member" has none. |
-| D69 | 2026-12-28 | Fonts are bundled with the interface, and no component, icon or animation library is added | Working | The demonstration must work without a network. Icons are 30 drawings copied from Lucide under its ISC licence. |
+| D69 | 2026-12-28 | Fonts are bundled with the interface, and no component, icon or animation library is added | Working | The demonstration must work without a network. Icons are 33 drawings copied from Lucide under its ISC licence. |
+| D70 | 2026-12-28 | The browser remembers only that someone has signed in before, as one word without a name | Working | A new visitor sees the first page at once, and someone who returns does not see it flash. It is removed at sign-out. |
 
 ## Template for larger decisions
 

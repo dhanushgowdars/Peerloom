@@ -1,6 +1,6 @@
 # Frontend roadmap
 
-**Status:** ready to start when Phase 5 is authorised. Nothing is designed yet. **Update when:** a stage ends, or a tool or component is adopted.
+**Status:** all four stages are built, provisionally (D66). The owner's three approvals are still open. Results: [evidence](evidence/phase-5/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
 
 The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thread concept, graph behaviour and quality bar, and [Phase 5](PEERLOOM_ROADMAP.md#phase-5-premium-frontend) holds the acceptance criteria. This document sets out how the premium design work is done.
 
@@ -64,7 +64,7 @@ The roadmap suggests warm paper tones. A warm cream background with a serif head
 
 ## Intended toolkit
 
-The owner has chosen these tools. **None is installed.** Licences below are unconfirmed reports. Check each project's own licence file before use.
+The owner has chosen these tools. **None is installed in the project.** What was read, which licence it has and what was used is in the [research](design/research/README.md#tools).
 
 | Tool | Role | Source | Reported licence |
 | --- | --- | --- | --- |

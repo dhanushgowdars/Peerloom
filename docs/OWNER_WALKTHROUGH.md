@@ -1,6 +1,6 @@
 # Owner acceptance walkthrough
 
-**Status:** ready, and not yet performed. Criteria 4.5 and 4.6 stay open until the owner has done it.
+**Status:** ready, and not yet performed. It uses the plain interface of Phase 4, and its commands fetch that version. The new design has [its own list](DEMO.md). Criteria 4.5 and 4.6 stay open until the owner has done it.
 
 Allow about 45 minutes. A real session must end before it can be confirmed, so part 4 uses that wait.
 

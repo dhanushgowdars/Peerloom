@@ -6,7 +6,7 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 
 ## The original prototype
 
-`skill-sync/` has no real access control and runs a debug server. Use it only on your own machine. Its issues are listed in the [README](../README.md#known-limitations). They are not being fixed, because the code is being replaced.
+`skill-sync/` has no real access control and runs a debug server. Use it only on your own machine. Its issues are listed in the [README](ORIGINAL_PROTOTYPE.md#known-limitations). They are not being fixed, because the code is being replaced.
 
 ## What needs protecting
 

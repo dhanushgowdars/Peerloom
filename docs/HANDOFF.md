@@ -9,12 +9,12 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **Phases 0 to 3 are complete** and merged.
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
-- **Phase 5, the premium design, is not authorised.**
+- **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner has not approved it.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
 
-Someone can register in a browser and go all the way to a completed session, with swaps, open seats, cancellation, replacements, and changing or deleting their account. The interface is deliberately plain. It is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>.
+Someone can register in a browser and go all the way to a completed session, with swaps, open seats, cancellation, replacements, and changing or deleting their account. The interface is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>. The [demonstration](DEMO.md) takes five minutes.
 
 ## Next action
 
@@ -35,7 +35,7 @@ Someone can register in a browser and go all the way to a completed session, wit
    git push origin m3-sessions
    ```
 
-5. The owner authorises Phase 5. Start with the [frontend roadmap](FRONTEND_ROADMAP.md) and the [map from interface to API](FRONTEND_BACKEND_MAP.md).
+5. The owner looks at [the design](DEMO.md#for-the-owner-accept-or-change-the-design), and approves it or lists changes. Its pull request then moves to `main`.
 
 ## Read in this order
 
@@ -53,6 +53,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Ranking, reasons, benchmark | [Recommendation engine](RECOMMENDATION_ENGINE.md) |
 | Suites and reporting | [Testing strategy](TESTING_STRATEGY.md) |
 | Threats and controls | [Security](SECURITY.md) |
+| Colours, threads, type, motion, words | [Design system](design/brand/README.md) |
 | Design stages and toolkit | [Frontend roadmap](FRONTEND_ROADMAP.md) |
 | What each page needs from the API | [From interface to API](FRONTEND_BACKEND_MAP.md) |
 
@@ -66,6 +67,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Phase 2 | `888b5ee16e0a7b2e085fa8d892c1e1db5a877f99` |
 | Phase 3 | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
 | Phase 4 code | `fd4db29`, branch `phase-4-backend-completion` |
+| Phase 5 code | `1617628`, branch `design/peerloom-frontend` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know
@@ -79,6 +81,8 @@ Someone can register in a browser and go all the way to a completed session, wit
 - **Adding a refusal code** needs a row in the contract. A test compares them.
 - **Work that adds something to an account** must call `lock_account` first, so that nothing survives a deletion.
 - **Browser tests use the built interface.** Run `npm run build` before them.
+- **Styles come in two parts.** `public.css` loads for everyone, and `workspace.css` after sign-in. Put a rule in the first only if a public page needs it, because it slows the first page (5.7).
+- **Colours have one meaning each.** See the [design system](design/brand/README.md) before adding one.
 - **Changing a ranking rule** needs a new `RULES` value in `backend/engine/__init__.py`, new benchmark seeds, and a new results folder. Keep the old results. CI fails if the committed results cannot be reproduced.
 - **The checker in `backend/tests/engine/` must never import the engine's functions.** It is a second opinion.
 - **Changing the sample data** changes its fingerprint in `backend/tests/test_sample.py`. Update it only on purpose.

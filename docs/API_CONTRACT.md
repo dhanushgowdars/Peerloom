@@ -2,7 +2,7 @@
 
 **Status:** complete and frozen in Phase 4. Later changes need an entry in the history below. **Update when:** an endpoint is added or changed.
 
-The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
+The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](ORIGINAL_PROTOTYPE.md#api).
 
 ## Conventions
 

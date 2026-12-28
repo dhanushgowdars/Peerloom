@@ -1,140 +1,95 @@
-# SkillSync – Skill-Based Study Partner Matching
+# Peerloom
 
-A full-stack prototype that suggests study partners from shared skills and draws the result as an interactive graph. It was built with React and Flask over two days in November 2025 and runs on generated sample data.
+**Learn it from someone in the room.** Peerloom shows who in your class, club or cohort can teach you a skill, says why, and helps you agree a time.
 
-> **Status:** this is the original prototype. It is being rebuilt as a peer learning network under the provisional name **Peerloom**. Its [backend](backend/README.md) is complete: accounts, spaces, profiles, explained suggestions and sessions. A [plain interface](frontend/README.md) covers the whole journey, and its design comes next. See the [roadmap](docs/PEERLOOM_ROADMAP.md) and [current status](docs/HANDOFF.md).
+![The first page: people who teach run down, people who want to learn run across, and where they cross someone can help](docs/evidence/phase-5/screenshots/01-landing-desktop.webp)
 
----
+> **Status:** the backend is complete and verified. This design is provisional until its owner approves it, and the owner's own walkthrough has not been done yet. See the [current status](docs/HANDOFF.md). Everyone in the sample and in these pictures is invented.
 
 ## What it does
 
-### Study partner suggestions
-- Compares one sample student with 29 generated students and returns up to three matches.
-- Scores each shared skill with fixed rules: 40 points if the other student is at least 25 levels higher, 30 if the two are within 15 levels, and 10 otherwise.
-- Adds 10 points for each shared interest and up to 5 for the other student's average level.
-- Labels a match "Mentor" when the other student is at least 25 levels higher in a shared skill, otherwise "Peer".
-- Links to a beginner or advanced video for the matched skill, chosen from a fixed list.
-
-The score is a points total capped at 99. The interface shows it with a percent sign, but it is not a probability or a measured compatibility.
-
-### Match graph
-- Shows the student, their matches, and the skills and interests they share.
-- Offers people, skill and combined views, with zoom, drag and click to focus.
-
-### Statistics page
-- Shows skill count, average level, strongest skill, badges and a comparison with the sample class average.
-
-### Teacher page
-- Shows the number of students, the average level, and students whose average is below 40.
-- Lets the viewer assign a mentor or peer group. The assignment is not saved.
-
----
-
-## Known limitations
-
-- **Your profile does not affect matching.** Skills and interests entered during onboarding stay in the browser. The server always compares its own sample student, who has only Python and React, so any other skill returns no matches. Statistics also describe that sample student.
-- **All student data is generated** and held in memory. There is no database.
-- **The study plan is not personalised.** It shows one of two fixed sets of values, one for mentors and one for peers. The interface calls this an "AI Recommended Schedule", but no AI is involved.
-- **The teacher login is a demonstration only.** The credentials are in the page source and shown on screen, and the server does not check them.
-- **Part of the teacher page is placeholder content,** including "Sessions Today" and the five students shown as healthy.
-- **The remove-skill button in onboarding does nothing,** and the navigation links are hidden on small screens.
-- **There are no automated tests.**
-
-Run it on your own machine only. The server starts in debug mode, listens on all network interfaces and has no access control.
-
----
-
-## Tech stack
-
-| Part | Used |
+| | |
 | --- | --- |
-| Frontend | React 19, Vite 7, Tailwind CSS 3, React Router, react-force-graph-2d, d3-force, Lucide icons |
-| Backend | Python, Flask, Flask-CORS |
-| Containers | Dockerfiles and a Compose file that run the development servers |
+| **Find people** | Shows who teaches what you want, with facts you can check: the skill, the level they give themselves, your goal, the hours you are both free, and a possible swap |
+| **Swap** | Proposes two sessions with one answer, when each of you teaches what the other wants |
+| **Agree a time** | Ask, accept, decline or suggest another time. Nobody can be booked twice. |
+| **Meet** | A shared agenda and notes, and one to three learners |
+| **Recover** | When someone cancels, shows who is affected first, and then other ways to learn the same skill |
+| **Confirm** | A session counts when the teacher and a learner both say that it took place. It never raises a level by itself. |
+| **Connections** | The same links as a picture and as a list, and a preview of what would change if you learned something |
+| **Organise** | Invites, roles, and which skills are wanted and not offered. Organisers never see who asked and was not answered. |
 
-`requirements.txt` also installs NetworkX. The server imports it but does not use it.
+There is no match percentage, because nobody can measure how well two people will get on. If nobody teaches a skill, it says so.
 
----
+![Suggestions with reasons, and a small picture of the same people](docs/evidence/phase-5/screenshots/06-find-desktop.webp)
 
-## Running the project
-
-The commands start from the repository root. The frontend expects the backend at `http://localhost:5000`.
-
-### Backend
-
-```bash
-cd skill-sync/server
-pip install -r requirements.txt
-python server.py
-```
-
-### Frontend
-
-In a second terminal:
-
-```bash
-cd skill-sync
-npm install
-npm run dev
-```
-
-Open http://localhost:5173.
-
-### Docker
-
-```bash
-cd skill-sync
-docker compose up --build
-```
-
----
-
-## API
-
-| Method | Path | Returns |
+| Home | Connections | A session |
 | --- | --- | --- |
-| GET | `/api/recommend/<user_id>?skill=React` | Up to three matches. `skill` is optional. |
-| GET | `/api/graph-data?user_id=1&skill=React` | Nodes and links for the match graph |
-| GET | `/api/user-stats/<user_id>` | Skill statistics for one student |
-| GET | `/api/teacher/stats` | Class totals and students with an average below 40 |
-| POST | `/api/refresh-data` | Regenerates the sample students |
+| ![Home on a phone](docs/evidence/phase-5/screenshots/05-home-phone.webp) | ![Connections on a phone](docs/evidence/phase-5/screenshots/09-connections-other-phone.webp) | ![A session on a phone](docs/evidence/phase-5/screenshots/13-session-phone.webp) |
 
----
+[Every page, on a computer and a phone](docs/evidence/phase-5/README.md#screens)
 
-## Project structure
+## Try it
 
-```text
-.
-├── backend/                   New Peerloom API
-├── docs/                      Plan and design documents for the rebuild
-├── skill-sync/
-│   ├── server/server.py       Flask API, matching rules and sample data
-│   ├── src/pages/             Landing, Onboarding, Dashboard, Stats, Teacher
-│   ├── src/components/        Navigation bar and some unused components
-│   ├── src/context/           Profile stored in the browser
-│   └── docker-compose.yml
-└── *.png                      Screenshots of earlier builds
+You need [Docker](https://www.docker.com/products/docker-desktop/) and Git. No account, key or other service is needed. On Windows, start Docker Desktop first, and use PowerShell.
+
+```bash
+git clone --branch design/peerloom-frontend https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
 ```
 
----
+```bash
+cd peerloom/backend
+```
 
-## Screenshots
+```bash
+docker compose up --build --wait
+```
 
-These images show earlier builds. Some items in them, such as streaks, recent sessions and report export, are not in the current code.
+Open <http://localhost:8000>, and press **Enter the sample space as a member**. The [demonstration](docs/DEMO.md) takes about five minutes, and says what to do if it does not start.
 
-### Home
-![Home page with the heading "Find your perfect Study Pal based on Skills"](home.png)
+## How it is built
 
-### Study matches
-![Study matches page with a skill graph and match cards](find_pals.png)
+```mermaid
+flowchart LR
+    UI["Interface<br/>React, TypeScript"] -->|"JSON, one description"| API["API<br/>FastAPI"]
+    API --> E["Suggestions<br/>plain functions, no database"]
+    API --> DB[("PostgreSQL")]
+```
 
-### Statistics
-![Statistics page with skill badges](my_stats.png)
+- **One application and one database.** The server also sends the interface, so the demonstration works without the internet.
+- **Suggestions are rules, not a trained model.** They weigh the gap in level, the reader's goals, shared hours and a possible swap, and count against teachers whose week is filling up. [How they work](docs/RECOMMENDATION_ENGINE.md)
+- **Checked and compared.** The rules are checked on 1,200 generated spaces, and compared with simpler rules. The results, including where they do not help, are in the [benchmark](docs/evidence/phase-2/README.md). The data is synthetic, so this says nothing about real learning.
+- **Safe when two people act at once.** Double bookings and full sessions are refused by the database itself. [Database design](docs/DATABASE_DESIGN.md)
+- **The design is woven.** Saffron is what people offer, petrol is what they want, and a thread shows how far something has come: dotted, dashed, solid, then woven. [Design](docs/design/brand/README.md)
 
-### Teacher view
-![Teacher page with class totals and a student graph](dashboard.png)
+| Topic | Document |
+| --- | --- |
+| API | [Contract](docs/API_CONTRACT.md) and [OpenAPI file](docs/api/openapi.json) |
+| Structure | [Architecture](docs/ARCHITECTURE.md) |
+| Threats and controls | [Security](docs/SECURITY.md) |
+| Develop | [Backend](backend/README.md) and [interface](frontend/README.md) |
+| Plan and decisions | [Roadmap](docs/PEERLOOM_ROADMAP.md) and [decision log](docs/DECISION_LOG.md) |
 
----
+## How it is tested
+
+| What | How much |
+| --- | --- |
+| Rules, permissions, bookings at the same moment, deletion, security | 1,142 backend tests on a real PostgreSQL |
+| Whole journeys in a browser, with no network, at 360, 768 and 1280 pixels | 10 journeys at each width |
+| Accessibility, keyboard, failures, long texts, reduced motion, smoothness | 13 browser tests |
+
+[The latest results](docs/evidence/phase-5/README.md) list what was not tested as well.
+
+## Limits
+
+- No email. Nobody is told outside the application, and a forgotten password is set by whoever runs the server.
+- Levels are what people say about themselves.
+- Tested in Chromium only, and not with a screen reader, on Windows or in a real deployment.
+- Nobody has used it in a real class or club yet, so its value there is not known.
+
+## The original
+
+Peerloom began as SkillSync, a two-day prototype. It is [described separately](docs/ORIGINAL_PROTOTYPE.md) and kept unchanged in `skill-sync/`.
 
 ## Author
 

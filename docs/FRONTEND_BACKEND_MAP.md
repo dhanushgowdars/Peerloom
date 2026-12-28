@@ -4,7 +4,7 @@
 
 What each part of the interface needs from the backend, for the design work in Phase 5. Exact fields are in the [OpenAPI file](api/openapi.json). Refusals are in the [API contract](API_CONTRACT.md#every-refusal), and design stages in the [frontend roadmap](FRONTEND_ROADMAP.md).
 
-The plain interface in `frontend/` already does everything below. **Its behaviour is proven, and its appearance is meant to be replaced.** Paths below `/spaces/{space_id}` are shortened to `…`.
+The interface in `frontend/` does everything below. The addresses of its pages follow the table: `#/space/<id>/find`, `/connections`, `/requests`, `/sessions`, `/profile`, `/people` and `/organise`. Paths below `/spaces/{space_id}` are shortened to `…`.
 
 ## User journeys
 
@@ -111,7 +111,7 @@ The server sends facts and the interface puts them into words. Never show a scor
 | `graph/path` | The shortest chain, from you to a person or skill. `connected: false` is a normal answer. |
 | `graph/what-if` | People you could help, and swaps that would appear or end. Saves nothing. |
 
-Only people in the reader's own view are included, never a map of everyone. Every link must also be readable as a list and by keyboard (criterion 5.3). The plain interface has that list.
+Only people in the reader's own view are included, never a map of everyone. Every link must also be readable as a list and by keyboard (criterion 5.3). **Connections** has that list.
 
 ## Life of a request
 
