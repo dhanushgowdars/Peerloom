@@ -18,6 +18,18 @@ function plain(part: string) {
   }
 }
 
+/** Whether someone was signed in here before. Only a hint for what to draw first. */
+const HINT = "peerloom-returning";
+function returning(is?: boolean) {
+  try {
+    if (is) localStorage.setItem(HINT, "yes");
+    else if (is === false) localStorage.removeItem(HINT);
+    return localStorage.getItem(HINT) !== null;
+  } catch {
+    return true; // The browser keeps nothing, so wait for the answer.
+  }
+}
+
 /** The address after "#", in parts. Links are ordinary links, so Back works. */
 function useRoute(): string[] {
   const read = () => location.hash.replace(/^#\/?/, "").split("/").map(plain);
@@ -72,6 +84,7 @@ export function App() {
 
   function enter(answer: SignedIn) {
     setUser(keepToken(answer).user);
+    returning(true);
     if (/^#\/(sign-in|register)/.test(location.hash)) location.hash = "#/";
   }
   function arrive(answer: SignedIn) {
@@ -79,9 +92,13 @@ export function App() {
     enter(answer);
   }
   useEffect(() => {
-    whenSignedOut(() => setUser(null));
+    const nobody = () => {
+      returning(false);
+      setUser(null);
+    };
+    whenSignedOut(nobody);
     get<SignedIn>("/me").then(enter, (error) =>
-      error.code === "not_signed_in" ? setUser(null) : setFailed(error.message),
+      error.code === "not_signed_in" ? nobody() : setFailed(error.message),
     );
   }, []);
 
@@ -101,8 +118,9 @@ export function App() {
     </p>
   );
   if (route[0] === "how-it-works") return <HowPage signedIn={Boolean(user)} />;
-  if (user === undefined) return waiting;
-  if (user === null) {
+  // Someone new sees the first page at once, without waiting for the server's answer.
+  if (user === undefined && (route[0] !== "" || returning())) return waiting;
+  if (!user) {
     if (route[0] === "") return <LandingPage enter={arrive} />;
     // Any other address is kept, so that signing in leads back to it.
     const creating = route[0] === "register";
@@ -117,6 +135,7 @@ export function App() {
         enter={enter}
         leave={() => {
           setFresh(false);
+          returning(false);
           setUser(null);
         }}
       />

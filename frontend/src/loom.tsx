@@ -44,6 +44,9 @@ function explain(learner: Learner): string {
     .join(" ");
 }
 
+/** A column is narrow. The full name is in the row label and in the explanation. */
+const brief = (skill: string) => (skill === "Data visualisation" ? "Data vis." : skill);
+
 export function Loom() {
   const [chosen, setChosen] = useState<string>();
   const [hovered, setHovered] = useState<string>();
@@ -60,7 +63,7 @@ export function Loom() {
             >
               <span>
                 <b>{teacher.name}</b>
-                {teacher.teaches}
+                {brief(teacher.teaches)}
               </span>
             </div>
           ))}
@@ -89,8 +92,7 @@ export function Loom() {
                     className={kind ?? ((row + column) % 2 ? "under" : "over")}
                     data-lit={shown && crossing(shown, teacher) ? "" : undefined}
                   >
-                    {kind === "meets" &&
-                      (teacher.teaches === "Data visualisation" ? "Data vis." : teacher.teaches)}
+                    {kind === "meets" && brief(teacher.teaches)}
                     {kind === "related" && "Related"}
                   </i>
                 );

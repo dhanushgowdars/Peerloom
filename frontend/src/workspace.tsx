@@ -16,6 +16,7 @@ import { SpacesPage } from "./spaces";
 import type { SignedIn, Space, User, Waiting } from "./types";
 import { type Loaded, Problem, Show, useAction, useLoad } from "./ui";
 import { Mark, Swatch } from "./weave";
+import "./styles/workspace.css";
 
 type Props = {
   route: string[];

@@ -129,7 +129,8 @@ function RequestCard(props: {
           <span className="unseen">: {WORDS[first.status]}</span>
         </h3>
         <p className="status" aria-hidden="true">
-          <Thread state={THREADS[first.status]} /> {WORDS[first.status]}
+          <Thread state={THREADS[first.status]} />{" "}
+          {WORDS[first.status][0]?.toUpperCase() + WORDS[first.status].slice(1)}
         </p>
         <ul className="halves">
           {halves.map((half) => {
