@@ -59,7 +59,7 @@ PasswordChecked = [Depends(_count_password_check)]
 
 def _sign_in(
     request: Request, response: Response, db: Db, settings: Settings, user: User
-) -> s.SessionOut:
+) -> s.SignedInOut:
     """Start a new session, and end any that this browser already had."""
     if old := request.cookies.get(settings.session_cookie):
         service.end_session(db, old)
@@ -69,7 +69,7 @@ def _sign_in(
     if not user.is_sample and not lifecycle.is_known_device(db, user.email, known):
         device = lifecycle.remember_device(db, user)
         _set_cookie(response, settings, settings.device_cookie, device, lifecycle.DEVICE_DAYS)
-    return s.SessionOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
+    return s.SignedInOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
 
 
 @router.post(
@@ -80,7 +80,7 @@ def _sign_in(
 )
 def register(
     body: s.RegisterIn, request: Request, response: Response, db: Db, settings: AppSettings
-) -> s.SessionOut:
+) -> s.SignedInOut:
     user = service.register(db, **body.model_dump())
     return _sign_in(request, response, db, settings, user)
 
@@ -90,7 +90,7 @@ def register(
 )
 def sign_in(
     body: s.SignInIn, request: Request, response: Response, db: Db, settings: AppSettings
-) -> s.SessionOut:
+) -> s.SignedInOut:
     address = client_address(request)
     device = request.cookies.get(settings.device_cookie)
     with request.app.state.session_factory() as session:
@@ -110,7 +110,7 @@ def sign_in(
 @router.post("/auth/demo", tags=["accounts"], dependencies=[Depends(by_address("demo_address"))])
 def demo(
     body: s.DemoIn, request: Request, response: Response, db: Db, settings: AppSettings
-) -> s.SessionOut:
+) -> s.SignedInOut:
     """Enter the sample space as a member or an organiser. Works in demo mode only."""
     if not settings.demo_mode:
         raise not_found()
@@ -128,16 +128,16 @@ def sign_out(
 @router.post("/auth/sign-out-others", tags=["accounts"])
 def sign_out_others(
     request: Request, response: Response, db: Db, settings: AppSettings, user: CurrentUser
-) -> s.SessionOut:
+) -> s.SignedInOut:
     """Sign out every other browser. This one stays signed in, with a new token."""
     lifecycle.sign_out_everywhere(db, user)
     return _sign_in(request, response, db, settings, user)
 
 
 @router.get("/me", tags=["accounts"])
-def get_me(request: Request, settings: AppSettings, user: CurrentUser) -> s.SessionOut:
+def get_me(request: Request, settings: AppSettings, user: CurrentUser) -> s.SignedInOut:
     token = request.cookies[settings.session_cookie]
-    return s.SessionOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
+    return s.SignedInOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
 
 
 @router.patch("/me", tags=["accounts"])
@@ -154,7 +154,7 @@ def change_password(
     user: CurrentUser,
     db: Db,
     settings: AppSettings,
-) -> s.SessionOut:
+) -> s.SignedInOut:
     """Change your password. Every other browser is signed out, and this one gets a new token."""
     lifecycle.change_password(db, user, body.current_password, body.new_password)
     return _sign_in(request, response, db, settings, user)
@@ -168,7 +168,7 @@ def change_email(
     user: CurrentUser,
     db: Db,
     settings: AppSettings,
-) -> s.SessionOut:
+) -> s.SignedInOut:
     """Change the address you sign in with. It works at once, and is not checked by email."""
     lifecycle.change_email(db, user, body.current_password, body.email)
     return _sign_in(request, response, db, settings, user)

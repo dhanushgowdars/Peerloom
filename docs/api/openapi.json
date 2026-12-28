@@ -1230,7 +1230,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+              "$ref": "#/components/schemas/SessionOut"
             },
             "title": "Items",
             "type": "array"
@@ -1805,6 +1805,155 @@
         "title": "RoleIn",
         "type": "object"
       },
+      "SessionOut": {
+        "properties": {
+          "agenda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agenda"
+          },
+          "answer_by": {
+            "description": "After this, a session that nobody settled becomes unconfirmed for good",
+            "format": "date-time",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "answers": {
+            "description": "Who said that it took place, or did not",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "answers_conflict": {
+            "title": "Answers Conflict",
+            "type": "boolean"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "i_teach": {
+            "title": "I Teach",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "learners": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "title": "Learners",
+            "type": "array"
+          },
+          "meeting_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Link"
+          },
+          "my_reflection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyReflection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "other_half": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SwapHalf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For your own swap"
+          },
+          "seat_count": {
+            "title": "Seat Count",
+            "type": "integer"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "completed",
+              "cancelled",
+              "not_held",
+              "unconfirmed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "skill",
+          "teacher",
+          "learners",
+          "i_teach",
+          "starts_at",
+          "ends_at",
+          "seat_count",
+          "status",
+          "version",
+          "agenda",
+          "notes",
+          "meeting_link",
+          "other_half",
+          "answers",
+          "answers_conflict",
+          "my_reflection",
+          "answer_by"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
       "SessionPatch": {
         "additionalProperties": false,
         "description": "Agenda and notes can be changed by anyone taking part. The rest is for the teacher.",
@@ -1925,6 +2074,24 @@
           "password"
         ],
         "title": "SignInIn",
+        "type": "object"
+      },
+      "SignedInOut": {
+        "properties": {
+          "csrf_token": {
+            "description": "Send this in the X-CSRF-Token header with every change",
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "required": [
+          "user",
+          "csrf_token"
+        ],
+        "title": "SignedInOut",
         "type": "object"
       },
       "SkillCountOut": {
@@ -2317,7 +2484,7 @@
         "properties": {
           "sessions": {
             "items": {
-              "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+              "$ref": "#/components/schemas/SessionOut"
             },
             "title": "Sessions",
             "type": "array"
@@ -2685,173 +2852,6 @@
         ],
         "title": "WhatIfOut",
         "type": "object"
-      },
-      "app__accounts__schemas__SessionOut": {
-        "properties": {
-          "csrf_token": {
-            "description": "Send this in the X-CSRF-Token header with every change",
-            "title": "Csrf Token",
-            "type": "string"
-          },
-          "user": {
-            "$ref": "#/components/schemas/UserOut"
-          }
-        },
-        "required": [
-          "user",
-          "csrf_token"
-        ],
-        "title": "SessionOut",
-        "type": "object"
-      },
-      "app__sessions__schemas__SessionOut": {
-        "properties": {
-          "agenda": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Agenda"
-          },
-          "answer_by": {
-            "description": "After this, a session that nobody settled becomes unconfirmed for good",
-            "format": "date-time",
-            "title": "Answer By",
-            "type": "string"
-          },
-          "answers": {
-            "description": "Who said that it took place, or did not",
-            "items": {
-              "$ref": "#/components/schemas/Answer"
-            },
-            "title": "Answers",
-            "type": "array"
-          },
-          "answers_conflict": {
-            "title": "Answers Conflict",
-            "type": "boolean"
-          },
-          "ends_at": {
-            "format": "date-time",
-            "title": "Ends At",
-            "type": "string"
-          },
-          "i_teach": {
-            "title": "I Teach",
-            "type": "boolean"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "learners": {
-            "items": {
-              "$ref": "#/components/schemas/PersonRef"
-            },
-            "title": "Learners",
-            "type": "array"
-          },
-          "meeting_link": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meeting Link"
-          },
-          "my_reflection": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MyReflection"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "other_half": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SwapHalf"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "For your own swap"
-          },
-          "seat_count": {
-            "title": "Seat Count",
-            "type": "integer"
-          },
-          "skill": {
-            "$ref": "#/components/schemas/SkillRef"
-          },
-          "starts_at": {
-            "format": "date-time",
-            "title": "Starts At",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "confirmed",
-              "completed",
-              "cancelled",
-              "not_held",
-              "unconfirmed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "teacher": {
-            "$ref": "#/components/schemas/PersonRef"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "skill",
-          "teacher",
-          "learners",
-          "i_teach",
-          "starts_at",
-          "ends_at",
-          "seat_count",
-          "status",
-          "version",
-          "agenda",
-          "notes",
-          "meeting_link",
-          "other_half",
-          "answers",
-          "answers_conflict",
-          "my_reflection",
-          "answer_by"
-        ],
-        "title": "SessionOut",
-        "type": "object"
       }
     }
   },
@@ -2880,7 +2880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -2931,7 +2931,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -2982,7 +2982,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -3094,7 +3094,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -3263,7 +3263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -3523,7 +3523,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -3593,7 +3593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__accounts__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SignedInOut"
                 }
               }
             },
@@ -6107,7 +6107,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },
@@ -6660,7 +6660,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },
@@ -6748,7 +6748,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },
@@ -7012,7 +7012,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },
@@ -7102,7 +7102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },
@@ -7289,7 +7289,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__sessions__schemas__SessionOut"
+                  "$ref": "#/components/schemas/SessionOut"
                 }
               }
             },

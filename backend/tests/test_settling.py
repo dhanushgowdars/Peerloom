@@ -9,7 +9,20 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Event, LearningSession
-from tests.booking import AT, HOUR, ask, book, cancel, events, offers, ok, stored, swap, wants
+from tests.booking import (
+    AT,
+    HOUR,
+    ask,
+    book,
+    cancel,
+    events,
+    offers,
+    ok,
+    propose,
+    stored,
+    swap,
+    wants,
+)
 from tests.conftest import Clock, NewPerson, Person, World, code_of, crowd, skill
 
 END = AT + HOUR
@@ -41,7 +54,10 @@ def test_a_session_nobody_settles_ends_after_14_days(
     assert before["status"] == "confirmed"
     assert before["answer_by"] == LIMIT.isoformat().replace("+00:00", "Z")
 
+    assert len(ok(learner.get(f"{space}/graph"))["connections"]) == 1
+
     clock.time = LIMIT
+    assert ok(learner.get(f"{space}/graph"))["connections"] == []  # Before anything is stored
     after = ok(learner.get(path))
     assert after["status"] == "unconfirmed"
     # What people said stays visible to them, including a disagreement.
@@ -157,6 +173,9 @@ def test_what_is_waiting(world: World, new_person: NewPerson, clock: Clock, db: 
     assert (waiting(), waiting(other)) == ((1, 0, 0, 0), (0, 0, 0, 0))
     ok(me.post(f"{space}/requests/{asked['id']}/decline"))
     assert waiting() == (0, 0, 0, 0)
+    swapped = ok(propose(other, me, space, ("Git", AT + 5 * HOUR), ("SQL", AT + 7 * HOUR)))
+    assert (waiting(), waiting(other)) == ((1, 0, 0, 0), (0, 0, 0, 0))  # Both halves, one answer
+    ok(me.post(f"{space}/swaps/{swapped['id']}/decline"))
 
     first, second, _ = swap(me, other, space)  # I learn SQL at AT, and teach Git later.
     cancel(db, other, space, first["id"])
@@ -164,9 +183,17 @@ def test_what_is_waiting(world: World, new_person: NewPerson, clock: Clock, db: 
     ok(me.post(f"{space}/sessions/{second['id']}/keep"))
     assert waiting() == (0, 0, 0, 1)
 
+    # The other person cancelled it, so it is not counted for them. A learner who cancels is
+    # not told about it either, but the teacher is.
+    assert waiting(other)[3] == 0
+    lesson = book(ana, other, space, AT + 24 * HOUR)
+    cancel(db, ana, space, lesson["id"])
+    assert (waiting(ana)[3], waiting(other)[3]) == (0, 1)
+
     clock.time = AT + 3 * HOUR
-    assert (waiting(), waiting(other), waiting(ana)) == ((0, 1, 0, 0), (0, 1, 0, 0), (0, 0, 0, 0))
+    assert waiting()[1] == waiting(other)[1] == 1
+    assert waiting(ana) == (0, 0, 0, 0)
     ok(me.post(f"{space}/sessions/{second['id']}/reflections", {"happened": True}))
-    assert (waiting(), waiting(other)) == ((0, 0, 0, 0), (0, 1, 0, 0))
+    assert (waiting()[1], waiting(other)[1]) == (0, 1)
     clock.time = LIMIT + 5 * HOUR
     assert waiting(other) == (0, 0, 0, 0)

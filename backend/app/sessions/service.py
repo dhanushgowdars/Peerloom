@@ -619,7 +619,13 @@ def count_waiting(session: Session, me: Membership) -> Waiting:
         if row.teacher_id == me.id and row.kept_at is None
     ]
     others = other_halves(session, kept)
-    lost = session.scalars(coming.where(s.status == "cancelled", s.teacher_id != me.id)).all()
+    # When a teacher cancels, the learners' seats are released. When the last learner leaves,
+    # no seat is, so it was not the teacher's own doing.
+    lost = [
+        row
+        for row in session.scalars(coming.where(s.status == "cancelled"))
+        if row.teacher_id != me.id or all(seat.status != "released" for seat in row.seats)
+    ]
     return Waiting(
         to_confirm=len(to_confirm),
         to_decide=sum(other.status == "cancelled" for other in others.values()),

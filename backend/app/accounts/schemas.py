@@ -69,7 +69,7 @@ class UserOut(Output):
     is_sample: bool
 
 
-class SessionOut(Output):
+class SignedInOut(Output):
     user: UserOut
     csrf_token: str = Field(description="Send this in the X-CSRF-Token header with every change")
 

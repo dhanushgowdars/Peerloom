@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app import security
 from app.accounts import service
+from app.errors import Problem
 from app.models import (
     Availability,
     Base,
@@ -415,6 +416,22 @@ def test_nothing_survives_a_deletion_at_the_same_moment(
         )
     ).all()
     assert [tuple(row) for row in left] == [("Former member", None, 0, 0, 0)]
+
+
+def test_work_that_began_before_a_deletion_is_stopped(
+    world: World, app: FastAPI, db: Session
+) -> None:
+    """The account was read, and then deleted before the change was made."""
+    mina = world.member
+    user = db.scalars(select(User).where(User.email == mina.email)).one()
+    assert mina.post("/me/delete", DELETE).status_code == 204
+    for late in (
+        lambda: service.update_user(db, user, {"display_name": "Mina again"}),
+        lambda: service.create_space(db, user, name="Late", time_zone="UTC"),
+    ):
+        with pytest.raises(Problem) as caught:
+            late()
+        assert caught.value.code == "not_signed_in"
 
 
 def test_sample_accounts_cannot_be_changed_or_deleted(app: FastAPI, db: Session) -> None:
