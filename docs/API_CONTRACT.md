@@ -1,8 +1,8 @@
 # API contract
 
-**Status:** the endpoints for Phases 1 to 3 exist. The backend is complete. Frozen in Phase 4. **Update when:** an endpoint is added or changed.
+**Status:** complete and frozen in Phase 4. Later changes need an entry in the history below. **Update when:** an endpoint is added or changed.
 
-The generated OpenAPI file is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to read it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
+The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
 
 ## Conventions
 
@@ -28,15 +28,7 @@ Errors use the problem details format (RFC 9457) with a stable `code`.
 }
 ```
 
-| Status | Used when |
-| --- | --- |
-| 401 | Not signed in |
-| 403 | A member of the space without the required role |
-| 404 | Missing, or in a space the caller does not belong to. The two look identical. |
-| 409 | Full, already booked, out of date, or not allowed in the current state |
-| 422 | Invalid input. Field errors are in `errors`, without repeating what was sent. |
-| 429 | Too many attempts |
-| 503 | The database cannot be reached, or the sample has not been loaded |
+[Every refusal](#every-refusal) is listed below.
 
 ## Endpoints
 
@@ -71,7 +63,7 @@ Built. All of them describe the space as it is at that moment.
 | Method and path | Purpose | Who |
 | --- | --- | --- |
 | `GET …/suggestions?skill_id=&limit=` | Ranked people with reasons, and stated gaps. Without a skill, covers the whole learning list. | Member |
-| `GET …/graph?lens=&limit=` | Graph centred on the caller. The lens is `help_me` or `help_others`. or `completed`. `connections` says what exists with each person shown: `requested`, `confirmed` or `completed`. | Member |
+| `GET …/graph?lens=&limit=` | Graph centred on the caller. The lens is `help_me`, `help_others` or `completed`. `connections` says what exists with each person shown: `requested`, `confirmed` or `completed`. | Member |
 | `GET …/graph/path?to=` | Shortest connection to a person or skill | Member |
 | `POST …/graph/what-if` | Preview a new skill. Saves nothing. | Member |
 | `GET …/organiser/gaps` | Skills wanted against offered | Organiser |
@@ -96,20 +88,78 @@ Built. Someone who does not take part in a session or request is told that it do
 | `GET …/organiser/unanswered` | Counts for each skill, no contents | Organiser |
 | `GET …/members/{id}/leaving-preview` | Counts of what leaving or removal would end | Own, or organiser |
 
-Refusals to handle in the interface, all with status 409:
+### Phase 4
 
-| Code | Meaning |
-| --- | --- |
-| `session_full` | The last seat has gone |
-| `already_booked`, `not_available` | You are busy then, or the other person is. Nothing more is said about them. |
-| `week_full` | The teacher's weekly limit is reached |
-| `not_offered`, `already_asked`, `too_many_requests` | A request cannot be sent. At most 20 can wait at once. |
-| `expired`, `already_accepted` and similar | It was already answered |
-| `part_of_swap` | Answer the swap, not its half |
-| `out_of_date` | Look again, then decide |
-| `already_started`, `not_finished` | Too late to cancel, or too early to confirm |
-| `nothing_to_decide`, `not_affected` | The action does not apply to this session or person |
-| `try_again` | Busy. Repeat with the same key. |
+Built. Account management, and one count for what needs the person.
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `POST /me/password` | Change the password. Signs out every other browser. | Signed in, with the current password |
+| `POST /me/email` | Change the address used to sign in. Signs out every other browser. | Signed in, with the current password |
+| `POST /auth/sign-out-others` | Sign out every other browser | Signed in |
+| `GET /me/deletion-preview` | What deleting the account would end, which spaces it would close, and which need another organiser first | Signed in |
+| `POST /me/delete` | Delete the account. Cannot be undone. | Signed in, with the current password |
+| `GET …/waiting` | Counts: requests to answer, sessions to confirm, halves of swaps to decide, coming sessions that others cancelled | Member |
+
+The first three return a new `csrf_token`, which replaces the old one.
+
+## Every refusal
+
+Decide by `code`. The `title` is a plain sentence that can be shown as it is. This table is
+complete, and a test compares it with the source.
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 401 | `not_signed_in` | Go to sign-in, and return to the same page afterwards |
+| 401 | `sign_in_failed` | Same answer for a wrong password and an unknown address |
+| 403 | `wrong_password` | The current password is not correct. Keep the form. |
+| 403 | `csrf_failed` | Read `GET /me` again for a new token, then repeat once |
+| 403 | `origin_refused` | The page is served from an address that is not allowed. A setup fault. |
+| 403 | `not_allowed` | The person may see this but not do it. Hide the action. |
+| 403 | `sample_account` | Not possible with a sample account |
+| 404 | `not_found` | Missing, or not visible to this person. Never say which. |
+| 404 | `invite_not_valid` | Wrong, used up, expired or cancelled. Never say which. |
+| 409 | `try_again` | Someone changed the same thing. Repeat with the same key. |
+| 409 | `out_of_date` | Read again and show the new state, then let the person decide |
+| 409 | `email_taken` | An account already uses this address |
+| 409 | `last_organiser` | A space needs an organiser. When deleting an account, `spaces` names them. |
+| 409 | `skill_exists` | Already in the profile, or already on the space's list |
+| 409 | `too_many_goals`, `too_many_invites`, `too_many_skills`, `too_many_requests` | A limit is reached. Remove or finish one first. |
+| 409 | `not_offered` | The person does not take requests for this skill now |
+| 409 | `already_asked` | The same request is still waiting |
+| 409 | `already_booked` | You have a session at this time |
+| 409 | `not_available` | The other person cannot. Nothing more is said about them. |
+| 409 | `week_full` | The teacher's weekly limit is reached |
+| 409 | `part_of_swap` | Answer the swap, not its half |
+| 409 | `expired`, `already_accepted`, `already_declined`, `already_withdrawn`, `already_expired` | The request was already settled. Read it again. |
+| 409 | `already_completed`, `already_cancelled`, `already_not_held`, `already_unconfirmed` | The session is final. Read it again. |
+| 409 | `already_started`, `not_finished` | Too late to cancel or change, or too early to confirm |
+| 409 | `session_full` | The last seat has gone |
+| 409 | `already_joined`, `own_session` | Already in this session, as a learner or as its teacher |
+| 409 | `seats_taken` | More seats are in use than the new number |
+| 409 | `nothing_to_decide`, `not_affected` | The action does not apply to this session or person |
+| 413 | `too_large` | The request is over 100,000 bytes |
+| 422 | `invalid_input` | `errors` lists each `field` with a `message`. Show it beside the field. |
+| 422 | `weak_password` | The password is the email address |
+| 422 | `unknown_skill` | Not on this space's list |
+| 422 | `invalid_level`, `invalid_time`, `overlapping_times`, `same_time` | The values do not fit together. The title says how. |
+| 422 | `not_yourself` | Choose someone else |
+| 422 | `key_reused` | The `Idempotency-Key` was used for something else. A fault in the interface. |
+| 422 | `invalid_cursor` | Start again from the first page |
+| 429 | `too_many_attempts` | Wait, then try again |
+| 500 | `internal_error` | A fault. Offer to try again. |
+| 503 | `unavailable`, `sample_not_loaded` | The database cannot be reached, or there is no sample space |
+| other | `http_error` | For example 405 for a method that does not exist |
+
+## The committed description
+
+[api/openapi.json](api/openapi.json) is the exact description of every request and answer. A
+test fails when it differs from the code, so no change goes unrecorded. To record one, run this
+in `backend/`, and add a line to the history below:
+
+```bash
+uv run python -m app.cli describe > ../docs/api/openapi.json
+```
 
 ## Change history
 
@@ -118,3 +168,4 @@ Refusals to handle in the interface, all with status 409:
 | 1 | Added `GET …/members/{id}`, which the permission table needs, `GET` and `PATCH …/me` for the weekly limit, and `GET /health` |
 | 2 | Suggestions and the graph take a `limit`, and return the total. Suggestions also return `hints` about missing profile information. No scores are returned. |
 | 3 | Added withdrawing a swap, keeping half a swap and previewing a departure (D58). Leaving a space now also ends coming sessions and requests. The graph has a `completed` lens, a `learned` link and `connections`. |
+| 4 | Added changing the password and email, signing out other browsers, deleting an account and `GET …/waiting`. Sessions have `answer_by` and can be `unconfirmed`. A `too_large` refusal. Errors are now described in OpenAPI. |

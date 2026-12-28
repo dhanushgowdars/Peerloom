@@ -135,6 +135,18 @@ class SessionOut(Output):
     answers: list[Answer] = Field(description="Who said that it took place, or did not")
     answers_conflict: bool
     my_reflection: MyReflection | None
+    answer_by: datetime = Field(
+        description="After this, a session that nobody settled becomes unconfirmed for good"
+    )
+
+
+class WaitingOut(Output):
+    """What is waiting for you in this space. Nothing is sent, so an interface should ask."""
+
+    to_answer: int = Field(description="Requests and swaps. A swap counts once.")
+    to_confirm: int = Field(description="Finished sessions where you have not said what happened")
+    to_decide: int = Field(description="Halves of a swap to keep or cancel")
+    cancelled_on_you: int = Field(description="Cancelled for you, before their original time")
 
 
 class SwapConfirmed(Output):

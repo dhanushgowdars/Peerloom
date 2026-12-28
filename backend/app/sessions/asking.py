@@ -449,6 +449,20 @@ def _closed_by(leaver: Membership, sender_id: uuid.UUID) -> AskStatus:
     return "withdrawn" if leaver.id == sender_id else "declined"
 
 
+def count_to_answer(session: Session, me: Membership) -> int:
+    """Requests and swaps that wait for this person's answer. A swap counts once."""
+    now = clock.now()
+    r = SessionRequest
+    halves = select(Swap.id).where(
+        or_(Swap.first_request_id == r.id, Swap.second_request_id == r.id)
+    )
+    requests = select(func.count()).select_from(r)
+    requests = requests.where(r.recipient_id == me.id, r.status == "pending", r.expires_at > now)
+    swaps = select(func.count()).select_from(Swap)
+    swaps = swaps.where(Swap.partner_id == me.id, Swap.status == "pending", Swap.expires_at > now)
+    return (session.scalar(requests.where(~halves.exists())) or 0) + (session.scalar(swaps) or 0)
+
+
 def request_connections(session: Session, me: Membership) -> set[Connection]:
     _, waiting = _waiting_with(me.id)
     query = select(SessionRequest).where(waiting)

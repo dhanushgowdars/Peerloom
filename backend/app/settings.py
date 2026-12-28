@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import DirectoryPath, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_DATABASE_URL = "postgresql+psycopg://peerloom:peerloom@localhost:5432/peerloom"
@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     database_url: str = LOCAL_DATABASE_URL
     demo_mode: bool = False
     session_days: int = Field(default=14, ge=1, le=90)
+    # The built interface, if this server should also send it. Set in the Docker image.
+    web_dir: DirectoryPath | None = None
     # Browser addresses that may send changes to the API.
     allowed_origins: list[str] = [
         "http://localhost:5173",
@@ -32,6 +34,10 @@ class Settings(BaseSettings):
     def session_cookie(self) -> str:
         # The __Host- prefix makes browsers insist on HTTPS and on this exact host.
         return "__Host-peerloom_session" if self.is_production else "peerloom_session"
+
+    @property
+    def device_cookie(self) -> str:
+        return "__Host-peerloom_device" if self.is_production else "peerloom_device"
 
     @model_validator(mode="after")
     def refuse_unsafe_production(self) -> Self:

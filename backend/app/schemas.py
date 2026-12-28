@@ -9,7 +9,7 @@ from typing import Annotated
 from zoneinfo import available_timezones
 
 from fastapi import Query
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.errors import Problem
 
@@ -51,6 +51,21 @@ class Input(BaseModel):
 
 class Output(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
+
+class FieldError(Output):
+    field: str
+    message: str
+
+
+class ProblemOut(Output):
+    """Every refusal has this form (RFC 9457). Decide by `code`, and show `title`."""
+
+    type: str = "about:blank"
+    title: str = Field(description="A sentence that can be shown to the person")
+    status: int
+    code: str = Field(description="Stable. The API contract lists every one.")
+    errors: list[FieldError] | None = Field(None, description="Only for `invalid_input`")
 
 
 class PersonRef(Output):

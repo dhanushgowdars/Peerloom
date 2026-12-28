@@ -27,6 +27,21 @@ class User(HasId, HasUpdatedAt, Base):
     password_hash: Mapped[str | None]
     time_zone: Mapped[str]
     is_sample: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
+    # The row stays after an account is deleted, without anything that identifies the person.
+    deleted_at: Mapped[datetime | None]
+
+
+class KnownDevice(HasId, Base):
+    """A browser that has signed in to this account. It proves nothing except that."""
+
+    __tablename__ = "known_devices"
+    __table_args__ = (UniqueConstraint("token_hash"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    expires_at: Mapped[datetime]
 
 
 class UserSession(HasId, Base):

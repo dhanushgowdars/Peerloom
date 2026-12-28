@@ -5,13 +5,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 
 from app import idempotency, security
+from app.accounts import lifecycle, service
 from app.accounts import schemas as s
-from app.accounts import service
 from app.accounts.models import Membership, User
 from app.db import Db
 from app.deps import AppSettings, CurrentUser, require
 from app.discovery import service as discovery
-from app.errors import not_found
+from app.errors import Problem, not_found
 from app.permissions import Action
 from app.profiles import service as profiles
 from app.ratelimit import by_address, client_address, count_attempt, forget_attempts
@@ -33,6 +33,30 @@ Leaver = Annotated[Membership, Depends(require(Action.LEAVE_SPACE))]
 # --- Accounts ---------------------------------------------------------------------------
 
 
+def _set_cookie(response: Response, settings: Settings, name: str, value: str, days: int) -> None:
+    response.set_cookie(
+        name,
+        value,
+        max_age=days * 86400,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+    )
+
+
+def _delete_cookie(response: Response, settings: Settings, name: str) -> None:
+    response.delete_cookie(name, secure=settings.is_production, httponly=True, samesite="lax")
+
+
+def _count_password_check(request: Request, settings: AppSettings) -> None:
+    """Limit guesses by someone who has found a browser that is signed in."""
+    count_attempt(request, "password_check", request.cookies.get(settings.session_cookie, ""))
+
+
+PasswordChecked = [Depends(_count_password_check)]
+
+
 def _sign_in(
     request: Request, response: Response, db: Db, settings: Settings, user: User
 ) -> s.SessionOut:
@@ -40,15 +64,11 @@ def _sign_in(
     if old := request.cookies.get(settings.session_cookie):
         service.end_session(db, old)
     token = service.start_session(db, user, settings.session_days)
-    response.set_cookie(
-        settings.session_cookie,
-        token,
-        max_age=settings.session_days * 86400,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-    )
+    _set_cookie(response, settings, settings.session_cookie, token, settings.session_days)
+    known = request.cookies.get(settings.device_cookie)
+    if not user.is_sample and not lifecycle.is_known_device(db, user.email, known):
+        device = lifecycle.remember_device(db, user)
+        _set_cookie(response, settings, settings.device_cookie, device, lifecycle.DEVICE_DAYS)
     return s.SessionOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
 
 
@@ -72,10 +92,18 @@ def sign_in(
     body: s.SignInIn, request: Request, response: Response, db: Db, settings: AppSettings
 ) -> s.SessionOut:
     address = client_address(request)
-    count_attempt(request, "sign_in_account", body.email)
-    count_attempt(request, "sign_in_account_address", body.email, address)
+    device = request.cookies.get(settings.device_cookie)
+    with request.app.state.session_factory() as session:
+        known = lifecycle.is_known_device(session, body.email, device)
+    if known:
+        # Strangers cannot use up this allowance, so they cannot keep the owner out.
+        count_attempt(request, "sign_in_known_device", body.email, device or "")
+    else:
+        count_attempt(request, "sign_in_account", body.email)
+        count_attempt(request, "sign_in_account_address", body.email, address)
     user = service.check_sign_in(db, email=body.email, password=body.password)
     forget_attempts(db, "sign_in_account_address", body.email, address)
+    forget_attempts(db, "sign_in_known_device", body.email, device or "")
     return _sign_in(request, response, db, settings, user)
 
 
@@ -94,9 +122,16 @@ def sign_out(
     request: Request, response: Response, db: Db, settings: AppSettings, user: CurrentUser
 ) -> None:
     service.end_session(db, request.cookies[settings.session_cookie])
-    response.delete_cookie(
-        settings.session_cookie, secure=settings.is_production, httponly=True, samesite="lax"
-    )
+    _delete_cookie(response, settings, settings.session_cookie)
+
+
+@router.post("/auth/sign-out-others", tags=["accounts"])
+def sign_out_others(
+    request: Request, response: Response, db: Db, settings: AppSettings, user: CurrentUser
+) -> s.SessionOut:
+    """Sign out every other browser. This one stays signed in, with a new token."""
+    lifecycle.sign_out_everywhere(db, user)
+    return _sign_in(request, response, db, settings, user)
 
 
 @router.get("/me", tags=["accounts"])
@@ -109,6 +144,79 @@ def get_me(request: Request, settings: AppSettings, user: CurrentUser) -> s.Sess
 def update_me(body: s.UserPatch, user: CurrentUser, db: Db) -> s.UserOut:
     service.update_user(db, user, body.model_dump(exclude_none=True))
     return s.UserOut.model_validate(user)
+
+
+@router.post("/me/password", tags=["accounts"], dependencies=PasswordChecked)
+def change_password(
+    body: s.PasswordIn,
+    request: Request,
+    response: Response,
+    user: CurrentUser,
+    db: Db,
+    settings: AppSettings,
+) -> s.SessionOut:
+    """Change your password. Every other browser is signed out, and this one gets a new token."""
+    lifecycle.change_password(db, user, body.current_password, body.new_password)
+    return _sign_in(request, response, db, settings, user)
+
+
+@router.post("/me/email", tags=["accounts"], dependencies=PasswordChecked)
+def change_email(
+    body: s.EmailIn,
+    request: Request,
+    response: Response,
+    user: CurrentUser,
+    db: Db,
+    settings: AppSettings,
+) -> s.SessionOut:
+    """Change the address you sign in with. It works at once, and is not checked by email."""
+    lifecycle.change_email(db, user, body.current_password, body.email)
+    return _sign_in(request, response, db, settings, user)
+
+
+@router.get("/me/deletion-preview", tags=["accounts"])
+def preview_deletion(user: CurrentUser, db: Db) -> s.DeletionOut:
+    """What deleting your account would do, and what must be settled first."""
+    total = {"sessions_cancelled": 0, "seats_given_up": 0, "people_affected": 0}
+    requests_closed = 0
+    left: list[s.SpaceRef] = []
+    closed: list[s.SpaceRef] = []
+    for me in lifecycle.my_memberships(db, user):
+        for name, number in asdict(sessions.preview_leaving(db, me.id)).items():
+            total[name] += number
+        requests_closed += asking.count_waiting(db, me.id)
+        (closed if service.is_alone(db, me) else left).append(s.SpaceRef.model_validate(me.space))
+    needs = [s.SpaceRef.model_validate(space) for space in service.only_organiser_of(db, user)]
+    return s.DeletionOut(
+        **total,
+        requests_closed=requests_closed,
+        needs_organiser=needs,
+        spaces_left=left,
+        spaces_closed=closed,
+    )
+
+
+@router.post("/me/delete", status_code=204, tags=["accounts"], dependencies=PasswordChecked)
+def delete_account(
+    body: s.DeleteAccountIn, response: Response, user: CurrentUser, db: Db, settings: AppSettings
+) -> None:
+    """Delete your account. It cannot be undone, so an interface must ask first.
+
+    You leave every space, as if you had left each one. Your name, email, password and sign-ins
+    are then erased. Past sessions stay for the other people, who see "Former member".
+    """
+    lifecycle.check_password(db, user, body.current_password)
+    lifecycle.check_deletion(db, user)
+    for me in lifecycle.my_memberships(db, user):
+        try:
+            _leave(db, me, me.id, may_close=True)
+        except Problem as problem:
+            if problem.status == 404:  # Their membership ended while this was running.
+                raise Problem(409, "try_again", "Something just changed. Try again.") from problem
+            raise
+    lifecycle.erase(db, user)
+    _delete_cookie(response, settings, settings.session_cookie)
+    _delete_cookie(response, settings, settings.device_cookie)
 
 
 # --- Spaces -----------------------------------------------------------------------------
@@ -204,7 +312,12 @@ def end_membership(membership_id: uuid.UUID, me: Leaver, db: Db) -> None:
     waiting are closed. It cannot be undone, so an interface must show the preview and ask for
     confirmation first.
     """
-    leaver = service.end_membership(db, me, membership_id)
+    _leave(db, me, membership_id)
+
+
+def _leave(db: Db, me: Membership, membership_id: uuid.UUID, *, may_close: bool = False) -> None:
+    """End a membership, and everything in every module that depends on it."""
+    leaver = service.end_membership(db, me, membership_id, may_close=may_close)
     asking.close_all(db, me, leaver)
     sessions.withdraw_from_all(db, me, leaver)
     idempotency.forget(db, leaver)

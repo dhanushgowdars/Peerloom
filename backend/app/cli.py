@@ -2,6 +2,7 @@
 
 import argparse
 import getpass
+import json
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -10,12 +11,15 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.accounts import service as accounts
 from app.accounts.schemas import Password
 from app.db import make_engine, make_session_factory
 from app.errors import Problem
+from app.main import create_app
+from app.readiness import check_database
 from app.settings import Settings, get_settings
 from seeds.sample import load_sample
 from seeds.skills import load_skills
@@ -62,12 +66,36 @@ def reset_password(settings: Settings, email: str) -> str:
     return "The password has been changed."
 
 
+def check(settings: Settings) -> tuple[bool, str]:
+    """Check that the settings and the database are safe to use. Changes nothing."""
+    engine = make_engine(settings.database_url)
+    try:
+        checks = check_database(engine, alembic_config(settings.database_url))
+    finally:
+        engine.dispose()
+    lines, ready = [], True
+    for item in checks:
+        needed = settings.is_production or not item.production_only
+        ready = ready and (item.ok or not needed)
+        word = "ok" if item.ok else "PROBLEM" if needed else "only matters in production"
+        lines.append(f"[{word}] {item.text}")
+    lines.append("Ready." if ready else "Not ready.")
+    return ready, "\n".join(lines)
+
+
+def describe(settings: Settings) -> str:
+    """Print the API description. The committed copy is docs/api/openapi.json."""
+    return json.dumps(create_app(settings).openapi(), indent=2, sort_keys=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help=setup.__doc__)
     commands.add_parser("sample", help=sample.__doc__)
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
+    commands.add_parser("check", help=check.__doc__)
+    commands.add_parser("describe", help=describe.__doc__)
     args = parser.parse_args(argv)
     try:
         settings = get_settings()
@@ -75,10 +103,20 @@ def main(argv: list[str] | None = None) -> int:
             print(setup(settings))
         elif args.command == "sample":
             print(sample(settings))
+        elif args.command == "describe":
+            print(describe(settings))
+        elif args.command == "check":
+            ready, report = check(settings)
+            print(report)
+            return 0 if ready else 1
         else:
             print(reset_password(settings, args.email))
     except Problem as problem:
         print(problem.title, file=sys.stderr)
+        return 1
+    except OperationalError:
+        # The driver's own message can contain the address and account name.
+        print("The database cannot be reached.", file=sys.stderr)
         return 1
     except ValidationError as error:
         # The rejected value is not printed, because it can be a password.

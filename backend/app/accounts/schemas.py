@@ -36,6 +36,27 @@ class SignInIn(Input):
     password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
 
 
+Current = Annotated[
+    str,
+    StringConstraints(min_length=1, max_length=128),
+    Field(description="Proves that you own the account, and not only this browser"),
+]
+
+
+class PasswordIn(Input):
+    current_password: Current
+    new_password: Password
+
+
+class EmailIn(Input):
+    current_password: Current
+    email: Email
+
+
+class DeleteAccountIn(Input):
+    current_password: Current
+
+
 class DemoIn(Input):
     role: Role = "member"
 
@@ -129,8 +150,23 @@ class Health(Output):
     status: Literal["ok"] = "ok"
 
 
+class SpaceRef(Output):
+    id: uuid.UUID
+    name: str
+
+
 class LeavingOut(Output):
     sessions_cancelled: int
     seats_given_up: int = Field(description="In sessions that go ahead with other learners")
     people_affected: int
     requests_closed: int
+
+
+class DeletionOut(LeavingOut):
+    """What deleting your account would do, added up over every space."""
+
+    needs_organiser: list[SpaceRef] = Field(
+        description="Spaces that need another organiser first. Deletion is refused until then."
+    )
+    spaces_left: list[SpaceRef]
+    spaces_closed: list[SpaceRef] = Field(description="Nobody else is in these")
