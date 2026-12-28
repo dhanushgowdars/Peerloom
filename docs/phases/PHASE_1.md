@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Status | In progress |
+| Status | Built and verified. Awaiting owner approval. |
 | Authorised | 28 December 2026. "Phase 0 is accepted. Proceed with Phase 1 according to the authoritative committed roadmap." |
-| Branch and pull request | `phase-1-foundation` |
+| Branch and pull request | `phase-1-foundation`, [pull request 2](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/2) |
 | Starting commit | `471d6afcebfc9696589cd65c2f2a3ef31ea73791` |
-| Final commit | Added at the end |
+| Final commit | Code: `0cbee16b1a276ae0e8cc3dc6dcb3bd3a398f2777`. Documents: the head of pull request 2. |
 
 ## 1. Readiness
 
@@ -39,18 +39,18 @@ New packages:
 | pydantic-settings | Settings from the environment | MIT |
 | argon2-cffi | Password hashing | MIT |
 | tzdata | Time zones on systems without them, such as Windows | Apache 2.0 |
-| pytest, coverage, HTTPX, Ruff, mypy, pip-audit | Development only | Permissive |
+| pytest, coverage, HTTPX2, Ruff, mypy, pip-audit | Development only | Permissive |
 
 ## 4. Work steps
 
 | Step | Result | Criteria | Done |
 | --- | --- | --- | --- |
-| 1 | Settings, database, errors, migrations for accounts and events | 1.2, 1.8 | |
-| 2 | Registration, sessions, spaces, invites, roles | 1.3, 1.4 | |
-| 3 | Skills, goals, free time | 1.5, 1.6 | |
-| 4 | Sample space and demo sign-in | 1.7, 1.8 | |
-| 5 | Local set-up and CI | 1.1, 1.9 | |
-| 6 | Verification, evidence and documents | All | |
+| 1 | Settings, database, errors, migrations for accounts and events | 1.2, 1.8 | Yes |
+| 2 | Registration, sessions, spaces, invites, roles | 1.3, 1.4 | Yes |
+| 3 | Skills, goals, free time | 1.5, 1.6 | Yes |
+| 4 | Sample space and demo sign-in | 1.7, 1.8 | Yes |
+| 5 | Local set-up and CI | 1.1, 1.9 | Yes |
+| 6 | Verification, evidence and documents | All | Yes |
 
 ## 5. Risks and questions
 
@@ -65,16 +65,25 @@ New packages:
 
 | ID | Result: passed, failed or not run | Evidence |
 | --- | --- | --- |
-| 1.1 | Not run | |
-| 1.2 | Not run | |
-| 1.3 | Not run | |
-| 1.4 | Not run | |
-| 1.5 | Not run | |
-| 1.6 | Not run | |
-| 1.7 | Not run | |
-| 1.8 | Not run | |
-| 1.9 | Not run | |
+| 1.1 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.2 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.3 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.4 | Passed for every action that exists | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.5 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.6 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.7 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.8 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
+| 1.9 | Passed | [Evidence](../evidence/phase-1/README.md#acceptance-criteria) |
 
 ## 7. Close-out
 
-Completed at the end of the phase.
+- **What changed from the plan, and why:** Docker did run here, but the full container check was left to CI, where it starts from nothing. HTTPX2 replaced HTTPX, because the web framework's test tools now need it.
+- **Decisions recorded:** D27 to D36
+- **Documents updated:** roadmap header, tables and tags, product specification, architecture, database, API, security, testing, decision log, handoff and README. Acceptance criteria are unchanged.
+- **CI status:** passing. See the [evidence](../evidence/phase-1/README.md).
+- **Known problems:**
+  - Someone could block another person's sign-in for up to 15 minutes by guessing wrongly 100 times.
+  - PostgreSQL's own server log can quote a refused row. That matters only once there is a hosted database, and must be configured then.
+  - There is no way to change an email or password, or to delete an account, from the API. None was in scope. Deletion is needed before public hosting.
+- **Not verified:** Windows, macOS, and an independent security review
+- **Owner approval needed for:** the data model and permissions, then authorising Phase 2

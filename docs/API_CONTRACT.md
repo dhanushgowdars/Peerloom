@@ -1,15 +1,16 @@
 # API contract
 
-**Status:** draft, no endpoints exist yet. Frozen in Phase 4. **Update when:** an endpoint is added or changed.
+**Status:** the Phase 1 endpoints exist. The rest are planned. Frozen in Phase 4. **Update when:** an endpoint is added or changed.
 
-Once the service exists, its generated OpenAPI file is the exact contract. This document records conventions and the planned endpoints. The original prototype's API is described in the [README](../README.md#api).
+The generated OpenAPI file is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to read it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
 
 ## Conventions
 
 - Base path `/api/v1`. JSON in and out. Field names use `snake_case`.
 - Times are ISO 8601 in UTC. Weekly hours also carry a time zone name.
-- Sign-in uses an HttpOnly cookie. State-changing requests also need a matching anti-forgery header.
-- Lists use `limit` and `cursor`, and return `next_cursor`.
+- Sign-in uses an HttpOnly cookie. State-changing requests also need the `csrf_token` from sign-in or `GET /me`, sent in the `X-CSRF-Token` header.
+- Lists of members and skills use `limit` and `cursor`, and return `next_cursor`. Other lists are short, have a maximum, and return `items` only.
+- Unknown fields are refused, so a spelling mistake is never ignored.
 - Requests that create a session, swap, seat or cancellation need an `Idempotency-Key` header.
 - Updates to a session send the `version` last read.
 
@@ -32,14 +33,17 @@ Errors use the problem details format (RFC 9457) with a stable `code`.
 | 403 | A member of the space without the required role |
 | 404 | Missing, or in a space the caller does not belong to. The two look identical. |
 | 409 | Full, already booked, out of date, or not allowed in the current state |
-| 422 | Invalid input |
+| 422 | Invalid input. Field errors are in `errors`, without repeating what was sent. |
 | 429 | Too many attempts |
+| 503 | The database cannot be reached, or the sample has not been loaded |
 
 ## Planned endpoints
 
 Paths below `/spaces/{space_id}` are shortened to `…`.
 
 ### Phase 1
+
+Built. `GET /health` also reports whether the service can reach its database.
 
 | Method and path | Purpose | Who |
 | --- | --- | --- |
@@ -48,10 +52,12 @@ Paths below `/spaces/{space_id}` are shortened to `…`.
 | `GET`, `PATCH /me` | Own account | Signed in |
 | `GET`, `POST /spaces` | List or create spaces | Signed in |
 | `POST /invites/accept` | Join with a code | Signed in |
-| `GET`, `PATCH …` | Space details | Member, organiser |
+| `GET`, `PATCH …` | Space details | Member to read, organiser to change |
 | `GET …/members` | Member list | Member |
+| `GET …/members/{id}` | One person and the skills they offer or want | Member |
 | `PATCH`, `DELETE …/members/{id}` | Change role, remove or leave | Organiser, or self to leave |
 | `GET`, `POST …/invites`, `DELETE …/invites/{id}` | Manage invites | Organiser |
+| `GET`, `PATCH …/me` | Own role and weekly limit | Member |
 | `GET …/skills`, `POST …/skills` | Skill list, add a skill | Member, organiser |
 | `GET`, `POST …/me/skills`, `PATCH`, `DELETE …/me/skills/{id}` | Own skills | Member |
 | `GET`, `POST …/me/goals`, `PATCH`, `DELETE …/me/goals/{id}` | Own goals | Member |
@@ -85,4 +91,6 @@ Paths below `/spaces/{space_id}` are shortened to `…`.
 
 ## Change history
 
-None yet.
+| Phase | Change |
+| --- | --- |
+| 1 | Added `GET …/members/{id}`, which the permission table needs, `GET` and `PATCH …/me` for the weekly limit, and `GET /health` |

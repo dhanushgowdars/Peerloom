@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** design only, nothing built yet. **Update when:** a module, dependency or runtime component changes.
+**Status:** `accounts`, `profiles` and `events` are built, in [`backend/`](../backend/README.md). The rest is design. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -28,9 +28,10 @@ Only the owning module writes to a table. Other modules use its service function
 2. For a space route, load the membership. If there is none, answer "not found".
 3. Check the role against the [permission table](PRODUCT_SPECIFICATION.md#permissions).
 4. Validate the input.
-5. Call one service function, which opens one transaction.
-6. Write the change and its event, then commit.
-7. Return the result, or an error in the [standard format](API_CONTRACT.md#errors).
+5. Call the service functions. They share the request's one transaction.
+6. Write the change and its event.
+7. Commit, before anything is sent. A failed commit is never reported as a success.
+8. Return the result, or an error in the [standard format](API_CONTRACT.md#errors).
 
 Routes contain no business rules. Service functions contain no HTTP details.
 
@@ -38,7 +39,8 @@ Routes contain no business rules. Service functions contain no HTTP details.
 
 - One user action is one transaction.
 - Work that can fail for outside reasons happens after the commit.
-- A deadlock or serialisation failure is retried a small, fixed number of times, then reported as a conflict.
+- A deadlock or serialisation failure is reported as `try_again`. Automatic retries arrive in Phase 3, where several rows are locked together.
+- Changes to a person's own profile lock their membership first. Two edits happen in turn, and none can be saved after they have left.
 - Locking order is defined in the [database design](DATABASE_DESIGN.md#locking-order).
 
 ## Configuration
@@ -61,4 +63,10 @@ These are working choices. Exact versions are chosen and pinned when a phase sta
 
 ## Changes from this design
 
-None yet. Record each one here with a link to its decision.
+Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
+
+- The weekly limit moved to the membership (D30).
+- A `rate_limits` table was added (D33).
+- Automatic retries wait until Phase 3, as described above.
+- Leaving a space calls two modules in one transaction, because `accounts` may not call `profiles`. The route joins them.
+- Every module may use the `Membership` model, since it says who is acting and where. A test stops any other borrowing.

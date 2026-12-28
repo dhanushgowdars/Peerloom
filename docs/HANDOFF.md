@@ -6,16 +6,20 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 
 ## Where things stand
 
-- **Phase 0 is finished and accepted in principle.** Pull request 1 is waiting for the owner to merge it.
-- **Phase 1 is not authorised.** No Peerloom code exists.
+- **Phase 0 is complete** and merged.
+- **Phase 1 is built and verified.** Pull request 2 is waiting for the owner's review. The [evidence](evidence/phase-1/README.md) covers every criterion.
+- **Phase 2 is not authorised.** There are no suggestions, no graph and no interface yet.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
+
+## What works now
+
+The [backend](../backend/README.md) handles registration, sign-in, spaces, invites, roles, skills, goals and weekly free time. It includes a sample space of 64 invented members. Try it through its interactive documentation.
 
 ## Next action
 
-1. The owner merges pull request 1.
-2. The owner tags the merge commit as `m0-baseline`.
-3. The owner authorises Phase 1.
-4. Follow the [phase procedure](phases/README.md) before writing any code.
+1. The owner reviews and merges pull request 2. No tag is needed.
+2. The owner authorises Phase 2.
+3. Follow the [phase procedure](phases/README.md). Before running any benchmark, fix the ranking definitions and weights in the [recommendation engine](RECOMMENDATION_ENGINE.md) document.
 
 ## Read in this order
 
@@ -40,22 +44,24 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 | | |
 | --- | --- |
 | Original project | `86cd31d75df71b00712a0d854b3fabe8fb1eec63`, tag `legacy-v0` |
-| Working branch | `claude/beautiful-lamport-l7m1om` |
-| Last commit before these documents | `045871379e84cb1a5ac6e398ec7aaa954f61ab0a` |
-| CI | None configured |
+| Phase 0 | `471d6afcebfc9696589cd65c2f2a3ef31ea73791`, tag `m0-baseline` |
+| Phase 1 code | `0cbee16b1a276ae0e8cc3dc6dcb3bd3a398f2777`, branch `phase-1-foundation` |
+| Next tag | `m3-sessions`, when the backend is complete |
 
 ## Things to know
 
-- **Git identity.** A new environment may use a different default. Set the name and email used on commit `0458713` for this repository, then check both the author and committer.
-- **Tags.** The cloud environment used so far could not push tags. The owner creates them.
-- **Signatures.** Commits made there appear as "Unverified" on GitHub, because the signing key is not registered to the owner.
-- **Docker.** It was not running there, so container set-ups could not be tested. Phase 1 needs PostgreSQL available for its tests.
+- **Adding an endpoint inside a space** needs an entry in `backend/tests/test_permissions.py`. The build fails without one.
+- **Adding a permission** means changing `backend/app/permissions.py` and the table in the product specification together. A test compares them.
+- **Changing the sample data** changes its fingerprint in `backend/tests/test_sample.py`. Update it only on purpose.
+- **Each person has one row for each skill and direction.** Weekly limits are on the membership.
+- **Git identity.** A new environment may use a different default. Set the name and email used on commit `0cbee16` for this repository, then check both the author and committer. Leave out co-author trailers and session links.
+- **Signatures.** Commits made in the cloud environment appear as "Unverified" on GitHub, because the signing key is not registered to the owner.
+- **PostgreSQL in the cloud environment.** The programs are installed but not running. Start a temporary server, or run `dockerd`.
 - **Do not repeat the product research.** Its conclusions are in the roadmap.
 
 ## Waiting on the owner
 
 | Item | Needed by |
 | --- | --- |
-| Merge pull request 1 and authorise Phase 1 | Before any code |
-| Confirm email and password sign-in (D15) | Start of Phase 1 |
+| Approve the data model and permissions, and merge pull request 2 | Before Phase 2 |
 | Name, licence, hosting and the future of `skill-sync/` | Phase 6 |

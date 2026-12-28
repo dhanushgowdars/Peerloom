@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Status | Accepted in principle by the owner. Awaiting merge. |
+| Status | Complete. Merged by the owner on 28 December 2026. |
 | Authorised | 28 December 2026 |
 | Branch and pull request | `claude/beautiful-lamport-l7m1om`, [pull request 1](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/1) |
 | Starting commit | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` |
-| Final commit | The head of pull request 1 |
+| Final commit | `471d6afcebfc9696589cd65c2f2a3ef31ea73791`, tag `m0-baseline` |
 
 ## Scope
 
