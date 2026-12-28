@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections.abc import Callable, Iterator
+from datetime import timedelta
 
 import pytest
 from fastapi import FastAPI
@@ -15,9 +16,14 @@ from app import cli
 from app.main import create_app
 from app.models import (
     Availability,
+    Booking,
     Goal,
+    IdempotentResult,
+    LearningSession,
     Membership,
     MemberSkill,
+    Seat,
+    SessionRequest,
     Skill,
     SkillLink,
     Space,
@@ -25,7 +31,7 @@ from app.models import (
 )
 from app.settings import Settings
 from seeds import sample
-from tests.conftest import NewPerson, Person, World, code_of, invite, make_settings, skill
+from tests.conftest import Clock, NewPerson, Person, World, code_of, invite, make_settings, skill
 
 # Changes only when the sample data is changed on purpose.
 FINGERPRINT = "0ce106bf6885cf8bb206ab16c55b80f15d6d5d12a81fc92229e37a3417307e33"
@@ -220,3 +226,32 @@ def test_set_up_from_the_command_line(
         assert cli.main(["sample"]) == 0
     assert "64 invented members" in capsys.readouterr().out
     assert db.scalar(select(func.count()).select_from(User)) == 64
+
+
+def test_sessions_in_the_sample_space_go_with_it(
+    enter: Callable[[str], Person], app: FastAPI, db: Session, clock: Clock
+) -> None:
+    """Booking works between the two sample accounts, and a reload clears it."""
+    organiser, member = enter("organiser"), enter("member")
+    [here] = organiser.get("/spaces").json()["items"]
+    space = f"/spaces/{here['id']}"
+    organiser.ids[space] = here["my_membership_id"]
+    member.ids[space] = member.get("/spaces").json()["items"][0]["my_membership_id"]
+    [offer, *_] = [
+        row
+        for row in organiser.get(f"{space}/me/skills").json()["items"]
+        if row["direction"] == "teach"
+    ]
+    body = {
+        "to": organiser.ids[space],
+        "skill_id": offer["skill"]["id"],
+        "starts_at": (clock.time + timedelta(days=2)).isoformat(),
+    }
+    asked = member.post(f"{space}/requests", body)
+    assert asked.status_code == 201, asked.text
+    made = organiser.post(f"{space}/requests/{asked.json()['id']}/accept")
+    assert made.status_code == 201, made.text
+    with app.state.session_factory.begin() as session:
+        sample.load_sample(session)
+    for table in (SessionRequest, LearningSession, Seat, Booking, IdempotentResult):
+        assert db.scalar(select(func.count()).select_from(table)) == 0
