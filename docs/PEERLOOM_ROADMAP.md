@@ -9,7 +9,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | Direction approved | 28 December 2026, by the project owner |
 | Completed | Phases 0 to 3. Phase 4 is built, except for the owner's own walkthrough. |
 | Current phase | Phase 4, awaiting the owner's walkthrough and approval |
-| Next phase | Phase 5, **not authorised yet** |
+| Also in progress | Phase 5, authorised provisionally on its own branch (D66). See the [plan](phases/PHASE_5.md). |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
 **Contents:** [1 Product](#1-product-definition) · [2 Decisions](#2-decision-log) · [3 Features](#3-feature-matrix) · [4 Architecture](#4-architecture) · [5 Database](#5-database-proposal) · [6 Recommendations](#6-recommendation-and-graph-methodology) · [7 Sessions](#7-booking-swap-and-cancellation-rules) · [8 Frontend](#8-frontend-requirements) · [9 Testing](#9-testing-strategy) · [10 Phases](#10-phases-and-acceptance-criteria) · [11 Checkpoints](#11-approval-and-git-checkpoints) · [12 Deferred](#12-deferred-and-rejected-features) · [13 Risks](#13-risks-and-open-questions) · [14 Legacy record](#14-legacy-record)
