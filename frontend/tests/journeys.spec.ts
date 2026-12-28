@@ -301,7 +301,7 @@ test("the sample space, and an address that does not exist", async ({ browser })
   await visitor.page.getByRole("list").getByRole("link").first().click();
   await visitor.go("Find people");
   await visitor.page.getByText("Ask Ben to teach me Figma").click();
-  await expect(visitor.page.getByLabel("When to learn Figma")).toHaveValue(/T18:30$/);
+  await expect(visitor.page.getByLabel("When to learn Figma").first()).toHaveValue(/T18:30$/);
 
   await visitor.page.goto(`/#/space/${crypto.randomUUID()}`);
   await expect(visitor.page.getByRole("alert")).toHaveText("Not found");
