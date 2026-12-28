@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install "uv==$UV_VERSION" && uv sync --locked
+      - name: Lint and format
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Known faults in packages
+        run: uv export --locked --no-emit-project --quiet -o /tmp/requirements.txt && uv run pip-audit --require-hashes --disable-pip -r /tmp/requirements.txt
+      - name: Documentation
+        run: python docs/evidence/check_docs.py
+        working-directory: .
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: peerloom
+          POSTGRES_PASSWORD: peerloom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U peerloom" --health-interval 2s --health-retries 30
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python-version }}" }
+      - run: pip install "uv==$UV_VERSION" && uv sync --locked
+      - name: Tests
+        run: uv run coverage run -m pytest
+      - name: Coverage
+        run: uv run coverage report
+      - name: Coverage of the account and profile modules
+        run: uv run coverage report --include="app/accounts/*,app/profiles/*" --fail-under=85
+
+  fresh-clone:
+    # Follows the README with nothing prepared and no credentials.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait
+      - run: ./smoke_test.sh
+      - name: Data survives a restart of every container
+        run: |
+          count() { docker compose exec -T db psql -U peerloom -Atc "SELECT count(*) FROM users WHERE NOT is_sample"; }
+          curl -fsS --json '{"display_name":"A","email":"a@example.com","password":"long enough here"}' http://127.0.0.1:8000/api/v1/auth/register >/dev/null
+          test "$(count)" = 1
+          docker compose down
+          docker compose up --wait
+          test "$(count)" = 1
+          ./smoke_test.sh
+      - if: failure()
+        run: docker compose logs
