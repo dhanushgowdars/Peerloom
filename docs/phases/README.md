@@ -7,12 +7,12 @@ Every phase follows these steps. Scope and acceptance criteria come from the [ma
 | Phase | Status | Plan | Evidence | Tag |
 | --- | --- | --- | --- | --- |
 | Legacy | Preserved | None needed | [Phase 0 evidence](../evidence/phase-0/README.md) | `legacy-v0`, published |
-| 0. Honest baseline | Awaiting merge of pull request 1 | [Record](PHASE_0.md) | [Evidence](../evidence/phase-0/README.md) | `m0-baseline`, after merge |
-| 1. Foundation | **Not authorised** | Created when authorised | | `m1-foundation` |
-| 2. Discovery engine | Not authorised | | | `m2-discovery` |
-| 3. Connections and sessions | Not authorised | | | `m3-sessions` |
-| 4. Plain walkthrough | Not authorised | | | `m4-loop` |
-| 5. Premium frontend | Not authorised | | | `m5-frontend` |
+| 0. Honest baseline | Complete, merged as `471d6af` | [Record](PHASE_0.md) | [Evidence](../evidence/phase-0/README.md) | `m0-baseline`, published |
+| 1. Foundation | **Awaiting owner approval** in pull request 2 | [Plan](PHASE_1.md) | [Evidence](../evidence/phase-1/README.md) | None |
+| 2. Discovery engine | Not authorised | | | None |
+| 3. Connections and sessions | Not authorised | | | `m3-sessions`, backend complete |
+| 4. Plain walkthrough | Not authorised | | | None |
+| 5. Premium frontend | Not authorised | | | None |
 | 6. Core release | Not authorised | | | `v1.0.0` |
 | 7. Round planner | Separate approval needed | | | `v1.1.0` |
 
@@ -41,7 +41,7 @@ No code is written until all five are done.
 ## Git rules
 
 - One branch and one pull request for each phase, with small commits that each make sense alone.
-- Commits use the owner's configured identity, without unnecessary co-author trailers.
+- Commits use the owner's configured identity, without unnecessary co-author trailers or session links.
 - Published history is never rewritten. Mistakes are corrected with new commits.
 - Only the owner merges to `main`.
-- After a merge, tag the merge commit with the phase's tag. If the working environment cannot push tags, give the owner the exact commit and commands.
+- Tags and releases mark major milestones only, as shown in the status table. If the working environment cannot push tags, give the owner the exact commit and commands.

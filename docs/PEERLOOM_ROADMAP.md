@@ -7,8 +7,9 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | | |
 | --- | --- |
 | Direction approved | 28 December 2026, by the project owner |
-| Current phase | Phase 0, accepted in principle and awaiting merge |
-| Next phase | Phase 1, **not authorised yet** |
+| Completed | Phase 0 |
+| Current phase | Phase 1, built and awaiting owner review |
+| Next phase | Phase 2, **not authorised yet** |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
 **Contents:** [1 Product](#1-product-definition) · [2 Decisions](#2-decision-log) · [3 Features](#3-feature-matrix) · [4 Architecture](#4-architecture) · [5 Database](#5-database-proposal) · [6 Recommendations](#6-recommendation-and-graph-methodology) · [7 Sessions](#7-booking-swap-and-cancellation-rules) · [8 Frontend](#8-frontend-requirements) · [9 Testing](#9-testing-strategy) · [10 Phases](#10-phases-and-acceptance-criteria) · [11 Checkpoints](#11-approval-and-git-checkpoints) · [12 Deferred](#12-deferred-and-rejected-features) · [13 Risks](#13-risks-and-open-questions) · [14 Legacy record](#14-legacy-record)
@@ -210,11 +211,11 @@ erDiagram
 | Accounts | `users` | Name, email, password hash, time zone | Unique email, ignoring case |
 | | `user_sessions` | Token hash, expiry, revoked time | |
 | | `spaces` | Name, time zone, sample flag | |
-| | `memberships` | User, space, role, status | One per user and space. At least one organiser per space. |
+| | `memberships` | User, space, role, status, weekly limit | One per user and space. At least one organiser per space. |
 | | `invites` | Code hash, expiry, use limit | Limit cannot be exceeded |
 | Skills | `skills` | Name, area, optional space | Unique per space or in the shared list |
 | | `skill_links` | Two skills, `related` or `needed_first` | No self-links or duplicates |
-| | `member_skills` | Direction (teach or learn), level, target level, open to requests, weekly limit | One per member, skill and direction. Target above current level. |
+| | `member_skills` | Direction (teach or learn), level, target level, open to requests | One per member, skill and direction. Target above current level. |
 | | `goals` | Text, skill, target date, status | |
 | Time | `availability` | Weekday, start, end | End after start. No overlaps for a member. |
 | Connections | `recommendations` | Viewer, suggested member, reasons, rule version, input hash, time | |
@@ -535,7 +536,7 @@ The [phase procedure](phases/README.md) lists the required steps before and afte
 2. Work happens on its own branch, in small commits.
 3. The pull request lists each criterion with its evidence, along with anything not verified.
 4. The owner reviews, approves and merges.
-5. The owner tags the merge commit.
+5. The owner tags the merge commit, at major milestones only.
 6. Work stops until the next phase is authorised.
 
 Nobody else merges to `main`. Published history is never rewritten.
@@ -543,12 +544,12 @@ Nobody else merges to `main`. Published history is never rewritten.
 | Phase | Tag | Owner approval needed for |
 | --- | --- | --- |
 | Before Phase 0 | `legacy-v0` | Nothing further |
-| 0 | `m0-baseline` | README, roadmap, start of Phase 1 |
-| 1 | `m1-foundation` | Data model and permissions |
-| 2 | `m2-discovery` | Ranking rules and benchmark results |
-| 3 | `m3-sessions` | Booking and cancellation behaviour |
-| 4 | `m4-loop` | Usefulness of the journey, start of design |
-| 5 | `m5-frontend` | Direction (5a), prototype (5b), final result (5d) |
+| 0 | `m0-baseline`, published | README, roadmap, start of Phase 1 |
+| 1 | None | Data model and permissions |
+| 2 | None | Ranking rules and benchmark results |
+| 3 | `m3-sessions`, backend complete | Booking and cancellation behaviour |
+| 4 | None | Usefulness of the journey, start of design |
+| 5 | None | Direction (5a), prototype (5b), final result (5d) |
 | 6 | `v1.0.0` | Release, legacy folder, name, hosting |
 | 7 | `v1.1.0` | Whether to begin at all |
 

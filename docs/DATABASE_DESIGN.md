@@ -1,8 +1,8 @@
 # Database design
 
-**Status:** design only, no tables exist yet. **Update when:** a migration is added.
+**Status:** the Phase 1 tables exist. Later tables are design. **Update when:** a migration is added.
 
-The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship diagram, table list and rules. This document explains how those rules are enforced. Once migrations exist, they are the exact definition and this document explains the reasoning.
+The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship diagram, table list and rules. This document explains how those rules are enforced. The [migrations](../backend/migrations/versions/0001_foundation.py) are the exact definition, and this document explains the reasoning. PostgreSQL 15 or later is needed.
 
 ## Conventions
 
@@ -21,6 +21,9 @@ The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship di
 | One membership per user and space | Unique constraint | 1 |
 | A space always has an organiser | Lock the space row, count, then change | 1 |
 | An invite is not used too often | Conditional update that succeeds only below its limit | 1 |
+| Levels make sense for teaching or learning | Check constraint | 1 |
+| A pair of skills is linked once, in either order | Unique index on the ordered pair | 1 |
+| History cannot be edited or deleted | Trigger that refuses it, except for the sample space | 1 |
 | Free time does not overlap | Exclusion constraint on member, weekday and minutes | 1 |
 | Nobody is booked twice | Exclusion constraint on user and time, below | 3 |
 | A session is not oversold | Lock the session row, count active seats, then insert | 3 |
@@ -49,10 +52,11 @@ If a booking fails because of another space, the message says only that the pers
 Always lock in this order, and by ascending identifier within each type, to avoid deadlocks:
 
 1. Space
-2. Swap
-3. Requests
-4. Sessions
-5. Seats and bookings
+2. Membership
+3. Swap
+4. Requests
+5. Sessions
+6. Seats and bookings
 
 ## Migrations
 
@@ -64,10 +68,13 @@ Always lock in this order, and by ascending identifier within each type, to avoi
 
 | Question | Phase |
 | --- | --- |
-| Whether a space-specific skill can later join the shared list | 1 |
 | Which indexes are needed, based on measured queries | 2 |
 | How long to keep recommendations and idempotency keys | 2 and 3 |
 
 ## Migration history
 
-None yet.
+| Migration | Phase | Adds |
+| --- | --- | --- |
+| `0001` | 1 | `users`, `user_sessions`, `spaces`, `memberships`, `invites`, `skills`, `skill_links`, `member_skills`, `goals`, `availability`, `events`, `rate_limits` |
+
+The database owner can bypass the history trigger, for example with `TRUNCATE`. It guards against mistakes in the application, not against an administrator.

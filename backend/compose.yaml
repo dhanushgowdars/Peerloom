@@ -1,0 +1,41 @@
+# For local use only. The password is a placeholder, and nothing is reachable from other
+# computers.
+name: peerloom
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: peerloom
+      POSTGRES_PASSWORD: peerloom
+      POSTGRES_DB: peerloom
+    ports: ["127.0.0.1:${PEERLOOM_DB_PORT:-5432}:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U peerloom"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: .
+    # Each start gives a fresh sample space. Everything else is kept.
+    command: >
+      sh -c "python -m app.cli setup && python -m app.cli sample
+      && exec uvicorn app.main:create_app --factory --host 0.0.0.0"
+    environment:
+      PEERLOOM_DATABASE_URL: postgresql+psycopg://peerloom:peerloom@db:5432/peerloom
+      PEERLOOM_DEMO_MODE: "true"
+    ports: ["127.0.0.1:${PEERLOOM_API_PORT:-8000}:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as r; r.urlopen("http://127.0.0.1:8000/api/v1/health")
+      interval: 3s
+      retries: 30
+
+volumes:
+  data:

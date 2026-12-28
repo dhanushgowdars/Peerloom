@@ -1,0 +1,424 @@
+"""Users, sign-in, spaces, membership and invites."""
+
+import uuid
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import delete, func, or_, select, tuple_, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, joinedload
+
+from app import security
+from app.accounts.models import Invite, Membership, Space, User, UserSession
+from app.errors import Problem, is_conflict_of, not_found
+from app.events.service import record
+from app.permissions import Role
+from app.schemas import decode_cursor, encode_cursor
+
+MAX_LIVE_INVITES = 20
+
+
+# --- Accounts ---------------------------------------------------------------------------
+
+
+def register(
+    session: Session, *, display_name: str, email: str, password: str, time_zone: str
+) -> User:
+    if password.casefold() == email.casefold():
+        raise Problem(422, "weak_password", "Your password cannot be your email address")
+    user = User(
+        display_name=display_name,
+        email=email,
+        password_hash=security.hash_password(password),
+        time_zone=time_zone,
+        is_sample=False,
+    )
+    session.add(user)
+    try:
+        session.flush()
+    except IntegrityError as error:
+        if is_conflict_of(error, "uq_users_email_lower"):
+            raise Problem(409, "email_taken", "An account already uses this email") from error
+        raise
+    record(session, "user.registered", actor_id=user.id, subject_id=user.id)
+    return user
+
+
+def check_sign_in(session: Session, *, email: str, password: str) -> User:
+    user = session.scalar(select(User).where(func.lower(User.email) == email.lower()))
+    if not security.verify_password(user.password_hash if user else None, password) or not user:
+        raise Problem(401, "sign_in_failed", "The email or password is not correct")
+    return user
+
+
+def find_demo_user(session: Session, role: Role) -> User:
+    user = session.scalar(
+        select(User)
+        .join(Membership, Membership.user_id == User.id)
+        .join(Space, Space.id == Membership.space_id)
+        .where(User.is_sample, Space.is_sample)
+        .where(Membership.role == role, Membership.status == "active")
+        .order_by(User.email)
+        .limit(1)
+    )
+    if user is None:
+        raise Problem(503, "sample_not_loaded", "The sample space has not been loaded")
+    return user
+
+
+def start_session(session: Session, user: User, days: int) -> str:
+    # Ended sessions have no further use, so each sign-in clears this person's old ones.
+    session.execute(
+        delete(UserSession)
+        .where(UserSession.user_id == user.id)
+        .where(or_(UserSession.revoked_at.is_not(None), UserSession.expires_at <= func.now()))
+    )
+    token = security.new_session_token()
+    session.add(
+        UserSession(
+            user_id=user.id,
+            token_hash=security.hash_token(token),
+            expires_at=session.scalar(select(func.now() + timedelta(days=days))),
+        )
+    )
+    session.flush()
+    return token
+
+
+def find_session_user(session: Session, token: str) -> User | None:
+    return session.scalar(
+        select(User)
+        .join(UserSession, UserSession.user_id == User.id)
+        .where(
+            UserSession.token_hash == security.hash_token(token),
+            UserSession.revoked_at.is_(None),
+            UserSession.expires_at > func.now(),
+        )
+    )
+
+
+def end_session(session: Session, token: str) -> None:
+    session.execute(
+        update(UserSession)
+        .where(UserSession.token_hash == security.hash_token(token))
+        .where(UserSession.revoked_at.is_(None))
+        .values(revoked_at=func.now())
+    )
+
+
+def reset_password(session: Session, email: str, password: str) -> None:
+    """Set a new password and sign the person out everywhere."""
+    user = session.scalar(select(User).where(func.lower(User.email) == email.lower()))
+    if user is None or user.is_sample:
+        raise not_found()
+    user.password_hash = security.hash_password(password)
+    session.execute(
+        update(UserSession)
+        .where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
+        .values(revoked_at=func.now())
+    )
+    record(session, "user.password_reset", actor_id=user.id, subject_id=user.id)
+
+
+def update_user(session: Session, user: User, changes: dict[str, Any]) -> None:
+    _refuse_sample_user(user)
+    if apply_changes(user, changes):
+        record(session, "user.updated", actor_id=user.id, subject_id=user.id)
+
+
+def apply_changes(row: Any, changes: dict[str, Any]) -> bool:
+    """Apply only what differs, and report whether anything did."""
+    changed = {key: value for key, value in changes.items() if getattr(row, key) != value}
+    for key, value in changed.items():
+        setattr(row, key, value)
+    return bool(changed)
+
+
+# --- Spaces and membership --------------------------------------------------------------
+
+
+def _refuse_sample_user(user: User) -> None:
+    # Keeps every sample account inside the sample space, so that it can always be reset.
+    if user.is_sample:
+        raise Problem(403, "sample_account", "Sample accounts can only use the sample space")
+
+
+def create_space(session: Session, user: User, *, name: str, time_zone: str) -> Membership:
+    _refuse_sample_user(user)
+    space = Space(name=name, time_zone=time_zone, is_sample=False)
+    membership = Membership(
+        user=user, space=space, role="organiser", status="active", weekly_limit=3
+    )
+    session.add(membership)
+    session.flush()
+    record(session, "space.created", actor_id=user.id, subject_id=space.id, space_id=space.id)
+    return membership
+
+
+def list_my_memberships(session: Session, user_id: uuid.UUID) -> list[Membership]:
+    return list(
+        session.scalars(
+            select(Membership)
+            .join(Membership.space)
+            .where(Membership.user_id == user_id, Membership.status == "active")
+            .options(joinedload(Membership.space))
+            .order_by(func.lower(Space.name), Space.id)
+        )
+    )
+
+
+def find_membership(
+    session: Session, user_id: uuid.UUID, space_id: uuid.UUID, *, lock: bool = False
+) -> Membership:
+    query = (
+        select(Membership)
+        .where(Membership.user_id == user_id, Membership.space_id == space_id)
+        .where(Membership.status == "active")
+        .options(joinedload(Membership.space), joinedload(Membership.user))
+    )
+    if lock:
+        query = query.with_for_update(of=Membership, key_share=True)
+    membership = session.scalar(query)
+    if membership is None:
+        raise not_found()
+    return membership
+
+
+def update_space(session: Session, actor: Membership, changes: dict[str, Any]) -> None:
+    if apply_changes(actor.space, changes):
+        record(
+            session,
+            "space.updated",
+            actor_id=actor.user_id,
+            subject_id=actor.space_id,
+            space_id=actor.space_id,
+        )
+
+
+def update_membership(session: Session, actor: Membership, changes: dict[str, Any]) -> None:
+    if apply_changes(actor, changes):
+        record(
+            session,
+            "member.updated",
+            actor_id=actor.user_id,
+            subject_id=actor.id,
+            space_id=actor.space_id,
+        )
+
+
+def list_members(
+    session: Session, space_id: uuid.UUID, limit: int, cursor: str | None
+) -> tuple[list[Membership], str | None]:
+    name = func.lower(User.display_name)
+    query = (
+        select(Membership, name)
+        .join(Membership.user)
+        .where(Membership.space_id == space_id, Membership.status == "active")
+        .options(joinedload(Membership.user))
+        .order_by(name, Membership.id)
+        .limit(limit + 1)
+    )
+    if cursor:
+        query = query.where(tuple_(name, Membership.id) > tuple_(*decode_cursor(cursor)))
+    rows = session.execute(query).all()
+    more = encode_cursor(rows[limit - 1][1], rows[limit - 1][0].id) if len(rows) > limit else None
+    return [row[0] for row in rows[:limit]], more
+
+
+def get_member(session: Session, space_id: uuid.UUID, membership_id: uuid.UUID) -> Membership:
+    member = session.scalar(
+        select(Membership)
+        .where(Membership.id == membership_id, Membership.space_id == space_id)
+        .where(Membership.status == "active")
+        .options(joinedload(Membership.user))
+        .execution_options(populate_existing=True)
+    )
+    if member is None:
+        raise not_found()
+    return member
+
+
+def lock_space(session: Session, space_id: uuid.UUID) -> None:
+    """Make changes to one space's membership happen one at a time."""
+    session.execute(select(Space.id).where(Space.id == space_id).with_for_update(key_share=True))
+
+
+def _lock_for_change(
+    session: Session, actor: Membership, membership_id: uuid.UUID
+) -> tuple[Membership, Membership]:
+    """Lock the space, then read both people again, because either may have just changed."""
+    lock_space(session, actor.space_id)
+    return (
+        get_member(session, actor.space_id, actor.id),
+        get_member(session, actor.space_id, membership_id),
+    )
+
+
+def _keep_an_organiser(session: Session, target: Membership) -> None:
+    others = session.scalar(
+        select(func.count())
+        .select_from(Membership)
+        .where(Membership.space_id == target.space_id, Membership.id != target.id)
+        .where(Membership.role == "organiser", Membership.status == "active")
+    )
+    if target.role == "organiser" and not others:
+        raise Problem(409, "last_organiser", "A space needs at least one organiser")
+
+
+def _forbidden() -> Problem:
+    return Problem(403, "not_allowed", "Only an organiser can do this")
+
+
+def change_role(
+    session: Session, actor: Membership, membership_id: uuid.UUID, role: Role
+) -> Membership:
+    actor, target = _lock_for_change(session, actor, membership_id)
+    if actor.role != "organiser":
+        raise _forbidden()
+    if target.role != role:
+        _keep_an_organiser(session, target)
+        target.role = role
+        record(
+            session,
+            "member.role_changed",
+            actor_id=actor.user_id,
+            subject_id=target.id,
+            space_id=target.space_id,
+        )
+    return target
+
+
+def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID) -> None:
+    """Leave a space, or remove someone else from it."""
+    actor, target = _lock_for_change(session, actor, membership_id)
+    leaving = actor.id == target.id
+    if not leaving and actor.role != "organiser":
+        raise _forbidden()
+    _keep_an_organiser(session, target)
+    # Read the time first. A query would save the row half changed, which the database refuses.
+    now = session.scalar(select(func.now()))
+    target.status, target.ended_at = "left" if leaving else "removed", now
+    record(
+        session,
+        "member.left" if leaving else "member.removed",
+        actor_id=actor.user_id,
+        subject_id=target.id,
+        space_id=target.space_id,
+    )
+
+
+# --- Invites ----------------------------------------------------------------------------
+
+
+def _live_invites(space_id: uuid.UUID) -> Any:
+    return (
+        select(Invite)
+        .where(Invite.space_id == space_id, Invite.revoked_at.is_(None))
+        .where(Invite.expires_at > func.now(), Invite.use_count < Invite.max_uses)
+        .order_by(Invite.created_at.desc(), Invite.id)
+    )
+
+
+def list_invites(session: Session, space_id: uuid.UUID) -> list[Invite]:
+    return list(session.scalars(_live_invites(space_id)))
+
+
+def create_invite(
+    session: Session, actor: Membership, *, valid_days: int, max_uses: int
+) -> tuple[Invite, str]:
+    lock_space(session, actor.space_id)
+    if len(list_invites(session, actor.space_id)) >= MAX_LIVE_INVITES:
+        raise Problem(409, "too_many_invites", "Cancel an invite before creating another")
+    code = security.new_invite_code()
+    invite = Invite(
+        space_id=actor.space_id,
+        created_by=actor.user_id,
+        code_hash=security.hash_token(security.normalise_invite_code(code)),
+        expires_at=session.scalar(select(func.now() + timedelta(days=valid_days))),
+        max_uses=max_uses,
+        use_count=0,
+    )
+    session.add(invite)
+    session.flush()
+    record(
+        session,
+        "invite.created",
+        actor_id=actor.user_id,
+        subject_id=invite.id,
+        space_id=actor.space_id,
+    )
+    return invite, code
+
+
+def cancel_invite(session: Session, actor: Membership, invite_id: uuid.UUID) -> None:
+    cancelled = session.scalar(
+        update(Invite)
+        .where(Invite.id == invite_id, Invite.space_id == actor.space_id)
+        .where(Invite.revoked_at.is_(None))
+        .values(revoked_at=func.now())
+        .returning(Invite.id)
+    )
+    if cancelled is None:
+        raise not_found()
+    record(
+        session,
+        "invite.cancelled",
+        actor_id=actor.user_id,
+        subject_id=invite_id,
+        space_id=actor.space_id,
+    )
+
+
+def accept_invite(session: Session, user: User, code: str) -> Membership:
+    _refuse_sample_user(user)
+    # One answer for every kind of bad code, so that guessing teaches nothing.
+    refused = Problem(404, "invite_not_valid", "This invite code is not valid")
+    code_hash = security.hash_token(security.normalise_invite_code(code))
+    invite = session.scalar(select(Invite).where(Invite.code_hash == code_hash))
+    if invite is None:
+        raise refused
+    lock_space(session, invite.space_id)
+
+    membership = session.scalar(
+        select(Membership)
+        .where(Membership.user_id == user.id, Membership.space_id == invite.space_id)
+        .options(joinedload(Membership.space))
+        .execution_options(populate_existing=True)
+    )
+    if membership is not None and membership.status == "active":
+        return membership
+    # A removed person needs an invite made after the removal.
+    if (
+        membership is not None
+        and membership.status == "removed"
+        and (membership.ended_at is None or invite.created_at <= membership.ended_at)
+    ):
+        raise refused
+
+    used = session.scalar(
+        update(Invite)
+        .where(Invite.id == invite.id, Invite.revoked_at.is_(None))
+        .where(Invite.expires_at > func.now(), Invite.use_count < Invite.max_uses)
+        .values(use_count=Invite.use_count + 1)
+        .returning(Invite.id)
+    )
+    if used is None:
+        raise refused
+
+    if membership is None:
+        space = session.get_one(Space, invite.space_id)
+        membership = Membership(
+            user=user, space=space, role="member", status="active", weekly_limit=3
+        )
+        session.add(membership)
+    else:
+        membership.status, membership.role, membership.ended_at = "active", "member", None
+    session.flush()
+    record(
+        session,
+        "member.joined",
+        actor_id=user.id,
+        subject_id=membership.id,
+        space_id=invite.space_id,
+    )
+    return membership

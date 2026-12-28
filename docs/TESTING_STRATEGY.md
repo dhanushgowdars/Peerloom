@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** design only. No automated tests or CI exist yet. **Update when:** a suite, command or CI job is added.
+**Status:** the Phase 1 suites and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#9-testing-strategy) holds the test layers and rules. This document maps criteria to suites and explains how difficult tests are written and reported.
 
@@ -26,9 +26,17 @@ Criteria not listed are checked by inspection, by CI itself or by the owner.
 
 Added as each suite is created. Every command must work from a fresh clone.
 
-| Suite | Command |
-| --- | --- |
-| None yet | |
+Run from `backend/`, after the set-up in its [README](../backend/README.md).
+
+| Suite | Files in `tests/` | Command |
+| --- | --- | --- |
+| Everything | | `uv run pytest` |
+| `database` | `test_migrations.py`, `test_database_rules.py` | `uv run pytest tests/test_migrations.py tests/test_database_rules.py` |
+| `api` | `test_accounts.py`, `test_spaces.py`, `test_profiles.py`, `test_sample.py`, `test_errors.py`, `test_running_service.py` | `uv run pytest` and the file |
+| `isolation` and roles | `test_permissions.py` | `uv run pytest tests/test_permissions.py` |
+| Simultaneous requests | `test_concurrency.py` | `uv run pytest tests/test_concurrency.py` |
+
+Tests use quick password hashing, except for one that checks the real strength.
 
 ## Difficult tests
 
@@ -44,7 +52,11 @@ Added as each suite is created. Every command must work from a fresh clone.
 
 ## Continuous integration
 
-Phase 1 adds the first workflow. It runs lint, types and every suite that exists, against real PostgreSQL, on each pull request. Until then, a pull request must say plainly that no CI has run.
+The [workflow](../.github/workflows/ci.yml) runs on each pull request and on `main`:
+
+- lint, format, types, a package audit and the documentation check
+- every suite against PostgreSQL 16, on Python 3.12 and 3.13, with the coverage minimum
+- the Docker demo from a fresh clone, including a restart
 
 ## Reporting results
 

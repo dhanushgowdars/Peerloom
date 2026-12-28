@@ -1,6 +1,6 @@
 # Product specification
 
-**Status:** approved direction, nothing built yet. **Update when:** behaviour, permissions or wording change.
+**Status:** requirements R1 to R4 are built. The rest are not. **Update when:** behaviour, permissions or wording change.
 
 The [master roadmap](PEERLOOM_ROADMAP.md) holds the [product definition](PEERLOOM_ROADMAP.md#1-product-definition), [feature matrix](PEERLOOM_ROADMAP.md#3-feature-matrix) and [deferred features](PEERLOOM_ROADMAP.md#12-deferred-and-rejected-features). This document adds the detail needed to build and test them: requirements, permissions and terms.
 
@@ -43,6 +43,7 @@ This is the permission table named in criterion 1.4. "Own" means the member's ow
 | Create, list or cancel invites | No | Yes | No |
 | Change roles or remove a member | No | Yes, but never the last organiser | No |
 | Add a skill to the space | No | Yes | No |
+| Rename the space or change its time zone | No | Yes | No |
 | See skill gaps and unanswered request counts | No | Yes | No |
 | Leave the space | Yes | Yes, unless they are the last organiser | No |
 
