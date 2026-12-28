@@ -76,7 +76,11 @@ Fixed together with the rules, before the first run.
 
 **Spaces.** Generated spaces of 30, 60, 120 and 500 people. In balanced spaces, teaching and learning follow the same popularity. In mismatched spaces, the most wanted skills are the least taught.
 
-**A simulated week.** Everyone starts with no sessions. In random order, each person opens their suggestions once and asks the first person shown. That helper then has one more session. Every method sees the same people in the same order, and uses the same eligibility rules, including the weekly limit.
+**What the generator assumes.** 24 skills in three groups by popularity. People teach one to three skills and want one to three others. Levels and weekly limits from 1 to 5 are evenly spread. One offer in ten is closed, 85% of people have entered free time, and 70% have a goal. These are invented proportions, not observations of real groups.
+
+**Seeds.** 200 spaces each of 30, 60 and 120 people, and 20 of 500, for each condition. Seeds are `v1-` followed by the condition, size and number.
+
+**A simulated week.** Everyone starts with no sessions. In random order, each person opens their suggestions once and asks the first person shown. That helper then has one more session. Every method sees the same people in the same order, and uses the same eligibility rules, including the weekly limit. Every method shows direct matches before related ones.
 
 | Method | Order |
 | --- | --- |
@@ -90,7 +94,7 @@ Ties in B and C use the same hash as Peerloom, which is the fairest version of e
 **Measures**
 
 - **Load on the busiest helpers:** first-place suggestions received by the busiest tenth of helpers, chosen separately for each method, and added up over all spaces. A helper is anyone open to requests for a skill. Used by criterion 2.7.
-- **Level fit:** the average level fit of first-place suggestions. Used by criterion 2.7.
+- **Level fit:** the average level fit of first-place suggestions. Used by criterion 2.7. The baselines do not choose a skill, so they are given the best level fit that the person offers.
 - **Also reported:** people who received a suggestion, and first-place suggestions with shared time, with a possible swap, and that serve a goal.
 
 ## Benchmark procedure
