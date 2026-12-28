@@ -13,6 +13,7 @@ class Event(HasId, Base):
     __table_args__ = (Index(None, "space_id", "created_at"),)
 
     space_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("spaces.id"))
-    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    # Empty when nobody did it, such as when a request expires
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     type: Mapped[str]
     subject_id: Mapped[uuid.UUID]

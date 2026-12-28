@@ -127,3 +127,10 @@ class AcceptIn(Input):
 
 class Health(Output):
     status: Literal["ok"] = "ok"
+
+
+class LeavingOut(Output):
+    sessions_cancelled: int
+    seats_given_up: int = Field(description="In sessions that go ahead with other learners")
+    people_affected: int
+    requests_closed: int

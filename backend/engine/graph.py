@@ -8,7 +8,8 @@ from uuid import UUID
 from engine.model import Member, Space, can_teach, taught_wants, tie_break
 from engine.suggest import suggest, wanted_skills
 
-LinkKind = Literal["teaches", "wants", "related", "needed_first"]
+# "learned" is only used for completed sessions, which the engine does not see.
+LinkKind = Literal["teaches", "wants", "related", "needed_first", "learned"]
 
 
 @dataclass(frozen=True, order=True)

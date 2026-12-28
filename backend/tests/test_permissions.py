@@ -9,13 +9,23 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
+from app import clock as app_clock
 from app.permissions import PERMISSIONS, Action
-from tests.conftest import Person, World, code_of, invite, skill
+from tests.booking import AT, HOUR, ask, book, offers, ok, propose, when
+from tests.conftest import PASSWORD, Clock, Person, World, code_of, invite, join, skill
 
 SPECIFICATION = Path(__file__).parents[2] / "docs" / "PRODUCT_SPECIFICATION.md"
 MISSING = str(uuid.UUID(int=0))
 WEEK = {"time_zone": "UTC", "slots": []}
+SWAP = {"to": "{id}", "learn": when(name="Git"), "teach": when(AT + 2 * HOUR, name="Figma")}
+
+
+@pytest.fixture(autouse=True)
+def fixed_clock(clock: Clock) -> None:
+    pass
+
 
 # Every space route: its action, a valid body, and the kind of thing its path names.
 # A route missing from this table fails the build.
@@ -64,26 +74,123 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
         "",
     ),
     ("GET", "/organiser/gaps"): (Action.VIEW_GAPS, None, ""),
+    ("GET", "/organiser/unanswered"): (Action.VIEW_GAPS, None, ""),
+    ("GET", "/members/{membership_id}/leaving-preview"): (
+        Action.LEAVE_SPACE,
+        None,
+        "membership",
+    ),
+    ("GET", "/requests"): (Action.READ_PRIVATE, None, ""),
+    ("POST", "/requests"): (Action.ASK, {"to": "{id}", **when(name="Git")}, "partner"),
+    ("POST", "/requests/{request_id}/accept"): (Action.ANSWER, None, "received"),
+    ("POST", "/requests/{request_id}/decline"): (Action.ANSWER, None, "received"),
+    ("POST", "/requests/{request_id}/withdraw"): (Action.ANSWER, None, "sent"),
+    ("POST", "/requests/{request_id}/counter"): (
+        Action.ANSWER,
+        {"starts_at": (AT + 3 * HOUR).isoformat()},
+        "received",
+    ),
+    ("POST", "/swaps"): (Action.ASK, SWAP, "partner"),
+    ("POST", "/swaps/{swap_id}/accept"): (Action.ANSWER, None, "swap received"),
+    ("POST", "/swaps/{swap_id}/decline"): (Action.ANSWER, None, "swap received"),
+    ("POST", "/swaps/{swap_id}/withdraw"): (Action.ANSWER, None, "swap sent"),
+    ("GET", "/sessions"): (Action.READ_PRIVATE, None, ""),
+    ("GET", "/sessions/open"): (Action.ASK, None, ""),
+    ("GET", "/sessions/{session_id}"): (Action.READ_PRIVATE, None, "session"),
+    ("PATCH", "/sessions/{session_id}"): (
+        Action.ANSWER,
+        {"version": 1, "agenda": "Joins"},
+        "session",
+    ),
+    ("POST", "/sessions/{session_id}/seats"): (Action.ASK, None, "open"),
+    ("GET", "/sessions/{session_id}/cancellation-preview"): (Action.ANSWER, None, "session"),
+    ("POST", "/sessions/{session_id}/cancel"): (Action.ANSWER, {"version": 1}, "session"),
+    ("POST", "/sessions/{session_id}/keep"): (Action.ANSWER, None, "swap half"),
+    ("GET", "/sessions/{session_id}/replacements"): (Action.ANSWER, None, "lost"),
+    ("POST", "/sessions/{session_id}/reflections"): (
+        Action.ANSWER,
+        {"happened": True},
+        "past",
+    ),
 }
 SPACE = "/api/v1/spaces/{space_id}"
 CASES = [pytest.param(m, p, *case, id=f"{m} {p or '/'}") for (m, p), case in ROUTES.items()]
 
 
-def own(person: Person, organiser: Person, space: str) -> dict[str, str]:
+class Things(dict[str, str]):
+    """Makes a session, request or swap when it is first needed, in the state it is needed in."""
+
+    def __init__(self, person: Person, other: Person, world: World, first: dict[str, str]) -> None:
+        super().__init__(first)
+        self.me, self.other, self.space = person, other, world.space
+        self.organiser = world.organiser
+
+    def __missing__(self, kind: str) -> str:
+        me, other, space = self.me, self.other, self.space
+        for person in (me, other):
+            offers(person, space, "Git", "Figma")
+        if kind in {"received", "sent"}:
+            a, b = (other, me) if kind == "received" else (me, other)
+            self[kind] = ok(ask(a, b, space, name="Git"))["id"]
+        elif kind in {"swap received", "swap sent"}:
+            a, b = (other, me) if kind == "swap received" else (me, other)
+            made = propose(a, b, space, ("Git", AT), ("Figma", AT + 2 * HOUR))
+            self[kind] = ok(made)["id"]
+        elif kind == "swap half":  # Mine to teach, after the other half was cancelled
+            id_ = ok(propose(other, me, space, ("Git", AT), ("Figma", AT + 2 * HOUR)))["id"]
+            mine, theirs = ok(me.post(f"{space}/swaps/{id_}/accept"))["sessions"]
+            path = f"{space}/sessions/{theirs['id']}/cancel"
+            ok(other.post(path, {"version": theirs["version"]}))
+            self[kind] = mine["id"]
+        elif kind == "session":
+            self[kind] = book(other, me, space, name="Git")["id"]
+        elif kind == "lost":
+            made = book(me, other, space, name="Git")
+            path = f"{space}/sessions/{made['id']}/cancel"
+            ok(other.post(path, {"version": made["version"]}))
+            self[kind] = made["id"]
+        elif kind == "past":
+            self[kind] = book(other, me, space, name="Git")["id"]
+            app_clock.now.time = AT + 2 * HOUR  # type: ignore[attr-defined]
+        elif kind == "partner":
+            self[kind] = other.ids[space]
+        elif kind == "open":  # Taught by the other person, with someone else in the first seat
+            made = book(self.third(), other, space, name="Git", seats=2)
+            self[kind] = made["id"]
+        else:
+            raise KeyError(kind)
+        return self[kind]
+
+    def third(self) -> Person:
+        person = Person(TestClient(self.me.client.app, raise_server_exceptions=False))
+        name = {"display_name": "Theo", "email": "theo@example.com", "password": PASSWORD}
+        person.csrf = ok(person.post("/auth/register", name))["csrf_token"]
+        join(self.organiser, person, self.space)
+        return person
+
+
+def own(person: Person, world: World) -> dict[str, str]:
     """Things in a space that belong to one person, for use in paths."""
+    space = world.space
     row = {"skill_id": skill("SQL"), "direction": "teach", "level": 2}
     goal = {"text": "Private goal", "skill_id": skill("SQL")}
-    return {
+    other = world.organiser if person is world.member else world.member
+    first = {
         "": "",
         "membership": person.ids["membership"],
         "skill": person.post(f"{space}/me/skills", row).json()["id"],
         "goal": person.post(f"{space}/me/goals", goal).json()["id"],
-        "invite": invite(organiser, space)["id"],
+        "invite": invite(world.organiser, space)["id"],
     }
+    return Things(person, other, world, first)
 
 
 def fill_in(path: str, id_: str) -> str:
     return re.sub(r"\{\w+\}", id_, path)
+
+
+def with_id(body: Any, id_: str) -> Any:
+    return {**body, "to": id_} if body and "to" in body else body
 
 
 # --- Someone outside the space (1.3) ----------------------------------------------------
@@ -118,7 +225,8 @@ def test_outsiders_are_told_nothing(
     body: Any,
     kind: str,
 ) -> None:
-    real = world.space + fill_in(path, own(world.member, world.organiser, world.space)[kind])
+    id_ = own(world.member, world)[kind]
+    real, body = world.space + fill_in(path, id_), with_id(body, id_)
     imaginary = f"/spaces/{MISSING}" + fill_in(path, MISSING)
 
     response = world.stranger.call(method, real, body)
@@ -133,10 +241,12 @@ def test_outsiders_are_told_nothing(
 def test_former_members_are_outsiders(
     world: World, method: str, path: str, action: Action, body: Any, kind: str
 ) -> None:
-    things = own(world.member, world.organiser, world.space)
+    things = own(world.member, world)
+    things[kind]  # Made before they leave
     membership = world.member.ids["membership"]
     assert world.organiser.delete(f"{world.space}/members/{membership}").status_code == 204
-    response = world.member.call(method, world.space + fill_in(path, things[kind]), body)
+    id_ = things[kind]
+    response = world.member.call(method, world.space + fill_in(path, id_), with_id(body, id_))
     assert code_of(response) == (404, "not_found")
 
 
@@ -147,8 +257,10 @@ def test_things_from_another_space_do_not_exist_here(
     world: World, method: str, path: str, action: Action, body: Any, kind: str
 ) -> None:
     """An organiser cannot reach another space's things through their own space's address."""
-    theirs = own(world.member, world.organiser, world.space)[kind]
-    response = world.stranger.call(method, world.other_space + fill_in(path, theirs), body)
+    theirs = own(world.member, world)[kind]
+    response = world.stranger.call(
+        method, world.other_space + fill_in(path, theirs), with_id(body, theirs)
+    )
     assert code_of(response) == (404, "not_found")
 
 
@@ -161,10 +273,11 @@ def test_each_role_can_do_exactly_what_the_table_says(
     world: World, method: str, path: str, action: Action, body: Any, kind: str, role: str
 ) -> None:
     person: Person = getattr(world, role)
-    things = own(person, world.organiser, world.space)
+    things = own(person, world)
     if role == "organiser" and kind == "membership":
         things[kind] = world.member.ids["membership"]
-    response = person.call(method, world.space + fill_in(path, things[kind]), body)
+    id_ = things[kind]
+    response = person.call(method, world.space + fill_in(path, id_), with_id(body, id_))
     if action in PERMISSIONS[role]:  # type: ignore[index]
         assert response.status_code in {200, 201, 204}, response.text
     else:
@@ -187,7 +300,7 @@ def test_nobody_can_edit_another_persons_profile(
 ) -> None:
     owner = world.organiser if role == "member" else world.member
     other = world.member if role == "member" else world.organiser
-    theirs = own(owner, world.organiser, world.space)[kind]
+    theirs = own(owner, world)[kind]
     response = other.call(method, world.space + fill_in(path, theirs), body)
     assert code_of(response) == (404, "not_found")
     assert theirs in owner.get(f"{world.space}/me/{kind}s").text
@@ -203,19 +316,13 @@ def permission_rows() -> dict[str, tuple[str, str, str]]:
     return {row[0]: (row[1], row[2], row[3]) for row in rows}
 
 
-# Rows that no endpoint offers yet, with the phase that will build and test them.
-LATER = {
-    "Request a session or join an open seat": 3,
-    "Accept, decline or cancel": 3,
-    "Read request text, notes or reflections": 3,
-}
 # Tested by test_others_see_skills_but_not_goals_or_free_time.
 NOBODY = {"See another member's goals"}
 
 
 def test_the_code_matches_the_written_permission_table() -> None:
     rows = permission_rows()
-    assert set(rows) == {a.value for a in Action} | set(LATER) | NOBODY
+    assert set(rows) == {a.value for a in Action} | NOBODY
     for action in Action:
         member, organiser, outsider = rows[action.value]
         assert (member != "No") == (action in PERMISSIONS["member"]), action

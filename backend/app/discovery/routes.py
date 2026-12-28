@@ -9,30 +9,32 @@ from app.db import Db
 from app.deps import require
 from app.discovery import schemas as s
 from app.discovery import service
+from app.discovery.replacements import find_replacements
 from app.discovery.service import Snapshot
 from app.permissions import Action
-from app.schemas import Limit
+from app.schemas import Limit, PersonRef, SkillRef
 from engine import RULES
-from engine.graph import Lens, Link
+from engine.graph import Link
 from engine.suggest import Reason
 
 router = APIRouter(prefix="/spaces/{space_id}", tags=["discovery"])
 
 Viewer = Annotated[Membership, Depends(require(Action.VIEW_SPACE))]
+Party = Annotated[Membership, Depends(require(Action.ANSWER))]
 TimeViewer = Annotated[Membership, Depends(require(Action.VIEW_SHARED_TIME))]
 
 
-def _person(snapshot: Snapshot, id_: uuid.UUID) -> s.PersonRef:
-    return s.PersonRef(id=id_, display_name=snapshot.names[id_])
+def _person(snapshot: Snapshot, id_: uuid.UUID) -> PersonRef:
+    return PersonRef(id=id_, display_name=snapshot.names[id_])
 
 
-def _people(snapshot: Snapshot, ids: Iterable[uuid.UUID]) -> list[s.PersonRef]:
+def _people(snapshot: Snapshot, ids: Iterable[uuid.UUID]) -> list[PersonRef]:
     people = [_person(snapshot, id_) for id_ in ids]
     return sorted(people, key=lambda p: (p.display_name.lower(), p.id))
 
 
-def _skill(snapshot: Snapshot, id_: uuid.UUID) -> s.SkillRef:
-    return s.SkillRef(id=id_, name=snapshot.skills[id_].name)
+def _skill(snapshot: Snapshot, id_: uuid.UUID) -> SkillRef:
+    return SkillRef(id=id_, name=snapshot.skills[id_].name)
 
 
 def _links(links: Iterable[Link]) -> list[s.LinkOut]:
@@ -103,9 +105,9 @@ def get_suggestions(
 
 
 @router.get("/graph")
-def get_graph(me: Viewer, db: Db, lens: Lens = "help_me", limit: Limit = 30) -> s.GraphOut:
-    """The people and skills around you: who can help you, or whom you can help."""
-    snapshot, view = service.get_graph(db, me, lens, limit)
+def get_graph(me: Viewer, db: Db, lens: s.AnyLens = "help_me", limit: Limit = 30) -> s.GraphOut:
+    """The people and skills around you: who can help you, whom you can help, or past sessions."""
+    snapshot, view, connections = service.get_graph(db, me, lens, limit)
     return s.GraphOut(
         me=_person(snapshot, me.id),
         lens=lens,
@@ -113,6 +115,7 @@ def get_graph(me: Viewer, db: Db, lens: Lens = "help_me", limit: Limit = 30) -> 
         people_total=view.people_total,
         skills=[_skill(snapshot, id_) for id_ in view.skills],
         links=_links(view.links),
+        connections=[s.ConnectionOut.model_validate(c) for c in connections],
     )
 
 
@@ -143,4 +146,30 @@ def what_if(body: s.WhatIfIn, me: Viewer, db: Db) -> s.WhatIfOut:
         can_help=_people(snapshot, result.can_help),
         new_swaps=_people(snapshot, result.new_swaps),
         ended_swaps=_people(snapshot, result.ended_swaps),
+    )
+
+
+@router.get("/sessions/{session_id}/replacements", tags=["sessions"])
+def get_replacements(
+    session_id: uuid.UUID, me: Party, db: Db, limit: Limit = 10
+) -> s.ReplacementsOut:
+    """Other ways to learn the same skill, for a learner whose session was cancelled."""
+    snapshot, lost, found = find_replacements(db, me, session_id, limit)
+    zone = me.user.time_zone
+    return s.ReplacementsOut(
+        skill=_skill(snapshot, lost.skill_id),
+        items=[
+            s.ReplacementOut(
+                kind="open_session" if item.session_id else "person",
+                person=_person(snapshot, item.person_id),
+                session_id=item.session_id,
+                starts_at=item.starts_at,
+                ends_at=item.ends_at,
+                time_changes=item.time_changes,
+                reasons=[_reason(snapshot, r, zone) for r in item.suggestion.reasons]
+                if item.suggestion
+                else [],
+            )
+            for item in found
+        ],
     )
