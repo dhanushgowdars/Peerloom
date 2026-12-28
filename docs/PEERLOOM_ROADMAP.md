@@ -2,14 +2,33 @@
 
 This is the working plan for rebuilding Skill Sync as **Peerloom** (provisional name). It records what was approved, how it will be built, and how each phase is judged complete. Later phases should follow it without restating it.
 
+This document is authoritative for scope, phases and acceptance criteria. [Supporting documents](#supporting-documents) add technical detail. If one disagrees with this page, this page wins until a recorded decision changes it.
+
 | | |
 | --- | --- |
 | Direction approved | 28 December 2026, by the project owner |
-| Current phase | Phase 0, awaiting owner review |
+| Current phase | Phase 0, accepted in principle and awaiting merge |
 | Next phase | Phase 1, **not authorised yet** |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
 **Contents:** [1 Product](#1-product-definition) · [2 Decisions](#2-decision-log) · [3 Features](#3-feature-matrix) · [4 Architecture](#4-architecture) · [5 Database](#5-database-proposal) · [6 Recommendations](#6-recommendation-and-graph-methodology) · [7 Sessions](#7-booking-swap-and-cancellation-rules) · [8 Frontend](#8-frontend-requirements) · [9 Testing](#9-testing-strategy) · [10 Phases](#10-phases-and-acceptance-criteria) · [11 Checkpoints](#11-approval-and-git-checkpoints) · [12 Deferred](#12-deferred-and-rejected-features) · [13 Risks](#13-risks-and-open-questions) · [14 Legacy record](#14-legacy-record)
+
+### Supporting documents
+
+| Document | Adds |
+| --- | --- |
+| [Handoff](HANDOFF.md) | Current state and next action. **Start here when resuming work.** |
+| [Phase procedure](phases/README.md) | Status of every phase, required steps, plan template |
+| [Decision log](DECISION_LOG.md) | Decisions from D21 onwards |
+| [Product specification](PRODUCT_SPECIFICATION.md) | Requirements, permissions, terms |
+| [Architecture](ARCHITECTURE.md) | Module ownership, request handling |
+| [Database design](DATABASE_DESIGN.md) | How each guarantee is enforced |
+| [API contract](API_CONTRACT.md) | Conventions, errors, planned endpoints |
+| [Recommendation engine](RECOMMENDATION_ENGINE.md) | Definitions, reasons, benchmark procedure |
+| [Testing strategy](TESTING_STRATEGY.md) | Suites for each criterion |
+| [Security](SECURITY.md) | Threats, controls and proof |
+| [Frontend roadmap](FRONTEND_ROADMAP.md) | Design stages and toolkit |
+| [Evidence](evidence/README.md), [design](design/README.md) | Results, and design work |
 
 ---
 
@@ -90,7 +109,7 @@ Status: **Approved** by the owner, or **Working** (accepted direction that may b
 | D19 | New code goes in `backend/` and `frontend/`. `skill-sync/` stays untouched until Phase 6. | Working | The original keeps working during the rebuild |
 | D20 | NetworkX is a test dependency only | Working | Used to check results independently |
 
-To change a decision, add a row that names the one it replaces. Do not edit history.
+Decisions from D21 onwards are in the [decision log](DECISION_LOG.md). To change a decision, add an entry there that names the one it replaces. Do not edit history.
 
 ---
 
@@ -459,10 +478,12 @@ A working, undecorated interface for the whole loop, and a stable API.
 
 | Step | Work | Gate |
 | --- | --- | --- |
-| 5a | Three visual directions for Discover and Session | Owner chooses one |
-| 5b | Prototype of the thread graph with sample data | Owner approves |
-| 5c | All eight pages and their states | |
-| 5d | Motion, accessibility and speed | Owner approves |
+| 5a | Visual research, distinctive branding, and three directions for Discover and Session | Owner chooses one |
+| 5b | Isolated prototypes, including the thread graph, with sample data | Owner gives visual approval |
+| 5c | Implementation of all eight pages and their states | |
+| 5d | Playwright verification, motion, accessibility and speed | Owner approves |
+
+The [frontend roadmap](FRONTEND_ROADMAP.md) describes each step and the intended toolkit.
 
 | ID | Criterion |
 | --- | --- |
@@ -507,6 +528,8 @@ If 7.3 or 7.4 fails, the planner is not released.
 ## 11. Approval and Git checkpoints
 
 ### How each phase runs
+
+The [phase procedure](phases/README.md) lists the required steps before and after implementation. In outline:
 
 1. The owner authorises the phase.
 2. Work happens on its own branch, in small commits.
@@ -601,7 +624,7 @@ The original Skill Sync was built on 21 and 22 November 2025, with README and sc
 | Tag | `legacy-v0` |
 | Folder | `skill-sync/`, unchanged by Phase 0 |
 
-To create the tag if it is missing from GitHub:
+The owner published the tag and a release on 28 December 2026. It was checked and points to the commit above. If it ever needs to be recreated:
 
 ```bash
 git fetch origin main

@@ -2,7 +2,7 @@
 
 A full-stack prototype that suggests study partners from shared skills and draws the result as an interactive graph. It was built with React and Flask over two days in November 2025 and runs on generated sample data.
 
-> **Status:** this is the original prototype. It is being rebuilt as a peer learning network under the provisional name **Peerloom**. Only planning is complete, and no Peerloom features exist yet. See the [roadmap](docs/PEERLOOM_ROADMAP.md).
+> **Status:** this is the original prototype. It is being rebuilt as a peer learning network under the provisional name **Peerloom**. Only planning is complete, and no Peerloom features exist yet. See the [roadmap](docs/PEERLOOM_ROADMAP.md) and [current status](docs/HANDOFF.md).
 
 ---
 
