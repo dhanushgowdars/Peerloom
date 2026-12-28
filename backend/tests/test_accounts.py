@@ -121,9 +121,12 @@ def test_signing_out_ends_the_session_even_if_the_cookie_was_copied(new_person: 
 
 def test_signing_in_again_replaces_the_browsers_session(new_person: NewPerson, db: Session) -> None:
     person = new_person()
+    old = person.client.cookies["peerloom_session"]
     assert sign_in(person, person.email) == 200
-    live = select(func.count()).select_from(UserSession).where(UserSession.revoked_at.is_(None))
-    assert db.scalar(live) == 1
+    person.client.cookies.clear()
+    person.client.cookies.set("peerloom_session", old)
+    assert person.get("/me").status_code == 401
+    assert db.scalar(select(func.count()).select_from(UserSession)) == 1  # Old ones are cleared.
 
 
 def test_signing_out_leaves_other_devices_signed_in(

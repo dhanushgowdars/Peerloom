@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select, tuple_, update
+from sqlalchemy import delete, func, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
@@ -67,6 +67,12 @@ def find_demo_user(session: Session, role: Role) -> User:
 
 
 def start_session(session: Session, user: User, days: int) -> str:
+    # Ended sessions have no further use, so each sign-in clears this person's old ones.
+    session.execute(
+        delete(UserSession)
+        .where(UserSession.user_id == user.id)
+        .where(or_(UserSession.revoked_at.is_not(None), UserSession.expires_at <= func.now()))
+    )
     token = security.new_session_token()
     session.add(
         UserSession(
