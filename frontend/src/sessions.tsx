@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { all, get, patch, post } from "./api";
 import { AskForm } from "./asking";
 import { Reasons } from "./find";
@@ -63,6 +64,8 @@ export function SessionsPage({ space }: { space: Space }) {
 export function SessionPage({ space, id }: { space: Space; id: string }) {
   const path = `/spaces/${space.id}/sessions/${id}`;
   const load = useLoad(() => get<Session>(path), [path]);
+  // Kept here, because the form below starts afresh with each version.
+  const [saved, setSaved] = useState(false);
   return (
     <Show of={load}>
       {(session) => {
@@ -99,7 +102,16 @@ export function SessionPage({ space, id }: { space: Space; id: string }) {
               </section>
             )}
             {agreed && !ended && (
-              <Edit key={session.version} session={session} path={path} reload={load.reload} />
+              <>
+                <Edit
+                  key={session.version}
+                  session={session}
+                  path={path}
+                  reload={load.reload}
+                  onSaved={setSaved}
+                />
+                <p role="status">{saved && "Plan saved."}</p>
+              </>
             )}
             {agreed && !ended && (
               <p>
@@ -135,7 +147,12 @@ function Notes({ session }: { session: Session }) {
 
 type Part = { session: Session; path: string; reload: () => Promise<void> };
 
-function Edit({ session, path, reload }: Part) {
+function Edit({
+  session,
+  path,
+  reload,
+  onSaved,
+}: Part & { onSaved: (saved: boolean) => void }) {
   return (
     <>
       {session.meeting_link && (
@@ -150,6 +167,7 @@ function Edit({ session, path, reload }: Part) {
         label="Save plan"
         keep
         submit={async (v) => {
+          onSaved(false);
           await patch(path, {
             version: session.version,
             agenda: v.optional("agenda"),
@@ -160,6 +178,7 @@ function Edit({ session, path, reload }: Part) {
             }),
           });
           await reload();
+          onSaved(true);
         }}
       >
         <label>

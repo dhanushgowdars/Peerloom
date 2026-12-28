@@ -37,6 +37,7 @@ test("4.1 two new accounts, from registration to a completed session", async ({
   await expect(asha.page.getByRole("heading", { name: /SQL, Tue .* 18:30 to 19:30/ })).toBeVisible();
   await asha.page.getByLabel("Agenda").fill("Tables and joins");
   await asha.press("Save plan");
+  await expect(asha.page.getByText("Plan saved.")).toBeVisible();
   await mina.opensSession("Learn SQL with Asha");
   await expect(mina.page.getByLabel("Agenda")).toHaveValue("Tables and joins");
   await expect(mina.page.getByText("Did it take place?")).toHaveCount(0);
