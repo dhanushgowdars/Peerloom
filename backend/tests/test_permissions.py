@@ -55,6 +55,15 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
     ("DELETE", "/me/goals/{id}"): (Action.EDIT_OWN_PROFILE, None, "goal"),
     ("GET", "/me/availability"): (Action.EDIT_OWN_PROFILE, None, ""),
     ("PUT", "/me/availability"): (Action.EDIT_OWN_PROFILE, WEEK, ""),
+    ("GET", "/suggestions"): (Action.VIEW_SHARED_TIME, None, ""),
+    ("GET", "/graph"): (Action.VIEW_SPACE, None, ""),
+    ("GET", "/graph/path?to={membership_id}"): (Action.VIEW_SPACE, None, "membership"),
+    ("POST", "/graph/what-if"): (
+        Action.VIEW_SPACE,
+        {"skill_id": skill("Git"), "level": 2},
+        "",
+    ),
+    ("GET", "/organiser/gaps"): (Action.VIEW_GAPS, None, ""),
 }
 SPACE = "/api/v1/spaces/{space_id}"
 CASES = [pytest.param(m, p, *case, id=f"{m} {p or '/'}") for (m, p), case in ROUTES.items()]
@@ -87,7 +96,7 @@ def test_no_space_route_is_left_out(app: FastAPI) -> None:
         if "{space_id}" in path
         for method in methods
     }
-    assert documented == set(ROUTES)
+    assert documented == {(method, path.split("?")[0]) for method, path in ROUTES}
 
 
 def test_no_route_is_hidden_from_that_check(app: FastAPI) -> None:
@@ -196,8 +205,6 @@ def permission_rows() -> dict[str, tuple[str, str, str]]:
 
 # Rows that no endpoint offers yet, with the phase that will build and test them.
 LATER = {
-    "See another member's free time": 2,
-    "See skill gaps and unanswered request counts": 2,
     "Request a session or join an open seat": 3,
     "Accept, decline or cancel": 3,
     "Read request text, notes or reflections": 3,

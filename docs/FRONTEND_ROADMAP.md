@@ -6,6 +6,24 @@ The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thre
 
 Phase 4 comes first. It delivers a plain working interface with no visual design, so that design starts from a proven journey.
 
+## Confirming permanent actions
+
+Required from Phase 4, and part of the approved decisions (D37). The API carries out these requests at once, so the interface must ask first.
+
+| Action | Before it happens, say |
+| --- | --- |
+| Leave a space | Your skills, goals and free time in this space will be deleted, and this cannot be undone. Other spaces are not affected. You need an invite to return. |
+| Remove someone | Their name, that their skills, goals and free time here will be deleted, and that they need a new invite to return |
+| Stop being an organiser | You will lose access to invites, members and skill gaps, and another organiser must restore it |
+| Delete a skill or goal, clear the week, or cancel an invite | What will be removed |
+
+- The button names the action, such as "Leave Robotics Club". It never says only "OK" or "Yes".
+- The safe choice has the first keyboard focus. Escape cancels.
+- Leaving a space and removing someone always use a dialog. Smaller deletions may offer "Undo" instead.
+- When the last organiser tries to leave, explain why they cannot and how to choose another. Do not show a confirmation that will fail.
+- From Phase 3, also list the booked sessions that would be affected.
+- Phase 4 browser tests must cover confirming and cancelling for the first two.
+
 ## Stages of Phase 5
 
 | Stage | Work | Output in [`design/`](design/README.md) | To move on |

@@ -1,6 +1,6 @@
 # API contract
 
-**Status:** the Phase 1 endpoints exist. The rest are planned. Frozen in Phase 4. **Update when:** an endpoint is added or changed.
+**Status:** the endpoints for Phases 1 and 2 exist. The rest are planned. Frozen in Phase 4. **Update when:** an endpoint is added or changed.
 
 The generated OpenAPI file is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to read it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
 
@@ -65,11 +65,13 @@ Built. `GET /health` also reports whether the service can reach its database.
 
 ### Phase 2
 
+Built. All of them describe the space as it is at that moment.
+
 | Method and path | Purpose | Who |
 | --- | --- | --- |
-| `GET …/suggestions?skill_id=` | Ranked people with reasons, or a stated gap | Member |
-| `GET …/graph?lens=` | Graph centred on the caller | Member |
-| `GET …/graph/path?to=` | Shortest connection | Member |
+| `GET …/suggestions?skill_id=&limit=` | Ranked people with reasons, and stated gaps. Without a skill, covers the whole learning list. | Member |
+| `GET …/graph?lens=&limit=` | Graph centred on the caller. The lens is `help_me` or `help_others`. A third, for completed sessions, comes in Phase 3. | Member |
+| `GET …/graph/path?to=` | Shortest connection to a person or skill | Member |
 | `POST …/graph/what-if` | Preview a new skill. Saves nothing. | Member |
 | `GET …/organiser/gaps` | Skills wanted against offered | Organiser |
 
@@ -94,3 +96,4 @@ Built. `GET /health` also reports whether the service can reach its database.
 | Phase | Change |
 | --- | --- |
 | 1 | Added `GET …/members/{id}`, which the permission table needs, `GET` and `PATCH …/me` for the weekly limit, and `GET /health` |
+| 2 | Suggestions and the graph take a `limit`, and return the total. Suggestions also return `hints` about missing profile information. No scores are returned. |

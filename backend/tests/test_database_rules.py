@@ -19,6 +19,7 @@ from app.models import (
     Invite,
     Membership,
     MemberSkill,
+    Recommendation,
     Skill,
     SkillLink,
     Space,
@@ -236,3 +237,31 @@ def test_a_space_or_user_with_history_cannot_be_deleted(db: Session, event: Even
         db.execute(delete(Space))
     with pytest.raises(IntegrityError, match="fk_events_"):
         db.execute(delete(User))
+
+
+def suggestion(rows: Rows, suggested: uuid.UUID) -> Recommendation:
+    return Recommendation(
+        membership_id=rows.me.id,
+        suggested_id=suggested,
+        wanted_skill_id=GIT,
+        taught_skill_id=GIT,
+        reasons=[],
+        rule_version="1",
+        input_hash=b"x",
+    )
+
+
+def test_a_suggestion_is_about_someone_else(db: Session, rows: Rows) -> None:
+    assert refused(db, suggestion(rows, rows.me.id)) == "ck_recommendations_not_oneself"
+
+
+def test_the_latest_suggestion_is_kept_once(db: Session, rows: Rows) -> None:
+    other = rows.user_()
+    db.add(other)
+    db.flush()
+    them = rows.membership(user_id=other.id)
+    db.add(them)
+    db.flush()
+    twice = [suggestion(rows, them.id) for _ in range(2)]
+    rule = "uq_recommendations_membership_id_suggested_id_wanted_skill_id"
+    assert refused(db, *twice) == rule

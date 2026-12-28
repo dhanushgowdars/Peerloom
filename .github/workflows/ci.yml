@@ -62,11 +62,40 @@ jobs:
         with: { python-version: "${{ matrix.python-version }}" }
       - run: pip install "uv==$UV_VERSION" && uv sync --locked
       - name: Tests
-        run: uv run coverage run -m pytest
+        run: >-
+          uv run coverage run -m pytest
+          --ignore tests/engine/test_generated.py --ignore tests/test_speed.py
+      - name: Speed, without coverage, which would slow it down
+        run: uv run pytest tests/test_speed.py
       - name: Coverage
         run: uv run coverage report
       - name: Coverage of the account and profile modules
         run: uv run coverage report --include="app/accounts/*,app/profiles/*" --fail-under=85
+
+  generated-spaces:
+    # Separate, because it is long and does not need a database or coverage.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install "uv==$UV_VERSION" && uv sync --locked
+      - name: Check 1,200 generated spaces
+        run: uv run pytest tests/engine
+
+  benchmark:
+    # The committed results must be exactly what the code produces.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install "uv==$UV_VERSION" && uv sync --locked
+      - run: uv run python -m benchmark.run ../docs/evidence/phase-2/benchmark-v1
+      - run: uv run python -m benchmark.run ../docs/evidence/phase-2/sessions-unknown --sessions-unknown
+      - run: git diff --exit-code
 
   fresh-clone:
     # Follows the README with nothing prepared and no credentials.

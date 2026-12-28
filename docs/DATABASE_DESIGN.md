@@ -1,6 +1,6 @@
 # Database design
 
-**Status:** the Phase 1 tables exist. Later tables are design. **Update when:** a migration is added.
+**Status:** the tables for Phases 1 and 2 exist. Later tables are design. **Update when:** a migration is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship diagram, table list and rules. This document explains how those rules are enforced. The [migrations](../backend/migrations/versions/0001_foundation.py) are the exact definition, and this document explains the reasoning. PostgreSQL 15 or later is needed.
 
@@ -25,6 +25,8 @@ The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship di
 | A pair of skills is linked once, in either order | Unique index on the ordered pair | 1 |
 | History cannot be edited or deleted | Trigger that refuses it, except for the sample space | 1 |
 | Free time does not overlap | Exclusion constraint on member, weekday and minutes | 1 |
+| Nobody is suggested to themselves | Check constraint | 2 |
+| One stored suggestion per viewer, person and skill | Unique constraint | 2 |
 | Nobody is booked twice | Exclusion constraint on user and time, below | 3 |
 | A session is not oversold | Lock the session row, count active seats, then insert | 3 |
 | One active seat per learner | Partial unique index | 3 |
@@ -68,13 +70,15 @@ Always lock in this order, and by ascending identifier within each type, to avoi
 
 | Question | Phase |
 | --- | --- |
-| Which indexes are needed, based on measured queries | 2 |
-| How long to keep recommendations and idempotency keys | 2 and 3 |
+| How long to keep idempotency keys | 3 |
 
 ## Migration history
 
 | Migration | Phase | Adds |
 | --- | --- | --- |
 | `0001` | 1 | `users`, `user_sessions`, `spaces`, `memberships`, `invites`, `skills`, `skill_links`, `member_skills`, `goals`, `availability`, `events`, `rate_limits` |
+| `0002` | 2 | `recommendations` |
+
+Phase 2 needed no further indexes. A space of 500 people is read well within the time limit.
 
 The database owner can bypass the history trigger, for example with `TRUNCATE`. It guards against mistakes in the application, not against an administrator.

@@ -8,8 +8,8 @@ Every phase follows these steps. Scope and acceptance criteria come from the [ma
 | --- | --- | --- | --- | --- |
 | Legacy | Preserved | None needed | [Phase 0 evidence](../evidence/phase-0/README.md) | `legacy-v0`, published |
 | 0. Honest baseline | Complete, merged as `471d6af` | [Record](PHASE_0.md) | [Evidence](../evidence/phase-0/README.md) | `m0-baseline`, published |
-| 1. Foundation | **Awaiting owner approval** in pull request 2 | [Plan](PHASE_1.md) | [Evidence](../evidence/phase-1/README.md) | None |
-| 2. Discovery engine | Not authorised | | | None |
+| 1. Foundation | Complete, merged as `9c338dd` | [Plan](PHASE_1.md) | [Evidence](../evidence/phase-1/README.md) | None |
+| 2. Discovery engine | **Awaiting owner approval** in pull request 3 | [Plan](PHASE_2.md) | [Evidence](../evidence/phase-2/README.md) | None |
 | 3. Connections and sessions | Not authorised | | | `m3-sessions`, backend complete |
 | 4. Plain walkthrough | Not authorised | | | None |
 | 5. Premium frontend | Not authorised | | | None |

@@ -11,6 +11,9 @@ space=$(curl -fsS -b "$jar" "$api/spaces" | field 'd["items"][0]["id"]')
 members=$(curl -fsS -b "$jar" "$api/spaces/$space/members?limit=100" | field 'len(d["items"])')
 test "$members" -ge 60
 curl -fsS -b "$jar" -H "X-CSRF-Token: $csrf" --json '{}' "$api/spaces/$space/invites" >/dev/null
+curl -fsS -b "$jar" "$api/spaces/$space/organiser/gaps" >/dev/null
+reasons=$(curl -fsS -b "$jar" "$api/spaces/$space/suggestions" | field 'len(d["items"][0]["reasons"])')
+test "$reasons" -ge 2
 status=$(curl -s -o /dev/null -w '%{http_code}' "$api/spaces/$space")
 test "$status" = 401
-echo "The demo works: $members sample members, one new invite, and strangers are refused."
+echo "The demo works: $members sample members, one new invite, suggestions with reasons, and strangers are refused."

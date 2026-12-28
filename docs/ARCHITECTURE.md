@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** `accounts`, `profiles` and `events` are built, in [`backend/`](../backend/README.md). The rest is design. **Update when:** a module, dependency or runtime component changes.
+**Status:** every module except `sessions` is built, in [`backend/`](../backend/README.md). The rest is design. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -16,7 +16,7 @@ Only the owning module writes to a table. Other modules use its service function
 | `profiles` | `skills`, `skill_links`, `member_skills`, `goals`, `availability` | `accounts`, `events` | 1 |
 | `discovery` | `recommendations` | `accounts`, `profiles`, `sessions` (read), `engine` | 2 |
 | `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections` | `accounts`, `profiles`, `events` | 3 |
-| `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `sessions` | 2 and 3 |
+| `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `discovery`, `sessions` | 2 and 3 |
 | `events` | `events` | Nothing | 1 |
 | `engine` | Nothing. Plain data in, plain data out. | Nothing | 2 |
 
@@ -69,4 +69,15 @@ Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
 - A `rate_limits` table was added (D33).
 - Automatic retries wait until Phase 3, as described above.
 - Leaving a space calls two modules in one transaction, because `accounts` may not call `profiles`. The route joins them.
-- Every module may use the `Membership` model, since it says who is acting and where. A test stops any other borrowing.
+- Every module may name the `Membership` and `Skill` models, for their types. A test stops any other borrowing.
+- `organiser` may call `discovery` (D46).
+
+## How a suggestion is made
+
+1. `discovery` asks `accounts` and `profiles` for one space, in a few plain queries. Other people's goals are never read.
+2. Weekly times are converted to UTC for the current week.
+3. `engine` finds, ranks and explains, without touching the database.
+4. `discovery` adds names, and turns shared times into the reader's own time zone.
+5. The latest suggestions are stored if anything changed. Anyone who is leaving at that moment is skipped.
+
+Nothing is cached, so a change to a profile or membership shows in the next answer.

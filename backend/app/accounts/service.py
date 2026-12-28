@@ -225,6 +225,18 @@ def list_members(
     return [row[0] for row in rows[:limit]], more
 
 
+def active_members(session: Session, space_id: uuid.UUID) -> list[tuple[uuid.UUID, str, int]]:
+    """The id, name and weekly limit of everyone in a space."""
+    return [
+        (row.id, row.display_name, row.weekly_limit)
+        for row in session.execute(
+            select(Membership.id, User.display_name, Membership.weekly_limit)
+            .join(Membership.user)
+            .where(Membership.space_id == space_id, Membership.status == "active")
+        )
+    ]
+
+
 def get_member(session: Session, space_id: uuid.UUID, membership_id: uuid.UUID) -> Membership:
     member = session.scalar(
         select(Membership)

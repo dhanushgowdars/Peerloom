@@ -9,6 +9,7 @@ from app.accounts import service
 from app.accounts.models import Membership, User
 from app.db import Db
 from app.deps import AppSettings, CurrentUser, require
+from app.discovery import service as discovery
 from app.errors import not_found
 from app.permissions import Action
 from app.profiles import service as profiles
@@ -185,10 +186,12 @@ def change_role(membership_id: uuid.UUID, body: s.RoleIn, me: MemberManager, db:
 def end_membership(membership_id: uuid.UUID, me: Leaver, db: Db) -> None:
     """Leave the space, or remove someone else as an organiser.
 
-    This also deletes the skills, goals and free time that the person had in this space.
+    This also deletes the skills, goals, free time and suggestions that the person had in this
+    space. It cannot be undone, so an interface must ask for confirmation first.
     """
     service.end_membership(db, me, membership_id)
     profiles.delete_profile(db, membership_id)
+    discovery.forget(db, membership_id)
 
 
 # --- Invites ----------------------------------------------------------------------------

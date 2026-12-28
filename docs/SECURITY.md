@@ -1,6 +1,6 @@
 # Security
 
-**Status:** the Phase 1 controls are built and tested. **Update when:** access, data, sessions or dependencies change.
+**Status:** the controls for Phases 1 and 2 are built and tested. **Update when:** access, data, sessions or dependencies change.
 
 The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline, and the [product specification](PRODUCT_SPECIFICATION.md#permissions) holds the permission table. This document lists the threats, their controls and how each is proven.
 
@@ -33,9 +33,14 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Undoing a removal with an old invite | An invite must be newer than the removal | API tests | 1 |
 | Private text in logs | Only error codes are logged, never PostgreSQL's message | Error tests | 1 |
 | Edits saved after someone is removed | Membership is locked during edits | Concurrency tests | 1 |
+| Learning someone's goals from suggestions | Other people's goals are never read. A test shows that they change nothing. | API tests | 2 |
+| Learning someone's free time from suggestions | Only shared times are sent, three at most, and only for people suggested | API tests | 2 |
+| Seeing people after they leave | Nothing is cached, and stored suggestions are deleted | API tests | 2 |
 | Vulnerable packages | Pinned versions and an audit in CI | CI | 1 onwards |
 
 Registration necessarily reveals that an email is taken unless email confirmation exists. That is accepted for the core release, rate limited, and must be reviewed before public hosting.
+
+**Known limit.** Someone who enters many different free times can work out more of a helper's week, one shared time at a time. This works only on people who are open to teaching them. It is accepted for the core release and listed for the Phase 6 review.
 
 ## Attempt limits
 
@@ -73,3 +78,4 @@ Hosting is not approved. It would first need a privacy notice, data export and d
 | Date | Scope | Result |
 | --- | --- | --- |
 | 2026-12-28 | Phase 1, by the developer. Not independent. | Two faults were found and fixed: an edit could be saved during a removal, and PostgreSQL messages could put private text in the application's log. See the [evidence](evidence/phase-1/README.md). |
+| 2026-12-28 | Phase 2, by the developer. Not independent. | One known limit recorded above. See the [evidence](evidence/phase-2/README.md). |
