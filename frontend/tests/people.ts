@@ -1,5 +1,11 @@
 // People using their own browsers, and the steps that several journeys share.
-import { type Browser, expect, type Page, test as base } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContextOptions,
+  expect,
+  type Page,
+  test as base,
+} from "@playwright/test";
 
 export const PASSWORD = "correct horse battery";
 const HOUR = 3_600_000;
@@ -11,29 +17,58 @@ export class Person {
     readonly email: string,
   ) {}
 
+  /** Use the navigation that this screen has: the side, the bar, or the menu of a phone. */
   async go(tab: string) {
-    await this.page.getByRole("link", { name: tab, exact: true }).click();
+    const { page } = this;
+    const link = page
+      .locator("nav, .side-foot")
+      .getByRole("link", { name: new RegExp(`^${tab}( \\d+ waiting)?$`) });
+    await expect(page.locator("header.side")).toBeVisible();
+    await noSidewaysScrolling(page);
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    const inBar = ["Home", "Find people", "Requests", "Sessions"].includes(tab);
+    if (!inBar && (await menu.isVisible())) await menu.click();
+    await link.filter({ visible: true }).first().click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+    await noSidewaysScrolling(page);
+  }
+
+  async signsOut() {
+    const button = this.page.getByRole("button", { name: /^Sign out/ });
+    if (!(await button.first().isVisible()))
+      await this.page.getByRole("button", { name: "Menu", exact: true }).click();
+    await button.first().click();
   }
 
   async press(name: string | RegExp) {
     await this.page.getByRole("button", { name, exact: typeof name === "string" }).click();
   }
 
-  async teaches(skill: string, level = "Advanced") {
+  /** One of the two lists of skills. Its form is open already when the list is empty. */
+  async addSkill(side: "teach" | "learn", skill: string, level?: string) {
     await this.go("My skills and time");
-    const form = this.page.locator("form", { hasText: "Skill to teach" });
-    await form.getByLabel("Skill to teach").selectOption(skill);
-    await form.getByLabel("My level").selectOption(level);
-    await form.getByRole("button").click();
-    await expect(this.page.getByRole("listitem").filter({ hasText: `${skill}: ${level}` })).toBeVisible();
+    const part = this.page.locator(`.side-of.${side}`);
+    await expect(part).toBeVisible();
+    const add = part.getByRole("button", { name: `Add a skill to ${side}` });
+    if (await add.isVisible()) await add.click();
+    await part.getByLabel(`Skill to ${side}`).selectOption(skill);
+    if (level) await part.getByLabel("My level").selectOption(level);
+    await part.getByRole("button", { name: `Add to ${side}` }).click();
+    await expect(part.getByRole("listitem", { name: skill, exact: true })).toBeVisible();
+  }
+
+  async teaches(skill: string, level = "Advanced") {
+    await this.addSkill("teach", skill, level);
+    await expect(this.skill(skill)).toContainText(level);
   }
 
   async wants(skill: string) {
-    await this.go("My skills and time");
-    const form = this.page.locator("form", { hasText: "Skill to learn" });
-    await form.getByLabel("Skill to learn").selectOption(skill);
-    await form.getByRole("button").click();
-    await expect(this.page.getByRole("listitem").filter({ hasText: `${skill}: New` })).toBeVisible();
+    await this.addSkill("learn", skill);
+    await expect(this.skill(skill)).toContainText("New to it");
+  }
+
+  skill(name: string) {
+    return this.page.getByRole("listitem", { name, exact: true });
   }
 
   async isFree(day: string, from: string, until: string) {
@@ -46,22 +81,32 @@ export class Person {
     await expect(this.page.getByText(`${day} ${from} to ${until}`)).toBeVisible();
   }
 
+  /** Its state is drawn as a thread, and is also in the heading for screen readers. */
+  request(what: string, state: string) {
+    return this.page
+      .getByRole("article")
+      .filter({ has: this.page.getByRole("heading", { name: what }) })
+      .filter({ hasText: `: ${state}` });
+  }
+
   suggestion(name: string) {
-    return this.page.getByRole("article").filter({ hasText: `${name}:` });
+    return this.page
+      .getByRole("article")
+      .filter({ has: this.page.getByRole("heading", { name: `${name} teaches` }) });
   }
 
   /** Ask for the time that the page offers, and return to the request that was sent. */
   async asksFor(skill: string, teacher: Person, at?: string) {
     await this.go("Find people");
-    const card = this.suggestion(teacher.name).filter({ hasText: `Teaches ${skill}` });
-    await card.getByText(`Ask ${teacher.name} to teach me`).click();
+    const card = this.suggestion(teacher.name).filter({ hasText: `teaches ${skill}` });
+    await card.getByRole("button", { name: `Ask ${teacher.name} to teach me` }).click();
     if (at) await card.getByLabel("When to learn").fill(at);
     await card.getByRole("button", { name: `Send request to ${teacher.name}` }).click();
-    await expect(this.page.getByRole("heading", { name: `${skill} with ${teacher.name}: waiting` })).toBeVisible();
+    await expect(this.request(`${skill} with ${teacher.name}`, "waiting")).toBeVisible();
   }
 
   async accepts(what: string) {
-    await this.go("Overview");
+    await this.go("Home");
     await this.page.getByRole("link", { name: "1 request to answer" }).click();
     const card = this.page.getByRole("article").filter({ hasText: what }).first();
     await card.getByRole("button", { name: "Accept" }).click();
@@ -78,6 +123,14 @@ export class Person {
     if (level) await this.page.getByLabel(/^My level in/).selectOption(level);
     await this.press("Save my answer");
   }
+}
+
+/** Everything fits the width of the screen (criterion 5.2). */
+export async function noSidewaysScrolling(page: Page) {
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(extra, `sideways scrolling at ${page.url()}`).toBeLessThanOrEqual(0);
 }
 
 /** A local date and time for a form, some days from now. */
@@ -101,12 +154,13 @@ export const test = base.extend<Fixtures>({
       pages.push(person.page);
       const { page } = person;
       await page.goto("/");
-      await person.press("I need an account");
+      await page.getByRole("link", { name: "create an account", exact: true }).click();
       await page.getByLabel("Name others will see").fill(name);
       await page.getByLabel("Email").fill(person.email);
       await page.getByLabel("Password").fill(PASSWORD);
       await person.press("Create account");
       await expect(page.getByRole("heading", { name: "Your spaces" })).toBeVisible();
+      await noSidewaysScrolling(page);
       return person;
     });
     for (const page of pages) await page.context().close();
@@ -128,8 +182,15 @@ export const test = base.extend<Fixtures>({
   },
 });
 
-export async function newBrowser(browser: Browser, faults: string[], name: string) {
-  const context = await browser.newContext();
+export async function newBrowser(
+  browser: Browser,
+  faults: string[],
+  name: string,
+  options: BrowserContextOptions = {},
+) {
+  // A context made by hand does not take the size of the project by itself.
+  const { viewport, isMobile, hasTouch } = base.info().project.use;
+  const context = await browser.newContext({ viewport, isMobile, hasTouch, ...options });
   await context.route("**/*", (route) => {
     const { hostname } = new URL(route.request().url());
     if (hostname === "127.0.0.1") return route.continue();
@@ -150,16 +211,16 @@ export async function newBrowser(browser: Browser, faults: string[], name: strin
 export async function together(people: Person[], space = "Robotics Club") {
   const [first, ...others] = people;
   if (!first) return;
-  await first.page.getByLabel("Name").fill(space);
+  await first.page.getByRole("textbox", { name: /^Name/ }).fill(space);
   await first.press("Create");
-  await expect(first.page.getByRole("heading", { name: space })).toBeVisible();
-  await first.go("People");
+  await expect(first.page.getByRole("heading", { name: `Welcome to ${space}` })).toBeVisible();
+  await first.go("Organise");
   await first.press("Create an invite");
   const code = await first.page.locator("code").innerText();
   for (const person of others) {
     await person.page.getByLabel("Invite code").fill(code);
     await person.press("Join");
-    await expect(person.page.getByRole("heading", { name: space })).toBeVisible();
+    await expect(person.page.getByRole("heading", { name: `Welcome to ${space}` })).toBeVisible();
   }
   await first.page.reload();
 }
