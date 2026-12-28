@@ -2,11 +2,11 @@
 
 | | |
 | --- | --- |
-| Status | In progress |
+| Status | Built and verified. Awaiting the owner's walkthrough and approval. |
 | Authorised | 28 December 2026. "Phase 3 is accepted, and I have merged PR #4. Proceed with Phase 4 according to the authoritative committed roadmap." The owner also authorised account management, a security review, and work on the recorded limits. |
-| Branch and pull request | `phase-4-backend-completion` |
+| Branch and pull request | `phase-4-backend-completion`, [pull request 5](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/5) |
 | Starting commit | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
-| Final commit | Added at the end |
+| Final code commit | `d7da0d98469a2e46d968c4383488ccb97f109fd6` |
 
 ## 1. Readiness
 
@@ -44,14 +44,14 @@ New packages, all in `frontend/`: React (interface, D5), Vite and TypeScript (bu
 
 | Step | Result | Criteria | Done |
 | --- | --- | --- | --- |
-| 1 | Plan and proposed decisions, before any code | | |
-| 2 | Account changes, deletion, sign-in protection and session tokens | | |
-| 3 | Sessions that nobody settles, and what is waiting for someone | 3.1, 3.10 again | |
-| 4 | Security review, attack tests and fixes | | |
-| 5 | API description, correct error descriptions, check in CI | 4.4 | |
-| 6 | Installation, upgrade, backup and restore | | |
-| 7 | Plain interface and browser tests, with no outside network | 4.1 to 4.3 | |
-| 8 | Map for Phase 5, evidence and documents | All | |
+| 1 | Plan and proposed decisions, before any code | | Yes |
+| 2 | Account changes, deletion, sign-in protection and session tokens | | Yes |
+| 3 | Sessions that nobody settles, and what is waiting for someone | 3.1, 3.10 again | Yes |
+| 4 | Security review, attack tests and fixes | | Yes |
+| 5 | API description, correct error descriptions, check in CI | 4.4 | Yes |
+| 6 | Installation, upgrade, backup and restore | | Yes |
+| 7 | Plain interface and browser tests, with no outside network | 4.1 to 4.3 | Yes |
+| 8 | Map for Phase 5, evidence and documents | All | Yes |
 
 ## 5. Risks and questions
 
@@ -83,13 +83,20 @@ Written before the code. Each is in the [decision log](../DECISION_LOG.md) for t
 
 | ID | Result: passed, failed or not run | Evidence |
 | --- | --- | --- |
-| 4.1 | Not run | |
-| 4.2 | Not run | |
-| 4.3 | Not run | |
-| 4.4 | Not run | |
+| 4.1 | Passed | [Evidence](../evidence/phase-4/README.md#acceptance-criteria) |
+| 4.2 | Passed | [Evidence](../evidence/phase-4/README.md#acceptance-criteria) |
+| 4.3 | Passed | [Evidence](../evidence/phase-4/README.md#acceptance-criteria) |
+| 4.4 | Passed | [Evidence](../evidence/phase-4/README.md#acceptance-criteria) |
 | 4.5 | Not run | Needs the owner |
 | 4.6 | Not run | Follows 4.5 |
 
 ## 7. Close-out
 
-Completed at the end of the phase.
+- [x] Evidence saved, including the faults that were found
+- [x] Technical documents, roadmap, decision log and handoff updated
+- [x] Pull request opened, and CI passed on the code commit
+- [ ] The owner completes the walkthrough (4.5), and each issue is handled (4.6)
+- [ ] The owner approves or rejects D61 and D63
+- [ ] The owner merges
+
+**Differences from the plan:** none in scope. The deployment check, and the backup test in CI, are new commands that the plan described only as checks.

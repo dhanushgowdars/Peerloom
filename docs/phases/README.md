@@ -10,8 +10,8 @@ Every phase follows these steps. Scope and acceptance criteria come from the [ma
 | 0. Honest baseline | Complete, merged as `471d6af` | [Record](PHASE_0.md) | [Evidence](../evidence/phase-0/README.md) | `m0-baseline`, published |
 | 1. Foundation | Complete, merged as `9c338dd` | [Plan](PHASE_1.md) | [Evidence](../evidence/phase-1/README.md) | None |
 | 2. Discovery engine | Complete, merged as `888b5ee` | [Plan](PHASE_2.md) | [Evidence](../evidence/phase-2/README.md) | None |
-| 3. Connections and sessions | **Awaiting owner approval** in pull request 4 | [Plan](PHASE_3.md) | [Evidence](../evidence/phase-3/README.md) | `m3-sessions`, backend complete |
-| 4. Plain walkthrough | Not authorised | | | None |
+| 3. Connections and sessions | Complete, merged as `d530dd8` | [Plan](PHASE_3.md) | [Evidence](../evidence/phase-3/README.md) | `m3-sessions`, not published yet |
+| 4. Plain walkthrough and backend completion | **Awaiting the owner** in pull request 5: approval, and the walkthrough for 4.5 | [Plan](PHASE_4.md) | [Evidence](../evidence/phase-4/README.md) | None |
 | 5. Premium frontend | Not authorised | | | None |
 | 6. Core release | Not authorised | | | `v1.0.0` |
 | 7. Round planner | Separate approval needed | | | `v1.1.0` |

@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the suites for Phases 1 to 3 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
+**Status:** the suites for Phases 1 to 4 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#9-testing-strategy) holds the test layers and rules. This document maps criteria to suites and explains how difficult tests are written and reported.
 
@@ -43,6 +43,11 @@ Run from `backend/`, after the set-up in its [README](../backend/README.md).
 | Session counts in the real ranking | `test_workload.py` | `uv run pytest tests/test_workload.py` |
 | The whole journey | `test_journey.py` | `uv run pytest tests/test_journey.py` |
 | Speed with 500 members | `test_speed.py` | `uv run pytest tests/test_speed.py` |
+| Account changes, deletion and blocked sign-in | `test_lifecycle.py` | `uv run pytest tests/test_lifecycle.py` |
+| Sessions nobody settles, levels, and what is waiting | `test_settling.py` | `uv run pytest tests/test_settling.py` |
+| Attacks, privacy, the API description and refusal codes | `test_security.py` | `uv run pytest tests/test_security.py` |
+| Deployment check, and an upgrade with data | `test_readiness.py` | `uv run pytest tests/test_readiness.py` |
+| `browser` | `frontend/tests/` | See the [interface instructions](../frontend/README.md) |
 | Simultaneous requests | `test_concurrency.py` | `uv run pytest tests/test_concurrency.py` |
 
 Tests use quick password hashing, except for one that checks the real strength.
@@ -57,6 +62,10 @@ Tests use quick password hashing, except for one that checks the real strength.
 
 **Workload.** The benchmark's invented week is played through the API, and must give the choices already published. This proves that the product is connected, not that spreading requests helps anyone.
 
+**No network.** The browser tests run where only this computer can be reached. A script first proves that the network is gone. The server and the browser are both inside.
+
+**A movable clock in the browser.** `tests/browser_server.py` runs the real application, and lets a test move its clock past the end of a session.
+
 **Property tests.** Failing examples are saved as permanent regression tests. The checker shares no code with the engine.
 
 **Time.** Tests set the clock explicitly and never depend on today's date.
@@ -69,7 +78,8 @@ The [workflow](../.github/workflows/ci.yml) runs on each pull request and on `ma
 - every suite against PostgreSQL 16, on Python 3.12 and 3.13, with the coverage minimum
 - the generated spaces and the speed check, separately, because measuring coverage slows them down
 - the benchmark, which must produce exactly the committed results
-- the Docker demo from a fresh clone, including a restart
+- the browser journeys, with no network
+- the Docker demo from a fresh clone, including a restart, the deployment check, a search of the logs, and a backup and restore
 
 ## Reporting results
 

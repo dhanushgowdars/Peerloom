@@ -7,8 +7,8 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | | |
 | --- | --- |
 | Direction approved | 28 December 2026, by the project owner |
-| Completed | Phases 0 to 3 |
-| Current phase | Phase 4, in progress |
+| Completed | Phases 0 to 3. Phase 4 is built, except for the owner's own walkthrough. |
+| Current phase | Phase 4, awaiting the owner's walkthrough and approval |
 | Next phase | Phase 5, **not authorised yet** |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
@@ -29,6 +29,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | [Testing strategy](TESTING_STRATEGY.md) | Suites for each criterion |
 | [Security](SECURITY.md) | Threats, controls and proof |
 | [Frontend roadmap](FRONTEND_ROADMAP.md) | Design stages and toolkit |
+| [From interface to API](FRONTEND_BACKEND_MAP.md) | What each page needs from the backend |
 | [Evidence](evidence/README.md), [design](design/README.md) | Results, and design work |
 
 ---
@@ -303,7 +304,7 @@ These figures come from simulations on generated groups during the investigation
 
 ### Session states
 
-`confirmed` → `completed`, `cancelled` or `not_held`. A session is `completed` when the teacher and at least one learner confirm that it happened after its end time. If their answers conflict, it stays `confirmed` and both can see that.
+`confirmed` → `completed`, `cancelled`, `not_held` or `unconfirmed`. A session is `completed` when the teacher and at least one learner confirm that it happened after its end time. If their answers conflict, it stays `confirmed` and both can see that. If nobody settles it within 14 days of its end, it becomes `unconfirmed` (D61, proposed).
 
 ### Guarantees
 
@@ -618,13 +619,10 @@ Carried forward from finished phases. Naming a milestone here does not authorise
 
 | Limit | From | Milestone |
 | --- | --- | --- |
-| People cannot change their email or password, or delete their account | Phase 1 | Decide when authorising Phase 4. Required before any public deployment. |
-| A forgotten password can be reset only from the command line | Phase 1 | Before any public deployment. Needs an email service. |
-| Someone can block another person's sign-in for up to 15 minutes by guessing | Phase 1 | Security review in Phase 6 |
-| A member can learn more of a helper's free time by claiming to be always free. Replacement times can also suggest when a helper is booked. | Phases 2 and 3 | Security review in Phase 6, as the owner asked |
-| Nobody is told about a request, answer or cancellation until they look | Phase 3 | In the interface, Phase 4. Email is deferred. |
-| A session stays confirmed if its teacher leaves before saying that it happened | Phase 3 | Decide after trying the walkthrough in Phase 4 |
-| PostgreSQL's own log can quote a refused row | Phase 1 | Before any public deployment |
+| A forgotten password can be reset only from the command line, and a new email address is not confirmed | Phases 1 and 4 | Before any public deployment. Needs an email service. |
+| Someone can block sign-in from a browser that the person has never used, for up to 15 minutes | Phase 1, reduced in Phase 4 | Before any public deployment |
+| A member can work out a helper's free time by asking many times. Leaving the week empty prevents it. | Phases 2 and 3, measured in Phase 4 | The owner's choice, before strangers can share a space |
+| Nobody is told about a request, answer or cancellation until they open the interface | Phase 3 | Shown there since Phase 4. Email is deferred. |
 | No independent security review | Phase 1 | Phase 6, criterion 6.2 |
 
 ---

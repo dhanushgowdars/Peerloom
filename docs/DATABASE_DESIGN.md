@@ -1,6 +1,6 @@
 # Database design
 
-**Status:** the tables for Phases 1 to 3 exist. **Update when:** a migration is added.
+**Status:** the tables for Phases 1 to 4 exist. **Update when:** a migration is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#5-database-proposal) holds the relationship diagram, table list and rules. This document explains how those rules are enforced. The [migrations](../backend/migrations/versions/0001_foundation.py) are the exact definition, and this document explains the reasoning. PostgreSQL 15 or later is needed.
 
@@ -62,7 +62,7 @@ Always lock in this order, and by ascending identifier within each type, to avoi
 4. Swap
 5. Requests
 6. Sessions
-7. Users, just before adding bookings
+7. Users, just before adding bookings, or to change or delete an account
 8. Seats and bookings
 
 Step 7 exists because two people booking each other in different spaces hold different memberships. Without it, PostgreSQL could stop one of them for a deadlock while checking for overlap.
@@ -73,6 +73,20 @@ Step 7 exists because two people booking each other in different spaces hold dif
 - A migration is never edited after it has been merged. Add a new one.
 - Sample data is loaded by a separate command, never by a migration.
 
+## Upgrade, backup and recovery
+
+The commands are in the [backend instructions](../backend/README.md#back-up-and-restore).
+
+- Back up before every upgrade. Then run `setup`, and then `check`.
+- If an upgrade fails, nothing changes, because each migration is one transaction.
+- To undo a successful upgrade, restore the backup. Going backwards by migration is for development.
+- CI restores a backup after damaging the data, and compares every row of every table.
+- A backup contains accounts that were deleted after it was made. After restoring one, delete them again. Keep backups for a limited time.
+
+## Deleted accounts
+
+The row in `users` stays, with `deleted_at`, because past sessions and history point to it. It holds no name, address or password. A test searches every table for what was erased.
+
 ## Requests, swaps and sessions
 
 - A request records who teaches, because after another time is suggested the person asking can be the teacher.
@@ -81,6 +95,7 @@ Step 7 exists because two people booking each other in different spaces hold dif
 - Time given up is kept as a `released` booking, which the constraint ignores.
 - An expired request has an event without an actor, because nobody did it. Going back to migration `0002` stops if any exist, because history cannot be edited.
 - Idempotency keys are kept for 24 hours (D50).
+- `unconfirmed` is a final state (D61). Like expiry, it is stored when someone involved looks, with an event that has no actor. Until then the application already treats the session as unconfirmed.
 
 ## Migration history
 
@@ -89,6 +104,10 @@ Step 7 exists because two people booking each other in different spaces hold dif
 | `0001` | 1 | `users`, `user_sessions`, `spaces`, `memberships`, `invites`, `skills`, `skill_links`, `member_skills`, `goals`, `availability`, `events`, `rate_limits` |
 | `0002` | 2 | `recommendations` |
 | `0003` | 3 | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`, `idempotency_keys`, and the trigger that keeps final statuses |
+
+| `0004` | 4 | `known_devices`, `users.deleted_at`, and the session status `unconfirmed` |
+
+Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 
 Phase 2 needed no further indexes. A space of 500 people is read well within the time limit.
 
