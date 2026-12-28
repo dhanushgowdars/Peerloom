@@ -43,6 +43,7 @@ This is the permission table named in criterion 1.4. "Own" means the member's ow
 | Create, list or cancel invites | No | Yes | No |
 | Change roles or remove a member | No | Yes, but never the last organiser | No |
 | Add a skill to the space | No | Yes | No |
+| Rename the space or change its time zone | No | Yes | No |
 | See skill gaps and unanswered request counts | No | Yes | No |
 | Leave the space | Yes | Yes, unless they are the last organiser | No |
 

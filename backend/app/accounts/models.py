@@ -1,0 +1,90 @@
+import uuid
+from datetime import datetime
+
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base, HasId, HasUpdatedAt
+from app.permissions import Role
+
+
+class User(HasId, HasUpdatedAt, Base):
+    __tablename__ = "users"
+    __table_args__ = (Index("uq_users_email_lower", func.lower(text("email")), unique=True),)
+
+    display_name: Mapped[str]
+    email: Mapped[str]
+    # Sample accounts have no password. They can only be entered in demo mode.
+    password_hash: Mapped[str | None]
+    time_zone: Mapped[str]
+    is_sample: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
+
+
+class UserSession(HasId, Base):
+    __tablename__ = "user_sessions"
+    __table_args__ = (UniqueConstraint("token_hash"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    expires_at: Mapped[datetime]
+    revoked_at: Mapped[datetime | None]
+
+
+class Space(HasId, HasUpdatedAt, Base):
+    __tablename__ = "spaces"
+
+    name: Mapped[str]
+    time_zone: Mapped[str]
+    is_sample: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
+
+
+class Membership(HasId, HasUpdatedAt, Base):
+    __tablename__ = "memberships"
+    __table_args__ = (
+        UniqueConstraint("user_id", "space_id"),
+        CheckConstraint("role IN ('member', 'organiser')", name="role"),
+        CheckConstraint("status IN ('active', 'left', 'removed')", name="status"),
+        CheckConstraint("(status = 'active') = (ended_at IS NULL)", name="ended"),
+        CheckConstraint("weekly_limit BETWEEN 1 AND 20", name="weekly_limit"),
+        Index(None, "space_id", "status"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    space_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spaces.id", ondelete="CASCADE"))
+    role: Mapped[Role] = mapped_column(String, default="member")
+    status: Mapped[str] = mapped_column(default="active")
+    # How many sessions this person is willing to teach in a week.
+    weekly_limit: Mapped[int] = mapped_column(default=3)
+    ended_at: Mapped[datetime | None]
+
+    user: Mapped[User] = relationship(lazy="raise")
+    space: Mapped[Space] = relationship(lazy="raise")
+
+
+class Invite(HasId, Base):
+    __tablename__ = "invites"
+    __table_args__ = (
+        UniqueConstraint("code_hash"),
+        CheckConstraint("max_uses BETWEEN 1 AND 500", name="max_uses"),
+        CheckConstraint("use_count BETWEEN 0 AND max_uses", name="use_count"),
+        Index(None, "space_id"),
+    )
+
+    space_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spaces.id", ondelete="CASCADE"))
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    expires_at: Mapped[datetime]
+    max_uses: Mapped[int]
+    use_count: Mapped[int] = mapped_column(default=0)
+    revoked_at: Mapped[datetime | None]

@@ -1,0 +1,234 @@
+"""Skills, goals and free time. Everything here belongs to one membership."""
+
+import uuid
+from datetime import date
+from typing import Any
+
+from sqlalchemy import delete, func, or_, select, tuple_
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, joinedload
+
+from app.accounts.models import Membership
+from app.accounts.service import apply_changes, lock_space
+from app.errors import Problem, is_conflict_of, not_found
+from app.events.service import record
+from app.profiles.models import Availability, Goal, MemberSkill, Skill
+from app.schemas import decode_cursor, encode_cursor
+
+MAX_GOALS = 50
+MAX_SPACE_SKILLS = 200
+
+
+def _record(session: Session, me: Membership, type_: str, subject_id: uuid.UUID) -> None:
+    record(session, type_, actor_id=me.user_id, subject_id=subject_id, space_id=me.space_id)
+
+
+# --- Skills -----------------------------------------------------------------------------
+
+
+def list_skills(
+    session: Session, space_id: uuid.UUID, limit: int, cursor: str | None
+) -> tuple[list[Skill], str | None]:
+    name = func.lower(Skill.name)
+    query = (
+        select(Skill, name)
+        .where(or_(Skill.space_id.is_(None), Skill.space_id == space_id))
+        .order_by(name, Skill.id)
+        .limit(limit + 1)
+    )
+    if cursor:
+        query = query.where(tuple_(name, Skill.id) > tuple_(*decode_cursor(cursor)))
+    rows = session.execute(query).all()
+    more = encode_cursor(rows[limit - 1][1], rows[limit - 1][0].id) if len(rows) > limit else None
+    return [row[0] for row in rows[:limit]], more
+
+
+def _get_skill(session: Session, space_id: uuid.UUID, skill_id: uuid.UUID) -> Skill:
+    """Find a skill this space may use. Another space's skill does not exist here."""
+    skill = session.scalar(
+        select(Skill)
+        .where(Skill.id == skill_id)
+        .where(or_(Skill.space_id.is_(None), Skill.space_id == space_id))
+    )
+    if skill is None:
+        raise Problem(422, "unknown_skill", "Choose a skill from this space's list")
+    return skill
+
+
+def add_skill(session: Session, me: Membership, *, name: str, area: str) -> Skill:
+    lock_space(session, me.space_id)
+    taken = session.scalar(
+        select(Skill.id)
+        .where(func.lower(Skill.name) == func.lower(name))
+        .where(or_(Skill.space_id.is_(None), Skill.space_id == me.space_id))
+    )
+    if taken:
+        raise Problem(409, "skill_exists", "This skill is already on the list")
+    count = session.scalar(
+        select(func.count()).select_from(Skill).where(Skill.space_id == me.space_id)
+    )
+    if (count or 0) >= MAX_SPACE_SKILLS:
+        raise Problem(409, "too_many_skills", "This space has reached its limit of added skills")
+    skill = Skill(space_id=me.space_id, name=name, area=area)
+    session.add(skill)
+    session.flush()
+    _record(session, me, "skill.added", skill.id)
+    return skill
+
+
+def list_member_skills(session: Session, membership_id: uuid.UUID) -> list[MemberSkill]:
+    return list(
+        session.scalars(
+            select(MemberSkill)
+            .join(MemberSkill.skill)
+            .where(MemberSkill.membership_id == membership_id)
+            .options(joinedload(MemberSkill.skill))
+            .order_by(MemberSkill.direction.desc(), func.lower(Skill.name), MemberSkill.id)
+        )
+    )
+
+
+def _check_levels(direction: str, level: int, target_level: int | None) -> None:
+    if direction == "teach":
+        if level < 1:
+            raise Problem(422, "invalid_level", "Teaching needs a level of at least 1")
+        if target_level is not None:
+            raise Problem(422, "invalid_level", "A target level is only for learning")
+    elif target_level is None or target_level <= level:
+        raise Problem(422, "invalid_level", "Choose a target above your current level")
+
+
+def add_my_skill(session: Session, me: Membership, **values: Any) -> MemberSkill:
+    _check_levels(values["direction"], values["level"], values["target_level"])
+    skill = _get_skill(session, me.space_id, values.pop("skill_id"))
+    row = MemberSkill(membership_id=me.id, skill=skill, **values)
+    session.add(row)
+    try:
+        session.flush()
+    except IntegrityError as error:
+        if is_conflict_of(error, "uq_member_skills_membership_id_skill_id_direction"):
+            raise Problem(409, "skill_exists", "This skill is already in your profile") from error
+        raise
+    _record(session, me, "member_skill.added", row.id)
+    return row
+
+
+def _get_mine[T: (MemberSkill, Goal)](
+    session: Session, model: type[T], me: Membership, id_: uuid.UUID
+) -> T:
+    """Find the member's own row and lock it. Anyone else's looks as if it did not exist."""
+    row = session.scalar(
+        select(model)
+        .where(model.id == id_, model.membership_id == me.id)
+        .options(joinedload(model.skill))
+        .with_for_update(of=model)
+    )
+    if row is None:
+        raise not_found()
+    return row
+
+
+def update_my_skill(
+    session: Session, me: Membership, id_: uuid.UUID, changes: dict[str, Any]
+) -> MemberSkill:
+    row = _get_mine(session, MemberSkill, me, id_)
+    _check_levels(
+        row.direction,
+        changes.get("level", row.level),
+        changes.get("target_level", row.target_level),
+    )
+    if apply_changes(row, changes):
+        _record(session, me, "member_skill.updated", row.id)
+    return row
+
+
+def remove_my_skill(session: Session, me: Membership, id_: uuid.UUID) -> None:
+    session.delete(_get_mine(session, MemberSkill, me, id_))
+    _record(session, me, "member_skill.removed", id_)
+
+
+# --- Goals ------------------------------------------------------------------------------
+
+
+def list_goals(session: Session, me: Membership) -> list[Goal]:
+    return list(
+        session.scalars(
+            select(Goal)
+            .where(Goal.membership_id == me.id)
+            .options(joinedload(Goal.skill))
+            .order_by(Goal.created_at, Goal.id)
+        )
+    )
+
+
+def add_goal(
+    session: Session, me: Membership, *, text: str, skill_id: uuid.UUID, target_date: date | None
+) -> Goal:
+    skill = _get_skill(session, me.space_id, skill_id)
+    if len(list_goals(session, me)) >= MAX_GOALS:
+        raise Problem(409, "too_many_goals", "Remove a goal before adding another")
+    goal = Goal(
+        membership_id=me.id, skill=skill, text=text, target_date=target_date, status="active"
+    )
+    session.add(goal)
+    session.flush()
+    _record(session, me, "goal.added", goal.id)
+    return goal
+
+
+def update_goal(session: Session, me: Membership, id_: uuid.UUID, changes: dict[str, Any]) -> Goal:
+    goal = _get_mine(session, Goal, me, id_)
+    if "skill_id" in changes:
+        changes = {**changes, "skill": _get_skill(session, me.space_id, changes["skill_id"])}
+        del changes["skill_id"]
+    if apply_changes(goal, changes):
+        _record(session, me, "goal.updated", goal.id)
+    return goal
+
+
+def remove_goal(session: Session, me: Membership, id_: uuid.UUID) -> None:
+    session.delete(_get_mine(session, Goal, me, id_))
+    _record(session, me, "goal.removed", id_)
+
+
+# --- Free time --------------------------------------------------------------------------
+
+
+def list_availability(session: Session, me: Membership) -> list[Availability]:
+    return list(
+        session.scalars(
+            select(Availability)
+            .where(Availability.membership_id == me.id)
+            .order_by(Availability.weekday, Availability.start_minute)
+        )
+    )
+
+
+def replace_availability(
+    session: Session, me: Membership, time_zone: str, slots: list[tuple[int, int, int]]
+) -> None:
+    """Replace the whole week, so that it always uses one time zone."""
+    session.execute(delete(Availability).where(Availability.membership_id == me.id))
+    session.add_all(
+        Availability(
+            membership_id=me.id,
+            weekday=weekday,
+            start_minute=start,
+            end_minute=end,
+            time_zone=time_zone,
+        )
+        for weekday, start, end in slots
+    )
+    try:
+        session.flush()
+    except IntegrityError as error:
+        if is_conflict_of(error, "ex_availability_no_overlap"):
+            raise Problem(422, "overlapping_times", "Some of these times overlap") from error
+        raise
+    _record(session, me, "availability.replaced", me.id)
+
+
+def delete_profile(session: Session, membership_id: uuid.UUID) -> None:
+    """Delete what a person told a space, once they are no longer in it."""
+    for model in (MemberSkill, Goal, Availability):
+        session.execute(delete(model).where(model.membership_id == membership_id))
