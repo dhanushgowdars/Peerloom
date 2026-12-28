@@ -1,14 +1,20 @@
 // Forms for asking someone, used from suggestions, people and cancelled sessions.
 import { all, get, post } from "./api";
-import type { MySkill, Reason, Ref, SkillRef, Space } from "./types";
-import { Form, HERE, Show, toField, useLoad } from "./ui";
+import type { Member, MySkill, Reason, Ref, SkillRef, Space } from "./types";
+import { Form, HERE, Show, toField, useLoad, zoneName } from "./ui";
 
-export function TimeFields(props: { name?: string; label: string; start?: Date; minutes?: number }) {
+export function TimeFields(props: {
+  name?: string;
+  label: string;
+  start?: Date;
+  minutes?: number;
+}) {
   const name = props.name ?? "";
   return (
-    <>
+    <div className="row">
       <label>
-        {props.label} ({HERE})
+        {props.label}
+        <small>In {zoneName(HERE)} time</small>
         <input
           name={`${name}start`}
           type="datetime-local"
@@ -27,12 +33,12 @@ export function TimeFields(props: { name?: string; label: string; start?: Date; 
           defaultValue={props.minutes ?? 60}
         />
       </label>
-    </>
+    </div>
   );
 }
 
 /** Compare the clocks, not the names. Browsers call Asia/Kolkata by its older name. */
-function sameClock(zone: string): boolean {
+export function sameClock(zone: string): boolean {
   const read = (timeZone: string, month: number) =>
     new Date(Date.now() + month * 30 * 24 * 3_600_000).toLocaleString("en-GB", { timeZone });
   return [0, 3, 6, 9].every((month) => read(zone, month) === read(HERE, month));
@@ -65,6 +71,7 @@ export function AskForm(props: {
   return (
     <Form
       label={`Send request to ${to.display_name}`}
+      done="Request sent."
       submit={(v) =>
         post(`/spaces/${space.id}/requests`, {
           to: to.id,
@@ -75,9 +82,15 @@ export function AskForm(props: {
         }).then(sent(space))
       }
     >
-      <TimeFields label={`When to learn ${skill.name}`} start={props.start} minutes={props.minutes} />
+      <TimeFields
+        label={`When to learn ${skill.name}`}
+        start={props.start}
+        minutes={props.minutes}
+      />
       <label>
-        Message (optional) <textarea name="message" maxLength={280} />
+        Message (optional)
+        <small>Only {to.display_name} can read it.</small>
+        <textarea name="message" maxLength={280} />
       </label>
     </Form>
   );
@@ -98,6 +111,7 @@ export function SwapForm(props: { space: Space; to: Ref; skill: SkillRef; start?
       {(items) => (
         <Form
           label={`Propose this swap to ${to.display_name}`}
+          done="Swap proposed."
           submit={(v) =>
             post(`/spaces/${space.id}/swaps`, {
               to: to.id,
@@ -115,7 +129,9 @@ export function SwapForm(props: { space: Space; to: Ref; skill: SkillRef; start?
             }).then(sent(space))
           }
         >
-          <p>Two sessions, agreed together. If the answer is no, neither is booked.</p>
+          <p className="soft">
+            Two sessions, agreed together. If the answer is no, neither is booked.
+          </p>
           <TimeFields name="learn-" label={`When you learn ${skill.name}`} start={props.start} />
           <label>
             You teach
@@ -129,7 +145,9 @@ export function SwapForm(props: { space: Space; to: Ref; skill: SkillRef; start?
           </label>
           <TimeFields name="teach-" label="When you teach" />
           <label>
-            Message (optional) <textarea name="message" maxLength={280} />
+            Message (optional)
+            <small>Only {to.display_name} can read it.</small>
+            <textarea name="message" maxLength={280} />
           </label>
         </Form>
       )}
@@ -138,5 +156,5 @@ export function SwapForm(props: { space: Space; to: Ref; skill: SkillRef; start?
 }
 
 export function usePeople(space: Space) {
-  return useLoad(() => all<Ref & { role: string }>(`/spaces/${space.id}/members`), [space.id]);
+  return useLoad(() => all<Member>(`/spaces/${space.id}/members`), [space.id]);
 }

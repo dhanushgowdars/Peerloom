@@ -19,6 +19,13 @@ export function whenSignedOut(act: () => void) {
   onSignedOut = act;
 }
 
+let onChanged = () => {};
+
+/** Called after every successful change, so that counts can be read again. */
+export function whenChanged(act: () => void) {
+  onChanged = act;
+}
+
 /** Remember the token that every change needs. It is kept in memory only. */
 export function keepToken(answer: SignedIn): SignedIn {
   csrf = answer.csrf_token;
@@ -48,6 +55,7 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
       if (attempt < 2) continue;
       throw new Refusal(0, "offline", "The server cannot be reached. Try again.");
     }
+    if (response.ok && method !== "GET") onChanged();
     if (response.ok) return (response.status === 204 ? undefined : await response.json()) as T;
     const problem = await response.json().catch(() => ({}));
     const code: string = problem.code ?? "http_error";

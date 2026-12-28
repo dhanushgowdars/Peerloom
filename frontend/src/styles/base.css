@@ -1,0 +1,186 @@
+/* Peerloom design system. The reasons are in docs/design/brand/README.md. */
+:root {
+  /* Surfaces */
+  --ground: #edf1f0;
+  --cloth: #ffffff;
+  --shade: #e2e8e7;
+  --line: #cdd6d7;
+  /* Ink */
+  --ink: #14213d;
+  --ink-soft: #47536e;
+  --ink-edge: #75809a;
+  /* Meaning. Saffron is always what someone offers. Petrol is always what someone wants. */
+  --offer: #ef9a2d;
+  --offer-soft: #fbe6c8;
+  --offer-ink: #7a4300;
+  --want: #1f7287;
+  --want-soft: #d5e8ec;
+  --want-ink: #0f5162;
+  /* Madder is only for change, loss and refusal. */
+  --change: #ab2546;
+  --change-soft: #f8e1e6;
+  /* Type */
+  --display: "Podkova Variable", Rockwell, Georgia, serif;
+  --text: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
+  --t-small: 0.875rem;
+  --t-body: 1rem;
+  --t-lead: 1.1875rem;
+  --t-h3: 1.25rem;
+  --t-h2: 1.5rem;
+  --t-h1: 2.125rem;
+  /* Space, in steps of four */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --radius: 4px;
+  --radius-big: 6px;
+  /* Motion */
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+  accent-color: var(--want);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--ink-edge) transparent;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.5 var(--text);
+  overflow-wrap: break-word;
+}
+::selection {
+  background: var(--offer);
+  color: var(--ink);
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset,
+figure {
+  margin: 0;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: var(--t-h1);
+}
+h2 {
+  font-size: var(--t-h2);
+}
+h3 {
+  font-size: var(--t-h3);
+}
+h4 {
+  font-size: var(--t-body);
+  font-weight: 650;
+}
+p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+time,
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+code {
+  font: 700 1.25em / 1.2 var(--text);
+  letter-spacing: 0.04em;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--want);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+h1:focus,
+main:focus {
+  outline: none;
+}
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A long word may break anywhere, also where a row or grid asks how narrow it can be. */
+main {
+  overflow-wrap: anywhere;
+}
+main :is(.tag, label, th) {
+  overflow-wrap: break-word;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.soft {
+  color: var(--ink-soft);
+}
+.small-text {
+  font-size: var(--t-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
