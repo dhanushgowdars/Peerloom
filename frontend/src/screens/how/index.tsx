@@ -58,7 +58,7 @@ const SEEN: { what: string; member: string; pair: string; stranger: string }[] =
   {
     what: "Your name",
     member: "Yes",
-    pair: "Yes",
+    pair: "Only the public name that you choose",
     stranger: "Only the public name that you choose",
   },
   {
@@ -134,8 +134,9 @@ function WhoSees() {
             : "Nothing in a community can be seen from outside it. Requests are between two people, and only they can read them."}
       </p>
       <p>
-        You can block someone in discovery or in a community. The block works where you made it. If
-        the two of you are or were in a private pair, it works everywhere. They are not told.
+        You can block someone in discovery or in a community. The block works everywhere, and ends a
+        private pair. You both stay in communities that you share, and past sessions stay. They are
+        not told.
       </p>
     </section>
   );

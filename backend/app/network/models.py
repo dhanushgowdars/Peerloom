@@ -106,23 +106,19 @@ class Contact(HasId, HasUpdatedAt, Base):
 
 
 class Block(HasId, Base):
-    """Works in both directions. The blocked person is never told."""
+    """Works everywhere and in both directions (D89). The blocked person is never told."""
 
     __tablename__ = "blocks"
     __table_args__ = (
-        UniqueConstraint("blocker_id", "blocked_id", "place"),
+        UniqueConstraint("blocker_id", "blocked_id"),
         CheckConstraint("blocker_id <> blocked_id", name="not_oneself"),
-        CheckConstraint("place IN ('everywhere', 'discovery', 'community')", name="place"),
         Index(None, "blocked_id"),
     )
 
     blocker_id: Mapped[uuid.UUID] = _person()
     blocked_id: Mapped[uuid.UUID] = _person()
-    # The name shown when blocking. Looking one up later could tie a public name to a member.
+    # The name shown when blocking. One person can have two, and this is the one that was seen.
     seen_name: Mapped[str | None]
-    # A block in discovery does not hide the same person in a community, and the other way
-    # round. If it did, blocking would show who is behind a public name.
-    place: Mapped[str] = mapped_column(server_default=text("'everywhere'"), default="everywhere")
 
 
 class Report(HasId, Base):

@@ -295,7 +295,7 @@ test("a private pair shows only what a pair has", async ({ browser, later }) => 
   await open(page, `space/${pair}/community`);
   await expect(page.getByRole("heading", { name: "This is just the two of you" })).toBeVisible();
   await open(page, `space/${pair}/profile`);
-  await expect(page.getByText(/^Ben can see your skills and levels/)).toBeVisible();
+  await expect(page.getByText(/^Benny can see your skills and levels/)).toBeVisible();
   await page.getByRole("tab", { name: "About you" }).click();
   await ana.press(/^(Add|Change) how you learn/);
   await expect(page.getByText("What helps you learn? Choose any.")).toBeVisible();

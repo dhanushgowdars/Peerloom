@@ -268,19 +268,21 @@ def accept(session: Session, user: Account, contact_id: uuid.UUID) -> Contact:
     # A block, a deletion or switching off closes contacts, so these only guard against a fault.
     if (
         row.sender_id not in people
-        or row.sender_id in service.hidden_from(session, user.id, "discovery")
-        or service.find_profile(session, row.sender_id) is None
-        or service.find_profile(session, user.id) is None
+        or row.sender_id in service.hidden_from(session, user.id)
+        or (theirs := service.find_profile(session, row.sender_id)) is None
+        or (mine := service.find_profile(session, user.id)) is None
     ):
         raise not_found()
-    if row.sender_id in service.hidden_from(session, user.id, "community"):
-        raise _refused()  # One of them blocked the other elsewhere, without knowing who this is.
     _check_connected(session, user.id, row.sender_id)
     _check_offer(session, row.sender_id, user.id, row.skill_id, row.kind)
     _check_room(session, user.id)
     if accounts.count_pairs(session, row.sender_id) >= MAX_PAIRS:
         raise _refused()
-    pair = accounts.create_pair(session, people[user.id], people[row.sender_id])
+    pair = accounts.create_pair(
+        session,
+        (people[user.id], mine.public_name),
+        (people[row.sender_id], theirs.public_name),
+    )
     for member in pair:
         _copy_skills(session, member)
     # Both together, because the database refuses a pair on a contact that is not accepted.

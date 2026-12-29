@@ -90,11 +90,11 @@ def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileO
     in_pair = me.space.kind == "pair"  # Read first: looking up oneself unloads the space
     member = accounts.get_member(db, me.space_id, membership_id)
     # As if they hid everything and took no requests, so that nothing contradicts a refusal
-    apart = member.user_id in network.hidden_from(db, me.user_id, "community")
+    apart = member.user_id in network.hidden_from(db, me.user_id)
     closed = {"open_to_requests": False, "study_together": False} if apart else {}
     return s.MemberProfileOut(
         id=member.id,
-        display_name=member.user.display_name,
+        display_name=member.name,
         portrait=member.user.portrait,
         role=member.role,
         skills=[

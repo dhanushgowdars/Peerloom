@@ -294,7 +294,7 @@ def update_membership(body: s.MembershipPatch, me: Self_, db: Db) -> s.Membershi
 def _member(membership: Membership) -> s.MemberOut:
     return s.MemberOut(
         id=membership.id,
-        display_name=membership.user.display_name,
+        display_name=membership.name,
         portrait=membership.user.portrait,
         role=membership.role,
     )

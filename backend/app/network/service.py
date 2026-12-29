@@ -7,7 +7,7 @@ accounts, as everywhere else.
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
 from sqlalchemy import delete, func, or_, select, union, update
 from sqlalchemy.orm import Session, joinedload
@@ -26,7 +26,6 @@ from app.profiles.models import Skill
 
 PAGE = 20
 PAGES = 5
-Place = Literal["discovery", "community"]
 
 # From wide to narrow, with the fact that each one compares
 SCOPES: dict[Scope, str] = {
@@ -38,17 +37,13 @@ SCOPES: dict[Scope, str] = {
 }
 
 
-def hidden_from(session: Session, user_id: uuid.UUID, place: Place) -> set[uuid.UUID]:
-    """Everyone this person blocked there, and everyone who blocked them. Never say which.
-
-    A pair is part of "community", because account names are known in both.
-    """
-    here = Block.place.in_([place, "everywhere"])
+def hidden_from(session: Session, user_id: uuid.UUID) -> set[uuid.UUID]:
+    """Everyone this person blocked, and everyone who blocked them. Never say which."""
     return set(
         session.scalars(
             union(
-                select(Block.blocked_id).where(Block.blocker_id == user_id, here),
-                select(Block.blocker_id).where(Block.blocked_id == user_id, here),
+                select(Block.blocked_id).where(Block.blocker_id == user_id),
+                select(Block.blocker_id).where(Block.blocked_id == user_id),
             )
         )
     )
@@ -108,6 +103,7 @@ def publish(
     if user.is_sample and user.sandbox_id is None:
         # Every visitor shares this account, so one would speak for all.
         raise Problem(403, "sample_account", "Sample accounts can only use the sample space")
+    accounts.lock_pairs(session, user.id)
     accounts.lock_account(session, user)
     _shared_skills(session, {row["skill_id"] for row in skills})
     profile = find_profile(session, user.id)
@@ -120,13 +116,17 @@ def publish(
     for name, shown in show.items():
         setattr(profile, f"show_{name}", shown)
     session.flush()
+    accounts.show_name(session, user, public_name, since=profile.created_at)
     session.execute(delete(DiscoverySkill).where(DiscoverySkill.user_id == user.id))
     session.add_all(DiscoverySkill(user_id=user.id, **row) for row in skills)
     session.flush()
 
 
 def withdraw_profile(session: Session, user: Account) -> None:
-    """Switch discovery off. Nothing of the profile is kept. Pairs stay until they are ended."""
+    """Switch discovery off. Nothing of the profile is kept, except its name in pairs.
+
+    Pairs stay until they are ended.
+    """
     accounts.lock_account(session, user)
     session.execute(delete(DiscoveryProfile).where(DiscoveryProfile.user_id == user.id))
     close_waiting(session, user.id)
@@ -195,7 +195,7 @@ def search(
     asked = Search(
         user_id=user.id,
         people=accounts.reachable(user),
-        hidden=frozenset(hidden_from(session, user.id, "discovery")),
+        hidden=frozenset(hidden_from(session, user.id)),
         me=me,
         shown=facts,
         scope=scope,
@@ -295,12 +295,10 @@ def find_public(
         .execution_options(populate_existing=True)
     )
     if blocked_by_me:
-        mine = select(Block.blocker_id).where(
-            Block.blocked_id == user.id, Block.place != "community"
-        )
+        mine = select(Block.blocker_id).where(Block.blocked_id == user.id)
         hidden = set(session.scalars(mine))
     else:
-        hidden = hidden_from(session, user.id, "discovery")
+        hidden = hidden_from(session, user.id)
     if profile is None or profile.user_id in hidden:
         raise not_found()
     return profile
@@ -311,7 +309,7 @@ def visible_profiles(
 ) -> dict[uuid.UUID, DiscoveryProfile]:
     """The profiles, by account, that this person may see among these accounts."""
     people = accounts.reachable(user).subquery("people")
-    hidden = hidden_from(session, user.id, "discovery")
+    hidden = hidden_from(session, user.id)
     query = (
         select(DiscoveryProfile)
         .join(people, people.c.id == DiscoveryProfile.user_id)

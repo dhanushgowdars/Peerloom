@@ -15,11 +15,11 @@ from app import ratelimit
 from app.cli import alembic_config
 from app.guests import service as guests
 from app.main import create_app
-from app.models import Event, Sandbox
+from app.models import Block, Event, Sandbox
 from app.readiness import check_database
 from seeds.resources import load_resources
 from seeds.sample import load_sample
-from tests.booking import ask, offers, ok, wants
+from tests.booking import AT, ask, book, free, offers, ok, propose, wants
 from tests.conftest import (
     API,
     PASSWORD,
@@ -36,6 +36,8 @@ from tests.guests import enter
 from tests.strangers import about, connect, contact, found, learn, opt_in, teach
 
 Visitor = Callable[[], Person]
+DAY = timedelta(days=1)
+REFUSED = (409, "not_offered")
 
 
 def finish_one(person: Person, times: int = 1) -> None:
@@ -107,39 +109,131 @@ def names(person: Person, space: str) -> list[str]:
     return [i["person"]["display_name"] for i in ok(person.get(f"{space}/suggestions"))["items"]]
 
 
-def test_a_block_does_not_tie_a_public_name_to_a_member(
-    world: World, new_person: NewPerson
+Pick = Callable[[Person, Person], dict[str, str]]
+
+
+def by_name(space: str) -> dict[str, Pick]:
+    """The two ways to name someone: as a member, and as a public person."""
+    return {
+        "community": lambda _, other: {
+            "space_id": space.split("/")[-1],
+            "membership_id": other.ids[space],
+        },
+        "discovery": lambda _, other: {"public_id": other.ids["public"]},
+    }
+
+
+@pytest.mark.parametrize("by", ["me", "them"])
+@pytest.mark.parametrize("place", ["community", "discovery"])
+def test_a_block_works_everywhere(
+    world: World, new_person: NewPerson, db: Session, clock: Clock, place: str, by: str
+) -> None:
+    """Criterion C46: every list, and every way to ask or agree, in both directions."""
+    mina, space = world.member, world.space
+    cy, dee = crowd(world, new_person, "Cyreal", "Dee")
+    # A second community of the same two
+    other = f"/spaces/{ok(mina.post('/spaces', {'name': 'Two', 'time_zone': 'UTC'}))['id']}"
+    ok(cy.post("/invites/accept", {"code": ok(mina.post(f"{other}/invites", {}))["code"]}))
+    for person in (mina, cy):
+        person.ids[other] = ok(person.get(other))["my_membership_id"]
+    for where in (space, other):
+        for one, taught, wanted in ((mina, "Git", "SQL"), (cy, "SQL", "Git")):
+            offers(one, where, taught)
+            wants(one, where, wanted)
+    opt_in(mina, "M", learn("SQL"), teach("Git"))
+    opt_in(cy, "Nightowl", teach("SQL"), learn("Git"))
+    clock.time = AT - 2 * DAY
+    past = book(mina, cy, space, AT)
+    for person in (mina, cy):
+        offers(person, space, "Python")
+    agreed = book(mina, cy, space, AT + 9 * DAY)
+    asked = {
+        one.email: ok(ask(one, two, space, AT + 10 * DAY, name=name))["id"]
+        for one, two, name in ((mina, cy, "SQL"), (cy, mina, "Git"))
+    }
+    halves = ("SQL", AT + 11 * DAY), ("Git", AT + 12 * DAY)
+    swap = ok(propose(mina, cy, other, *halves))["id"]
+    waiting = ok(contact(mina, cy))["id"]
+    # Dee cancels, so Mina looks for someone else.
+    offers(dee, space, "SQL")
+    for person in (mina, cy):
+        free(person, space, *((day, "08:00", "20:00") for day in range(7)))
+    lost = book(mina, dee, space, AT + 8 * DAY)
+    gone = {"version": lost["version"]}
+    ok(dee.post(f"{space}/sessions/{lost['id']}/cancel", gone))
+
+    def replaced() -> set[str]:
+        items = ok(mina.get(f"{space}/sessions/{lost['id']}/replacements"))["items"]
+        return {item["person"]["id"] for item in items}
+
+    clock.time = AT + timedelta(hours=2)
+    for person in (mina, cy):
+        ok(person.post(f"{space}/sessions/{past['id']}/reflections", {"happened": True}))
+    assert found(mina) == ["Nightowl"]
+    assert "Cyreal" in names(mina, other)
+    assert cy.ids[space] in replaced()
+
+    first, second = (mina, cy) if by == "me" else (cy, mina)
+    who = by_name(space)[place](first, second)
+    assert first.post("/blocks", who).status_code == 204
+
+    for one, two in ((mina, cy), (cy, mina)):
+        assert found(one) == []
+        assert one.get(f"/discover/{two.ids['public']}").status_code == 404
+        assert code_of(contact(one, two)) == (404, "not_found")
+        assert ok(one.get("/contacts"))["items"][0]["status"] == "closed"
+        for where in (space, other):
+            shown = ok(one.get(f"{where}/suggestions?relationship=any"))["items"]
+            assert two.ids[where] not in {item["person"]["id"] for item in shown}
+            taught = "SQL" if two is cy else "Git"
+            assert code_of(ask(one, two, where, AT + 20 * DAY, name=taught)) == REFUSED
+            mine = ("Git", AT + 21 * DAY) if two is cy else ("SQL", AT + 21 * DAY)
+            assert code_of(propose(one, two, where, (taught, AT + 20 * DAY), mine)) == REFUSED
+            path = f"{where}/graph/path?to={two.ids[where]}"
+            assert code_of(one.get(path)) == (404, "not_found")
+            # What the two share goes on.
+            members = ok(one.get(f"{where}/members"))["items"]
+            assert two.ids[where] in {m["id"] for m in members}
+            assert one.get(f"{where}/members/{two.ids[where]}").status_code == 200
+        request = f"{space}/requests/{asked[two.email]}"
+        assert code_of(one.post(f"{request}/accept")) == REFUSED
+        later = {"starts_at": (AT + 13 * DAY).isoformat()}
+        assert code_of(one.post(f"{request}/counter", later)) == REFUSED
+        for row, status in ((past, "completed"), (agreed, "confirmed")):
+            assert ok(one.get(f"{space}/sessions/{row['id']}"))["status"] == status
+    assert code_of(cy.post(f"{other}/swaps/{swap}/accept")) == REFUSED
+    assert code_of(cy.post(f"/contacts/{waiting}/accept")) == (409, "already_closed")
+    assert second.get("/blocks").json() == {"items": []}  # The other person is not told.
+    assert cy.ids[space] not in replaced()
+
+    # Unblocking removes it completely.
+    (row,) = ok(first.get("/blocks"))["items"]
+    assert first.delete(f"/blocks/{row['id']}").status_code == 204
+    assert (found(mina), found(cy)) == (["Nightowl"], ["M"])
+    assert "Cyreal" in names(mina, other)
+    db.rollback()
+    assert db.scalar(select(func.count()).select_from(Block)) == 0
+
+
+@pytest.mark.parametrize("first", ["community", "discovery"])
+def test_someone_is_blocked_once_by_the_name_first_seen(
+    world: World, new_person: NewPerson, db: Session, first: str
 ) -> None:
     mina, space = world.member, world.space
     (cy,) = crowd(world, new_person, "Cyreal")
-    for person in (world.organiser, cy):
-        offers(person, space, "SQL")
-    wants(mina, space, "SQL")
     opt_in(mina, "M", learn("SQL"))
     opt_in(cy, "Nightowl", teach("SQL"))
-    before, there = names(mina, space), {"space_id": space.split("/")[-1]}
-
-    # By public name: gone from discovery, both ways, and nothing changes in the community
-    assert mina.post("/blocks", {"public_id": cy.ids["public"]}).status_code == 204
-    assert (found(mina), found(cy)) == ([], [])
-    assert names(mina, space) == before
-    assert mina.get(f"{space}/members/{cy.ids[space]}").json()["skills"][0]["open_to_requests"]
-    assert ask(mina, cy, space).status_code == 201
-
-    # By membership: gone from the community, and nothing changes in discovery
-    (block,) = ok(mina.get("/blocks"))["items"]
-    assert mina.delete(f"/blocks/{block['id']}").status_code == 204
-    assert mina.post("/blocks", {**there, "membership_id": cy.ids[space]}).status_code == 204
-    assert "Cyreal" not in names(mina, space)
-    assert found(mina) == ["Nightowl"]
-    assert mina.get(f"/discover/{cy.ids['public']}").status_code == 200
-
-    # Both can be blocked, and each is listed under the name that was seen
-    assert mina.post("/blocks", {"public_id": cy.ids["public"]}).status_code == 204
-    assert {b["name"] for b in ok(mina.get("/blocks"))["items"]} == {"Cyreal", "Nightowl"}
+    ways = by_name(space)
+    assert mina.post("/blocks", ways[first](mina, cy)).status_code == 204
+    # In discovery nobody is there any more. A member still is, and the answer says nothing.
+    again = {place: mina.post("/blocks", way(mina, cy)).status_code for place, way in ways.items()}
+    assert again == {"community": 204, "discovery": 404}
+    seen = {"community": "Cyreal", "discovery": "Nightowl"}[first]
+    assert [b["name"] for b in ok(mina.get("/blocks"))["items"]] == [seen]
+    assert db.scalar(select(func.count()).select_from(Block)) == 1
 
 
-def test_agreeing_with_someone_blocked_elsewhere_makes_no_pair(
+def test_a_block_in_a_community_ends_the_pair_of_the_two(
     world: World, new_person: NewPerson, clock: Clock
 ) -> None:
     mina, space = world.member, world.space
@@ -147,12 +241,10 @@ def test_agreeing_with_someone_blocked_elsewhere_makes_no_pair(
     opt_in(mina, "M", teach("SQL"))
     opt_in(cy, "Nightowl", learn("SQL"))
     clock.time += timedelta(days=2)
-    body = {"space_id": space.split("/")[-1], "membership_id": cy.ids[space]}
-    assert mina.post("/blocks", body).status_code == 204
-    waiting = ok(contact(cy, mina))
-    refused = mina.post(f"/contacts/{waiting['id']}/accept")
-    assert code_of(refused) == (409, "not_taking_contacts")
+    connect(cy, mina)
+    assert mina.post("/blocks", by_name(space)["community"](mina, cy)).status_code == 204
     assert ok(mina.get("/pairs"))["items"] == []
+    assert [p["ended"] for p in ok(cy.get("/pairs"))["items"]] == [True]
 
 
 def test_a_blocked_member_sees_no_contradiction(world: World, new_person: NewPerson) -> None:
@@ -207,10 +299,123 @@ def test_a_partner_who_came_back_under_a_new_name_is_not_named(
     seen = a.get(f"/discover/{b.ids['public']}")
     assert (ok(seen)["contact"], "Benreal" in seen.text) == (None, False)
     assert code_of(contact(a, b)) == (409, "not_taking_contacts")
-    # Blocking the new name changes nothing that shows who it is.
-    pairs = a.get("/pairs").text
+    # The pair keeps the name that it had, also when the new one changes.
+    opt_in(b, "Stranger two", teach("SQL"))
+    assert [p["partner"]["display_name"] for p in ok(a.get("/pairs"))["items"]] == ["Ben"]
+    assert ok(a.get(pair))["name"] == "Ana and Ben"
+    # A block works for the whole account (D89), so it ends the pair too.
     assert a.post("/blocks", {"public_id": b.ids["public"]}).status_code == 204
-    assert a.get("/pairs").text == pairs
+    assert [p["ended"] for p in ok(a.get("/pairs"))["items"]] == ([True] if left else [])
+
+
+def read_all(person: Person, space: str, **ids: list[str]) -> str:
+    """Everything that this person can read, from every GET route there is, as one text."""
+    ways = {
+        "/spaces/{space_id}/sessions": ("?when=upcoming", "?when=past"),
+        "/spaces/{space_id}/requests": ("?box=all",),
+        "/spaces/{space_id}/suggestions": ("", "?relationship=any", "?relationship=together"),
+        "/spaces/{space_id}/graph": ("?lens=help_me", "?lens=help_others", "?lens=completed"),
+        "/spaces/{space_id}/graph/path": tuple(f"?to={id_}" for id_ in ids["membership_id"]),
+    }
+    texts, app = [], person.client.app
+    for path, methods in app.openapi()["paths"].items():  # type: ignore[attr-defined]
+        path = path.removeprefix(API)
+        if "get" not in methods:
+            continue
+        for query in ways.get(path, ("",)):
+            urls = [path.replace("/spaces/{space_id}", space) + query]
+            for name, known in ids.items():
+                urls = [u.replace("{" + name + "}", id_) for u in urls for id_ in known]
+            for url in dict.fromkeys(urls):
+                assert "{" not in url, f"This test must know what to put into {path}"
+                texts.append(person.get(url).text)
+    return "\n".join(texts)
+
+
+@pytest.mark.parametrize("ending", ["leave", "block", "delete"])
+def test_a_pair_never_shows_the_name_of_the_account(
+    new_person: NewPerson, clock: Clock, ending: str
+) -> None:
+    """Criterion C47: in every answer that the partner can read, whatever happens later."""
+    a, b = two(new_person, clock)
+    clock.time = AT - 2 * DAY
+    pair = connect(a, b)
+    for person in (a, b):
+        wants(person, pair, "Git")
+    offers(b, pair, "Python")
+    past, coming = book(a, b, pair), book(a, b, pair, AT + 9 * DAY)
+    clock.time = AT + timedelta(hours=2)
+    for person in (a, b):
+        ok(person.post(f"{pair}/sessions/{past['id']}/reflections", {"happened": True}))
+    lost = book(a, b, pair, AT + 5 * DAY)
+    gone = {"version": lost["version"]}
+    ok(b.post(f"{pair}/sessions/{lost['id']}/cancel", gone))
+    ok(ask(a, b, pair, AT + 6 * DAY))
+    ok(ask(b, a, pair, AT + 7 * DAY, name="Git", kind="together"))
+
+    def read(name: str) -> None:
+        text = read_all(
+            a, pair,
+            membership_id=[a.ids[pair], b.ids[pair]],
+            session_id=[past["id"], coming["id"], lost["id"]],
+            public_id=[b.ids["public"]],
+        )  # fmt: skip
+        for secret in ("Benreal", "Bennew", b.email):
+            assert secret not in text, secret
+        partner = ok(a.get("/pairs"))["items"][0]["partner"]
+        assert partner["display_name"] == name
+        assert ok(a.get(pair))["name"] == " and ".join(sorted(["Ana", name]))
+        session = ok(a.get(f"{pair}/sessions/{past['id']}"))
+        assert session["teacher"]["display_name"] == name
+        notices = ok(a.get("/me/notifications"))["items"]
+        found = {
+            n["person"]["display_name"]
+            for n in notices
+            if n["person"] and n["space_id"] and not n["kind"].startswith("contact")
+        }
+        assert found <= {name}
+
+    read("Ben")
+    ok(b.patch("/me", {"display_name": "Bennew"}))
+    read("Ben")
+    opt_in(b, "Benedict", teach("SQL"))
+    read("Benedict")
+    assert b.delete("/me/discovery").status_code == 204
+    read("Benedict")
+    if ending == "leave":
+        assert b.delete(f"{pair}/members/{b.ids[pair]}").status_code == 204
+    elif ending == "block":
+        body = {"space_id": pair.split("/")[-1], "membership_id": a.ids[pair]}
+        assert b.post("/blocks", body).status_code == 204
+        assert [r["name"] for r in ok(b.get("/blocks"))["items"]] == ["Ana"]
+    else:
+        assert b.post("/me/delete", {"current_password": PASSWORD}).status_code == 204
+    read("Former member" if ending == "delete" else "Benedict")
+
+
+def test_a_shared_community_keeps_the_account_name(
+    world: World, new_person: NewPerson, clock: Clock
+) -> None:
+    mina, space = world.member, world.space
+    (cy,) = crowd(world, new_person, "Cyreal")
+    opt_in(mina, "M", learn("SQL"))
+    opt_in(cy, "Nightowl", teach("SQL"))
+    clock.time = AT - 2 * DAY
+    pair = connect(mina, cy)
+    offers(cy, space, "SQL")
+    for where, days in ((space, 1), (pair, 2)):
+        asked = ok(ask(mina, cy, where, AT + days * DAY))
+        ok(cy.post(f"{where}/requests/{asked['id']}/accept"))
+    names_in = {where: ok(mina.get(f"{where}/members"))["items"] for where in (space, pair)}
+    assert "Cyreal" in {m["display_name"] for m in names_in[space]}
+    assert {m["display_name"] for m in names_in[pair]} == {"M", "Nightowl"}
+    # A notice has the name of the place that it is about.
+    seen = {
+        f"/spaces/{n['space_id']}": n["person"]["display_name"]
+        for n in ok(mina.get("/me/notifications"))["items"]
+        if n["kind"] == "request_accepted"
+    }
+    assert seen == {space: "Cyreal", pair: "Nightowl"}
 
 
 def test_a_demonstration_server_never_opens_a_real_account(

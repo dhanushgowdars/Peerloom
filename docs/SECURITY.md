@@ -51,7 +51,7 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Showing the page inside another site | Framing is refused | `test_security.py` | 4 |
 | Being found by strangers without wanting it | Discovery is off until switched on. A new random id each time, and it cannot be used in production. | `test_network.py` | 5 |
 | Learning a hidden field by filtering | A hidden field counts as empty everywhere, and a filter needs one's own field to be shown | `test_network.py` | 5 |
-| Learning an account name, email or community from discovery | Exact lists of returned fields. The account name is shown only after both agree. | `test_network.py` | 5 |
+| Learning an account name, email or community from discovery | Exact lists of returned fields. The account name is not shown in a pair either (D90). | `test_network.py`, `test_separate_names.py` | 5 |
 | Unwanted messages from strangers | Contacts have no free text, end after 7 days, and have limits shared by all server processes | `test_network.py`, `test_network_races.py` | 5 |
 | Meeting someone who was blocked | Both disappear from each other's discovery. Waiting contacts close and a pair ends, also when it happens at the same moment. | `test_network_races.py` | 5 |
 | Learning that one was blocked | The answers are the same as when someone left, switched off or never existed | `test_network.py` | 5 |
@@ -84,9 +84,9 @@ These limits are known and are not solved:
 
 - **A second account** can compare what it sees with the first one, and so notice a block.
 - **City and college are free text.** They are not checked, so someone can claim any place. A public name cannot hold a link, an email address or a telephone number, but a city or a college is not checked for them here.
-- **A block works where it was made** (D85). Someone blocked in discovery can still meet the person in a community that both belong to, and the other way round, because Peerloom does not say that they are the same. Between people who were in a pair it works everywhere. Someone who blocks a former partner can then see which public profile disappears.
+- **A block works everywhere** (D89): in every community and in discovery, wherever it was made. So someone who blocks a member and then sees a public profile disappear can guess that they are the same person. The owner chose safety over hiding this. The blocked person gets the same answers as for something ordinary, and is never told.
 - **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent before both agree. A partner in a pair sees the time zone, and otherwise only what the person shows in discovery (D86). The difference in local time, and matching by usual time, are used only for people who show a country or a city.
-- **A name in a pair is the account name.** The interface must say so before someone agrees.
+- **A name in a pair is the public name** (D90), and never the name of the account. It follows a change of the public name, and stays when discovery is switched off. Someone who returns to discovery with a new profile keeps the old name in older pairs, so that nobody learns who the new profile is. Pairs that are older than this rule, of people who were not in discovery any more, still show the account name that the partner had already seen.
 - **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
 - **The age of a person is not known.** This needs a decision before any public use.
 

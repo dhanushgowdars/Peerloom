@@ -108,8 +108,20 @@ class Membership(HasId, HasUpdatedAt, Base):
     # Nobody is on a leaderboard until they join it.
     on_leaderboard: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
 
+    # Only in a pair: the name that this person chose for discovery (D90). Empty in a community,
+    # after the account is deleted, and in a few pairs that are older than this rule.
+    shown_name: Mapped[str | None]
+
     user: Mapped[User] = relationship(lazy="raise")
     space: Mapped[Space] = relationship(lazy="raise")
+
+    @property
+    def name(self) -> str:
+        """The only name of this person that others may see here. In SQL, use NAME_HERE."""
+        return self.shown_name or self.user.display_name
+
+
+NAME_HERE = func.coalesce(Membership.shown_name, User.display_name)
 
 
 class Invite(HasId, Base):

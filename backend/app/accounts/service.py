@@ -1,7 +1,7 @@
 """Users, sign-in, spaces, membership and invites."""
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, delete, func, or_, select, tuple_, update
@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, joinedload
 
 from app import clock, security
-from app.accounts.models import Invite, KnownDevice, Membership, Space, User, UserSession
+from app.accounts.models import NAME_HERE, Invite, KnownDevice, Membership, Space, User, UserSession
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
 from app.permissions import Role
@@ -177,9 +177,8 @@ def lock_account(session: Session, user: User) -> None:
 
 def update_user(session: Session, user: User, changes: dict[str, Any]) -> None:
     _refuse_sample_user(user)
-    if "display_name" in changes:  # Before the account, as when someone leaves or blocks
-        for mine, _ in sorted(list_pairs(session, user.id), key=lambda pair: pair[0].space_id):
-            lock_space(session, mine.space_id)
+    if "display_name" in changes:
+        lock_pairs(session, user.id)
     lock_account(session, user)
     if apply_changes(user, changes):
         record(session, "user.updated", actor_id=user.id, subject_id=user.id)
@@ -264,7 +263,7 @@ def lock_members(
 
 def names_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[str, str | None]]:
     """The names and portraits of current and former members."""
-    query = select(Membership.id, User.display_name, User.portrait).join(Membership.user)
+    query = select(Membership.id, NAME_HERE, User.portrait).join(Membership.user)
     rows = session.execute(query.where(Membership.id.in_(ids)))
     return {id_: (name, portrait) for id_, name, portrait in rows}
 
@@ -311,10 +310,16 @@ def _pair_name(names: list[str]) -> str:
     return " and ".join(sorted(names, key=str.lower))
 
 
-def create_pair(session: Session, me: User, other: User) -> tuple[Membership, Membership]:
-    """A private space for two people, who are both locked. Nobody organises it."""
+def create_pair(
+    session: Session, mine: tuple[User, str], theirs: tuple[User, str]
+) -> tuple[Membership, Membership]:
+    """A private space for two people, who are both locked. Nobody organises it.
+
+    Each comes with the name that they chose for discovery. The other sees no other name.
+    """
+    me, other = mine[0], theirs[0]
     space = Space(
-        name=_pair_name([me.display_name, other.display_name]),
+        name=_pair_name([mine[1], theirs[1]]),
         time_zone=me.time_zone if me.time_zone == other.time_zone else "UTC",
         kind="pair",
         sandbox_id=me.sandbox_id,
@@ -323,8 +328,15 @@ def create_pair(session: Session, me: User, other: User) -> tuple[Membership, Me
         created_at=clock.now(),  # Compared with when a public profile was made
     )
     first, second = (
-        Membership(user=user, space=space, role="member", status="active", weekly_limit=3)
-        for user in (me, other)
+        Membership(
+            user=user,
+            space=space,
+            role="member",
+            status="active",
+            weekly_limit=3,
+            shown_name=name,
+        )
+        for user, name in (mine, theirs)
     )
     session.add_all([first, second])
     session.flush()
@@ -355,6 +367,33 @@ def count_pairs(session: Session, user_id: uuid.UUID) -> int:
     return sum(theirs.status == "active" for _, theirs in list_pairs(session, user_id))
 
 
+def lock_pairs(session: Session, user_id: uuid.UUID) -> None:
+    """Before the account, as when someone leaves or blocks."""
+    query = select(Membership.space_id).join(Membership.space)
+    query = query.where(Membership.user_id == user_id, Membership.status == "active")
+    for id_ in session.scalars(query.where(Space.kind == "pair").order_by(Space.id)).all():
+        lock_space(session, id_)
+
+
+def show_name(session: Session, user: User, name: str, *, since: datetime) -> None:
+    """Follow a new public name in the pairs that were made with this public profile.
+
+    A pair from before `since` keeps its name. Otherwise the partner would learn who is behind a
+    profile that was made later. A pair that has ended keeps its name too.
+    """
+    changed = False
+    for mine, theirs in list_pairs(session, user.id):
+        if theirs.status == "active" and mine.space.created_at >= since:
+            changed |= apply_changes(mine, {"shown_name": name})
+    if changed:
+        rename_pairs(session, user)
+
+
+def forget_names(session: Session, user: User) -> None:
+    """When the account is deleted. "Former member" is then shown everywhere."""
+    session.execute(update(Membership).where(Membership.user_id == user.id).values(shown_name=None))
+
+
 def rename_pairs(session: Session, user: User) -> None:
     """A pair is named after its two people, so it follows their names, also after deletion."""
     session.flush()
@@ -364,8 +403,8 @@ def rename_pairs(session: Session, user: User) -> None:
         # Only while locked, because the other person may be changing their name too
         lock_space(session, mine.space_id)
         people = session.execute(
-            select(User.display_name, Membership.status)
-            .join(Membership, Membership.user_id == User.id)
+            select(NAME_HERE, Membership.status)
+            .join(Membership.user)
             .where(Membership.space_id == mine.space_id)
         ).all()
         if any(status == "active" for _, status in people):  # Otherwise it is already closed.
@@ -422,7 +461,7 @@ def update_membership(session: Session, actor: Membership, changes: dict[str, An
 def list_members(
     session: Session, space_id: uuid.UUID, limit: int, cursor: str | None
 ) -> tuple[list[Membership], str | None]:
-    name = func.lower(User.display_name)
+    name = func.lower(NAME_HERE)
     query = (
         select(Membership, name)
         .join(Membership.user)
@@ -443,9 +482,9 @@ def active_members(
 ) -> list[tuple[uuid.UUID, str, str | None, int]]:
     """The id, name, portrait and weekly limit of everyone in a space."""
     return [
-        (row.id, row.display_name, row.portrait, row.weekly_limit)
+        (row.id, row.name, row.portrait, row.weekly_limit)
         for row in session.execute(
-            select(Membership.id, User.display_name, User.portrait, Membership.weekly_limit)
+            select(Membership.id, NAME_HERE.label("name"), User.portrait, Membership.weekly_limit)
             .join(Membership.user)
             .where(Membership.space_id == space_id, Membership.status == "active")
         )

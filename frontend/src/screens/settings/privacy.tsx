@@ -384,7 +384,7 @@ function InDiscovery({ profile }: { profile: LearnerProfile }) {
                         <li>Nobody new can find you, and you cannot search there.</li>
                         <li>What you published is deleted.</li>
                         <li>Contacts that wait for an answer are closed.</li>
-                        <li>Your private pairs stay.</li>
+                        <li>Your private pairs stay, and keep your public name.</li>
                       </ul>
                     )}
                     confirm="Switch off discovery"
@@ -419,8 +419,8 @@ export function Privacy() {
           <section>
             <h2>In a private pair</h2>
             <p>
-              Your partner sees your account name and your time zone. Of the rest they see only what
-              you show in discovery.
+              Your partner sees your public name, your portrait and your time zone. Of the rest they
+              see only what you show in discovery. They never see the name of your account.
             </p>
           </section>
         </>

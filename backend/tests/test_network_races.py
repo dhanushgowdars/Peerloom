@@ -2,18 +2,21 @@
 
 from collections import Counter
 from collections.abc import Callable
+from threading import Thread
 from typing import Any
 
 import httpx2 as httpx
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.models import Block, Contact, DiscoveryProfile, Space
+from app.models import Block, Booking, Contact, DiscoveryProfile, Space, User
+from app.network import safety
 from app.ratelimit import LIMITS
-from tests.booking import ok
-from tests.conftest import API, PASSWORD, NewPerson, Person, code_of
-from tests.strangers import connect, contact, learn, opt_in, teach
+from tests.booking import ask, book, offers, ok, propose
+from tests.conftest import API, PASSWORD, Clock, NewPerson, Person, World, code_of, crowd
+from tests.strangers import connect, contact, learn, opt_in, profile, teach
 from tests.test_concurrency import together
 from tests.test_running_service import running
 
@@ -112,6 +115,77 @@ def test_both_partners_block_at_once(two: tuple[Person, Person], db: Session, _:
     assert answers[1] == 204
     assert state(db)[0] == 0
     assert db.scalar(select(func.count()).select_from(Block)) == 2
+
+
+@pytest.mark.parametrize("_", range(6))
+@pytest.mark.parametrize("what", ["request", "swap", "seat"])
+@pytest.mark.parametrize("who", [0, 1])
+def test_answering_in_a_community_while_the_other_blocks(
+    world: World, new_person: NewPerson, db: Session, clock: Clock, what: str, who: int, _: int
+) -> None:
+    """Either the session was agreed before the block, or it is refused. Nothing in between."""
+    mina, space = world.member, world.space
+    cy, dee = crowd(world, new_person, "Cy", "Dee")
+    offers(cy, space, "SQL")
+    offers(mina, space, "Git")
+    if what == "seat":
+        row = book(dee, cy, space, seats=2)
+        path, answers = f"{space}/sessions/{row['id']}/seats", mina
+    else:
+        row = ok(ask(mina, cy, space) if what == "request" else propose(mina, cy, space))
+        path, answers = f"{space}/{what}s/{row['id']}/accept", cy
+    one, other = (mina, cy) if who else (cy, mina)
+    body = {"space_id": space.split("/")[-1], "membership_id": other.ids[space]}
+    answered, blocked = together(lambda: answers.post(path), lambda: one.post("/blocks", body))
+    assert blocked == 204
+    assert answered in {200, 201, 404, 409}
+    # When the answer was yes, everyone is booked. When it was no, nobody is.
+    before = 2 if what == "seat" else 0
+    added = {"seat": 1, "request": 2, "swap": 4}[what] if answered in {200, 201} else 0
+    db.rollback()
+    assert db.scalar(select(func.count()).select_from(Booking)) == before + added
+    assert answers.post(path).status_code in {404, 409}
+
+
+@pytest.mark.parametrize("what", ["request", "seat"])
+def test_an_answer_waits_for_a_block_that_has_begun(
+    world: World, new_person: NewPerson, app: FastAPI, clock: Clock, what: str
+) -> None:
+    """The block holds both accounts, so an answer at the same moment sees it."""
+    mina, space = world.member, world.space
+    cy, dee = crowd(world, new_person, "Cy", "Dee")
+    offers(cy, space, "SQL")
+    if what == "seat":
+        path = f"{space}/sessions/{book(dee, cy, space, seats=2)['id']}/seats"
+        answers, refused = mina, (404, "not_found")
+    else:
+        path = f"{space}/requests/{ok(ask(mina, cy, space))['id']}/accept"
+        answers, refused = cy, (409, "not_offered")
+    got: list[Any] = []
+    with app.state.session_factory() as s:
+        me, them = (s.scalars(select(User).where(User.email == p.email)).one() for p in (mina, cy))
+        safety.block(s, me, them.id, "Cy")
+        thread = Thread(target=lambda: got.append(answers.post(path)))
+        thread.start()
+        thread.join(0.7)
+        assert thread.is_alive()
+        s.commit()
+        thread.join(10)
+    assert code_of(got[0]) == refused
+
+
+@pytest.mark.parametrize("_", range(6))
+def test_a_new_public_name_while_agreeing(two: tuple[Person, Person], db: Session, _: int) -> None:
+    ana, ben = two
+    id_ = ok(contact(ana, ben))["id"]
+    new = profile("Zed", learn("SQL"), teach("Git"))
+    answers = together(
+        lambda: ben.post(f"/contacts/{id_}/accept"), lambda: ana.put("/me/discovery", new)
+    )
+    assert answers == [200, 200]
+    (pair,) = ok(ben.get("/pairs"))["items"]
+    assert pair["partner"]["display_name"] == "Zed"
+    assert ok(ben.get(f"/spaces/{pair['space_id']}"))["name"] == "Ben and Zed"
 
 
 @pytest.mark.parametrize("_", range(5))

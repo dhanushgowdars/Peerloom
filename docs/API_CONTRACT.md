@@ -225,7 +225,7 @@ Existing codes are used in these new places:
 | 409 | `too_many_pairs` | You have 20 private pairs. End one first. |
 | 409 | `already_closed` | The other person is no longer available. Remove the buttons. |
 
-A block hides two people from each other where it was made (D85). In a pair, `about` holds what the partner shows in discovery, and the time zone (D86).
+A block hides two people from each other everywhere, wherever it was made, and ends their pair (D89). Members of a shared community stay in its member list. In a pair, `display_name` is the public name, never the name of the account (D90), `portrait` is shown as in a community, and `about` holds what the partner shows in discovery, and the time zone (D86).
 
 A person who is hidden, blocked, switched off, in another demonstration or unknown always gives
 the same 404.

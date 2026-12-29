@@ -306,7 +306,7 @@ def after_event(
             contact = network.contact_facts(session, subject_id)
             sent = type_ == "contact.sent"
             to = contact.recipient_id if sent else contact.sender_id
-            if to != actor_id and actor_id not in network.hidden_from(session, to, "discovery"):
+            if to != actor_id and actor_id not in network.hidden_from(session, to):
                 kind = "contact_received" if sent else "contact_accepted"
                 _notify(session, to, kind, subject_id, space_id)
 
@@ -341,7 +341,7 @@ def _tell_members(
     space_id: uuid.UUID | None,
 ) -> None:
     """Never about their own act, and never from someone hidden by a block."""
-    hidden = network.hidden_from(session, actor_id, "community") if actor_id else set()
+    hidden = network.hidden_from(session, actor_id) if actor_id else set()
     for member in _members(session, member_ids).values():
         if member.status == "active" and member.user_id not in {actor_id, *hidden}:
             _notify(session, member.user_id, kind, subject_id, space_id)
@@ -389,7 +389,7 @@ class Notice:
 
 
 def _person(member: Membership) -> Person:
-    return Person(member.id, member.user.display_name, member.user.portrait)
+    return Person(member.id, member.name, member.user.portrait)
 
 
 def _skill_names(session: Session, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, str]:
@@ -412,8 +412,7 @@ def list_notices(session: Session, user_id: uuid.UUID) -> tuple[list[Notice], in
     actors = events.actors_of(session, {r.subject_id for r in rows if r.subject_id})
     achievement_codes = {uuid.uuid5(_ACHIEVEMENT_IDS, code): code for code in rules.NEEDED}
     waiting = sessions.unanswered(session, [m.id for m in mine.values()])
-    hidden = network.hidden_from(session, user_id, "community")
-    strangers = network.hidden_from(session, user_id, "discovery")
+    hidden = network.hidden_from(session, user_id)
 
     skills: dict[uuid.UUID, uuid.UUID] = {}  # Subject to skill
     contacts: dict[uuid.UUID, uuid.UUID] = {}  # Subject to the other user
@@ -478,7 +477,7 @@ def list_notices(session: Session, user_id: uuid.UUID) -> tuple[list[Notice], in
             other_user = actor_of[row.id]
             if member := by_place.get((row.space_id, other_user)):
                 person = _person(member)
-        if other_user in (strangers if row.kind.startswith("contact") else hidden):
+        if other_user in hidden:
             continue
         found.append(
             Notice(
@@ -655,11 +654,11 @@ def leaderboard(session: Session, me: Membership) -> Board:
         .having(total > 0)
     ).all()
     members = _members(session, [id_ for id_, _ in rows])
-    hidden = network.hidden_from(session, me.user_id, "community")
+    hidden = network.hidden_from(session, me.user_id)
     scores = [(members[id_], int(xp)) for id_, xp in rows if members[id_].user_id not in hidden]
     if len(scores) < BOARD_NEEDS:
         return empty
-    scores.sort(key=lambda s: (-s[1], s[0].user.display_name.casefold(), s[0].id))
+    scores.sort(key=lambda s: (-s[1], s[0].name.casefold(), s[0].id))
     places = [
         Place(1 + sum(other > xp for _, other in scores), _person(member), xp)
         for member, xp in scores
