@@ -72,13 +72,7 @@ function Ask(props: {
   );
 }
 
-export function QuestionField({
-  ask,
-  answered,
-}: {
-  ask: Question;
-  answered: () => void;
-}) {
+export function QuestionField({ ask, answered }: { ask: Question; answered: () => void }) {
   const space = useSpace();
   const links = useLinks();
   const { user } = useMe();
@@ -130,8 +124,7 @@ export function QuestionField({
           <p key={half.id} className="home-ask-when">
             {one.swap_id && (
               <span>
-                {half.teacher_id === me ? "You teach" : "You learn"}{" "}
-                {half.skill.name}
+                {half.teacher_id === me ? "You teach" : "You learn"} {half.skill.name}
               </span>
             )}
             <When from={half.starts_at} to={half.ends_at} zone={zone} />
@@ -161,8 +154,7 @@ export function QuestionField({
             label: "Accept",
             path: `/contacts/${contact.id}/accept`,
             said: `Accepted. This page is only for you and ${name}.`,
-            then: (made: Contact) =>
-              made.space_id && go(linksFor(made.space_id).home),
+            then: (made: Contact) => made.space_id && go(linksFor(made.space_id).home),
           },
           {
             label: "Decline",
@@ -181,8 +173,8 @@ export function QuestionField({
         }
       >
         <p>
-          {name} is not in your communities. If you accept, the two of you get a
-          private place to agree a time.
+          {name} is not in your communities. If you accept, the two of you get a private place to
+          agree a time.
         </p>
         <p className="home-ask-when">
           Open until <When from={contact.expires_at} zone={zone} />
@@ -239,9 +231,7 @@ export function QuestionField({
         },
       ]}
       more={{
-        label: session.i_teach
-          ? "Answer with a note"
-          : "Answer with a note or a new level",
+        label: session.i_teach ? "Answer with a note" : "Answer with a note or a new level",
         href: links.session(session.id),
       }}
     >

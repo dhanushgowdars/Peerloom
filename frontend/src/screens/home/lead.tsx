@@ -6,27 +6,14 @@ import { useData } from "../../lib/data";
 import { firstName, listOf } from "../../lib/names";
 import { dayWord, span } from "../../lib/time";
 import type { Gap, Member, Session, Suggestion } from "../../types";
-import {
-  Buttons,
-  Crowd,
-  fitTitle,
-  LinkButton,
-  Panel,
-  Portrait,
-  type Who,
-} from "../../ui";
+import { Buttons, Crowd, fitTitle, LinkButton, Panel, Portrait, type Who } from "../../ui";
 import { askFor, nextShared, othersIn, swapSkill } from "./facts";
 
 /** People stand on the lower edge of the field, the first one in front and larger. */
 export const Standing = ({ people }: { people: Who[] }) => (
   <div className={`home-faces is-${people.length}`}>
     {people.map((one, i) => (
-      <Portrait
-        key={`${one.display_name}${i}`}
-        of={one}
-        size="fill"
-        shape="bare"
-      />
+      <Portrait key={`${one.display_name}${i}`} of={one} size="fill" shape="bare" />
     ))}
   </div>
 );
@@ -48,24 +35,19 @@ export function NextSession({ session }: { session: Session }) {
   const names = listOf(others.map((one) => firstName(one.display_name)));
   const zone = user.time_zone;
   const day = dayWord(session.starts_at, zone);
-  const verb =
-    session.kind !== "together" && session.i_teach ? "Teach" : "Learn";
+  const verb = session.kind !== "together" && session.i_teach ? "Teach" : "Learn";
   const plan = session.agenda?.trim();
   return (
     <Field label="Your next session" people={[...others.slice(0, 2), user]}>
       <p className="home-when">
         <time dateTime={session.starts_at}>
-          <b>{day}</b>{" "}
-          <span>{span(session.starts_at, session.ends_at, zone)}</span>
+          <b>{day}</b> <span>{span(session.starts_at, session.ends_at, zone)}</span>
         </time>
       </p>
       <h2>
-        {verb} {session.skill.name}{" "}
-        {names && (verb === "Teach" ? "to" : "with")} {names}
+        {verb} {session.skill.name} {names && (verb === "Teach" ? "to" : "with")} {names}
       </h2>
-      <p className="home-agenda">
-        {plan || "There is no plan yet. You can both write one."}
-      </p>
+      <p className="home-agenda">{plan || "There is no plan yet. You can both write one."}</p>
       <Buttons>
         {day === "Today" && session.meeting_link && !space.ended && (
           <LinkButton look="butter" href={session.meeting_link} outside>
@@ -120,17 +102,12 @@ export function FirstStep() {
   const links = useLinks();
   const space = useSpace();
   const members = useData<{ items: Member[] }>(`${space.api}/members`);
-  const here = (members.data?.items ?? []).filter(
-    (one) => one.id !== space.my_membership_id,
-  );
+  const here = (members.data?.items ?? []).filter((one) => one.id !== space.my_membership_id);
   // Those with a drawing first, because they can stand in the field.
   const faces = [...here.filter((one) => one.portrait), ...here].slice(0, 2);
   return (
     <>
-      <Field
-        label="Your first step"
-        people={faces.length ? [...new Set(faces)] : [user]}
-      >
+      <Field label="Your first step" people={faces.length ? [...new Set(faces)] : [user]}>
         <h2>What do you want to learn?</h2>
         <p className="home-agenda">
           {space.partner
@@ -150,12 +127,7 @@ export function FirstStep() {
         <a className="home-here" href={links.community()}>
           <Crowd people={here} max={6} />
           <span>
-            <b>
-              {here.length === 1
-                ? "One person is"
-                : `${here.length} people are`}{" "}
-              here already
-            </b>
+            <b>{here.length === 1 ? "One person is" : `${here.length} people are`} here already</b>
             Look at who they are
           </span>
         </a>
@@ -172,11 +144,7 @@ export function NobodyYet({ gaps }: { gaps: Gap[] }) {
   return (
     <Field label="Your next step" people={[user]}>
       <p className="home-when">Nothing is planned yet</p>
-      <h2>
-        {gap
-          ? `Start ${gap.skill.name} on your own`
-          : "Find someone to learn with"}
-      </h2>
+      <h2>{gap ? `Start ${gap.skill.name} on your own` : "Find someone to learn with"}</h2>
       <p className="home-agenda">
         {gap
           ? "Nobody here can be suggested for it yet. There are lessons that you can begin with."
@@ -184,10 +152,7 @@ export function NobodyYet({ gaps }: { gaps: Gap[] }) {
       </p>
       <Buttons>
         {gap && (
-          <LinkButton
-            look="butter"
-            href={links.resources({ skill: gap.skill.id })}
-          >
+          <LinkButton look="butter" href={links.resources({ skill: gap.skill.id })}>
             See the lessons
           </LinkButton>
         )}
@@ -212,9 +177,7 @@ export function Ended() {
     <Panel tone="sky" label="This pair has ended" className="home-lead">
       <div className="home-lead-words">
         <h2>You and {name} have ended this pair</h2>
-        <p className="home-agenda">
-          You can still read your sessions. Nothing new can be agreed.
-        </p>
+        <p className="home-agenda">You can still read your sessions. Nothing new can be agreed.</p>
         <Buttons>
           <LinkButton look="ink" href={links.sessions()}>
             Read your sessions

@@ -26,10 +26,7 @@ import { toDay, toText } from "./words";
 export const lasting = (minutes: number) => {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [
-    hours && `${hours} ${hours === 1 ? "hour" : "hours"}`,
-    rest && `${rest} minutes`,
-  ]
+  return [hours && `${hours} ${hours === 1 ? "hour" : "hours"}`, rest && `${rest} minutes`]
     .filter(Boolean)
     .join(" ");
 };
@@ -57,11 +54,8 @@ export function Today({ data }: { data: Progress }) {
           : longest > 1
             ? `A new row can begin on any day. Your longest was ${longest} days.`
             : "A session, a finished lesson or a few words about 15 minutes of learning all count."}
-        {rests > 0 &&
-          ` ${rests === 1 ? "One day" : `${rests} days`} off in this row.`}
-        {current > 0 &&
-          longest > current &&
-          ` Your longest row was ${longest} days.`}
+        {rests > 0 && ` ${rests === 1 ? "One day" : `${rests} days`} off in this row.`}
+        {current > 0 && longest > current && ` Your longest row was ${longest} days.`}
       </p>
       {log ? (
         <div className="progress-entry">
@@ -115,29 +109,16 @@ function LogForm({ data, close }: { data: Progress; close: () => void }) {
       {day === yesterday && had && (
         <p className="progress-warns">
           <Icon name="info" size={18} />
-          You wrote something for yesterday. It cannot be shown here, and what
-          you save now replaces it.
+          You wrote something for yesterday. It cannot be shown here, and what you save now replaces
+          it.
         </p>
       )}
-      <Entry
-        key={day}
-        day={day}
-        log={day === data.today ? log : null}
-        close={close}
-      />
+      <Entry key={day} day={day} log={day === data.today ? log : null} close={close} />
     </div>
   );
 }
 
-function Entry({
-  day,
-  log,
-  close,
-}: {
-  day: string;
-  log: LogEntry | null;
-  close: () => void;
-}) {
+function Entry({ day, log, close }: { day: string; log: LogEntry | null; close: () => void }) {
   const { space } = useSpaces();
   const mine = useData<{ items: MySkill[] }>(space && `${space.api}/me/skills`);
   // Without a community, the skills are those that lessons exist for.
@@ -209,8 +190,8 @@ function Entry({
         </Button>
       </Buttons>
       <p className="soft progress-small">
-        One entry a day, for today or yesterday. You can change it, but not take
-        it back. The first one of a day gives 5 XP.
+        One entry a day, for today or yesterday. You can change it, but not take it back. The first
+        one of a day gives 5 XP.
       </p>
     </Form>
   );

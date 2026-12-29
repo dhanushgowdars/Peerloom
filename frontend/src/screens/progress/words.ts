@@ -82,12 +82,7 @@ export const KINDS: Record<ActivityKind, Kind> = {
 };
 
 /** The server gives fewer points when a limit was reached. It does not say which one. */
-export function limitOf(
-  kind: ActivityKind,
-  points: number,
-  dayXp: number,
-  daily: number,
-) {
+export function limitOf(kind: ActivityKind, points: number, dayXp: number, daily: number) {
   const full = KINDS[kind].xp;
   if (points >= full) return undefined;
   if (dayXp >= daily) return `The day was full at ${daily} XP`;
@@ -158,5 +153,4 @@ export function toDay(text: string): Day {
 }
 export const toText = ({ year, month, date }: Day) =>
   `${year}-${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
-export const shortDay = (text: string) =>
-  dayName(toDay(text), { day: "numeric", month: "long" });
+export const shortDay = (text: string) => dayName(toDay(text), { day: "numeric", month: "long" });

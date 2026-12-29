@@ -11,15 +11,8 @@ const WEEKS = 26;
 type Active = Progress["days"][number];
 
 const stepOf = (xp: number) => (xp >= 60 ? 4 : xp >= 30 ? 3 : xp >= 10 ? 2 : 1);
-const STEPS = [
-  "No learning",
-  "Up to 9 XP",
-  "10 to 29 XP",
-  "30 to 59 XP",
-  "60 XP or more",
-];
-const says = (one: Active) =>
-  listOf(one.kinds.map((kind) => KINDS[kind].short));
+const STEPS = ["No learning", "Up to 9 XP", "10 to 29 XP", "30 to 59 XP", "60 XP or more"];
+const says = (one: Active) => listOf(one.kinds.map((kind) => KINDS[kind].short));
 
 /** The days off inside the row of days that is still going on. They did not end it. */
 export function restsIn(data: Progress): Set<string> {
@@ -49,9 +42,7 @@ export function ActivityCalendar({ data }: { data: Progress }) {
   const rests = restsIn(data);
   const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(start, i * 7));
   // Half a year does not fit a phone in one piece, so it is drawn in two.
-  const parts = phone
-    ? [weeks.slice(0, WEEKS / 2), weeks.slice(WEEKS / 2)]
-    : [weeks];
+  const parts = phone ? [weeks.slice(0, WEEKS / 2), weeks.slice(WEEKS / 2)] : [weeks];
   const shown = over ?? undefined;
   const found = shown ? days.get(shown) : undefined;
 
@@ -92,12 +83,7 @@ export function ActivityCalendar({ data }: { data: Progress }) {
         )}
       </header>
       {view === "table" ? (
-        <div
-          className="progress-table"
-          tabIndex={0}
-          role="region"
-          aria-label="Table of days"
-        >
+        <div className="progress-table" tabIndex={0} role="region" aria-label="Table of days">
           {table}
         </div>
       ) : (
@@ -143,8 +129,7 @@ export function ActivityCalendar({ data }: { data: Progress }) {
                 <li>More</li>
                 {rests.size > 0 && (
                   <li>
-                    <i className="progress-day is-0 is-rest" /> Day off inside
-                    the row
+                    <i className="progress-day is-0 is-rest" /> Day off inside the row
                   </li>
                 )}
               </ul>
@@ -179,10 +164,7 @@ function Weeks(props: {
         const crowded = i === 0 && next && next.month !== week.month;
         return (
           <span key={dayKey(week)} className="progress-month">
-            {fresh &&
-              !crowded &&
-              i < weeks.length - 1 &&
-              dayName(week, { month: "short" })}
+            {fresh && !crowded && i < weeks.length - 1 && dayName(week, { month: "short" })}
           </span>
         );
       })}

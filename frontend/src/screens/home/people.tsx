@@ -3,20 +3,12 @@ import { useMe } from "../../app/session";
 import { useLinks } from "../../app/space";
 import { firstName } from "../../lib/names";
 import type { Suggestion } from "../../types";
-import {
-  Exchange,
-  fitTitle,
-  LinkButton,
-  Portrait,
-  Reasons,
-  When,
-} from "../../ui";
+import { Exchange, fitTitle, LinkButton, Portrait, Reasons, When } from "../../ui";
 import { askFor, nextShared, swapSkill } from "./facts";
 
 /** One fact that helps to choose, in the order in which it helps. */
 function fact(one: Suggestion) {
-  const has = (code: string) =>
-    one.reasons.find((reason) => reason.code === code);
+  const has = (code: string) => one.reasons.find((reason) => reason.code === code);
   const swap = swapSkill(one);
   if (has("shared_time")) return "Free when you are";
   if (swap) return `Wants ${swap.name}`;
@@ -87,8 +79,7 @@ export function People({ items, zone }: { items: Suggestion[]; zone: string }) {
                 <Portrait of={one.person} size="fill" />
                 <b>{firstName(one.person.display_name)}</b>
                 <span>
-                  {one.relationship === "together" ? "Learns" : "Teaches"}{" "}
-                  {one.taught.name}
+                  {one.relationship === "together" ? "Learns" : "Teaches"} {one.taught.name}
                   {one.relationship === "together" && " too"}
                 </span>
                 <small>{fact(one)}</small>

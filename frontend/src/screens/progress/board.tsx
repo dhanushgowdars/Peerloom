@@ -15,11 +15,7 @@ export function Board({ space }: { space: Place }) {
   const name = space.name.replace(/^Sample: /, "");
   const join = async (joined: boolean) => {
     if (await run(() => put(`${space.api}/leaderboard/me`, { joined })))
-      say(
-        joined
-          ? "Joined. You are on the board."
-          : "Left. Nobody sees you on the board.",
-      );
+      say(joined ? "Joined. You are on the board." : "Left. Nobody sees you on the board.");
   };
   return (
     <Section title={`This week in ${name}`}>
@@ -29,22 +25,19 @@ export function Board({ space }: { space: Place }) {
             <div>
               {data.joined ? (
                 <p>
-                  You take part. Others who take part can see your name, your
-                  portrait and your XP from sessions in {name} since{" "}
-                  {shortDay(data.week_start)}.
+                  You take part. Others who take part can see your name, your portrait and your XP
+                  from sessions in {name} since {shortDay(data.week_start)}.
                 </p>
               ) : (
                 <p>
-                  A small leaderboard, only for people who join it. If you join,
-                  the others on it see three things: your name, your portrait
-                  and your XP from this week's sessions in {name}. They never
-                  see your streak, your log or your total.
+                  A small leaderboard, only for people who join it. If you join, the others on it
+                  see three things: your name, your portrait and your XP from this week's sessions
+                  in {name}. They never see your streak, your log or your total.
                 </p>
               )}
               <p className="soft">
-                XP is not skill, and the board never changes who is suggested to
-                anyone. With fewer than {data.needed} people, nobody is shown.
-                You can leave at any time.
+                XP is not skill, and the board never changes who is suggested to anyone. With fewer
+                than {data.needed} people, nobody is shown. You can leave at any time.
               </p>
               <Refused error={error} />
               <Button
@@ -70,8 +63,8 @@ export function Board({ space }: { space: Place }) {
                 <div className="progress-waits">
                   <h3>The board is still empty</h3>
                   <p>
-                    It appears when at least {data.needed} people who joined
-                    have XP from this week's sessions.
+                    It appears when at least {data.needed} people who joined have XP from this
+                    week's sessions.
                   </p>
                 </div>
               ))}
@@ -88,10 +81,7 @@ function Places({ data, mine }: { data: Leaderboard; mine: string }) {
   return (
     <ol className="progress-places">
       {top.map((one) => (
-        <li
-          key={one.person.id}
-          className={one.person.id === mine ? "is-me" : undefined}
-        >
+        <li key={one.person.id} className={one.person.id === mine ? "is-me" : undefined}>
           <span className="progress-place">{one.place}</span>
           <Portrait of={one.person} size="s" />
           <b>{one.person.id === mine ? "You" : one.person.display_name}</b>

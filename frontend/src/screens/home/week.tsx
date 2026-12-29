@@ -2,16 +2,7 @@
 import { useMe } from "../../app/session";
 import { useLinks, useSpace } from "../../app/space";
 import { firstName, listOf } from "../../lib/names";
-import {
-  addDays,
-  clock,
-  dayKey,
-  dayName,
-  dayWord,
-  read,
-  sameDay,
-  span,
-} from "../../lib/time";
+import { addDays, clock, dayKey, dayName, dayWord, read, sameDay, span } from "../../lib/time";
 import type { Request, Session, Week } from "../../types";
 import { Icon } from "../../ui";
 import { othersIn, upcoming, wayOf } from "./facts";
@@ -40,9 +31,7 @@ export function usePlanned(sessions: Session[], requests: Request[]): Entry[] {
         from: one.starts_at,
         to: one.ends_at,
         skill: one.skill.name,
-        who: listOf(
-          othersIn(one, me).map((person) => firstName(person.display_name)),
-        ),
+        who: listOf(othersIn(one, me).map((person) => firstName(person.display_name))),
         way: wayOf(one, one.i_teach) as Entry["way"],
         asked: false,
         href: links.session(one.id),
@@ -54,9 +43,7 @@ export function usePlanned(sessions: Session[], requests: Request[]): Entry[] {
         from: one.starts_at,
         to: one.ends_at,
         skill: one.skill.name,
-        who: firstName(
-          (one.sender.id === me ? one.recipient : one.sender).display_name,
-        ),
+        who: firstName((one.sender.id === me ? one.recipient : one.sender).display_name),
         way: wayOf(one, one.teacher_id === me) as Entry["way"],
         asked: true,
         href: links.sessions({ show: "requests" }),
@@ -64,13 +51,7 @@ export function usePlanned(sessions: Session[], requests: Request[]): Entry[] {
   ].sort((a, b) => a.from.localeCompare(b.from));
 }
 
-export function WeekAhead({
-  planned,
-  week,
-}: {
-  planned: Entry[];
-  week?: Week;
-}) {
+export function WeekAhead({ planned, week }: { planned: Entry[]; week?: Week }) {
   const { user } = useMe();
   const zone = user.time_zone;
   const today = read(new Date(), zone);
@@ -79,27 +60,17 @@ export function WeekAhead({
   return (
     <ol className="home-week">
       {days.map((day, i) => {
-        const mine = planned.filter((one) =>
-          sameDay(read(one.from, zone), day),
-        );
+        const mine = planned.filter((one) => sameDay(read(one.from, zone), day));
         const open = free.filter(
-          (one) =>
-            sameDay(read(one.from, zone), day) && one.to.getTime() > Date.now(),
+          (one) => sameDay(read(one.from, zone), day) && one.to.getTime() > Date.now(),
         );
-        const is = [
-          i === 0 && "is-today",
-          !mine.length && !open.length && "is-quiet",
-        ];
+        const is = [i === 0 && "is-today", !mine.length && !open.length && "is-quiet"];
         return (
-          <li
-            key={dayKey(day)}
-            className={is.filter(Boolean).join(" ") || undefined}
-          >
+          <li key={dayKey(day)} className={is.filter(Boolean).join(" ") || undefined}>
             <h3>
               <span className="unseen">{dayName(day)}</span>
               <span aria-hidden="true">
-                {i === 0 ? "Today" : dayName(day, { weekday: "short" })}{" "}
-                <b>{day.date}</b>
+                {i === 0 ? "Today" : dayName(day, { weekday: "short" })} <b>{day.date}</b>
               </span>
             </h3>
             <div>
@@ -127,9 +98,7 @@ export function WeekAhead({
                   </span>
                 </p>
               ))}
-              {!mine.length && !open.length && (
-                <p className="home-free is-none">Nothing</p>
-              )}
+              {!mine.length && !open.length && <p className="home-free is-none">Nothing</p>}
             </div>
           </li>
         );
@@ -151,8 +120,7 @@ export function Later({ planned }: { planned: Entry[] }) {
               {one.skill} with {one.who}
             </b>
             <span>
-              {dayWord(one.from, user.time_zone)},{" "}
-              {span(one.from, one.to, user.time_zone)}
+              {dayWord(one.from, user.time_zone)}, {span(one.from, one.to, user.time_zone)}
               {one.asked && ". Not agreed yet"}
             </span>
           </a>
