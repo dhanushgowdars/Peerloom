@@ -1,0 +1,17 @@
+@layer ui {
+  .ui-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-stretch: 112%;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+  }
+  .ui-logo circle {
+    fill: var(--cobalt);
+  }
+  .ui-logo path {
+    fill: var(--ink);
+  }
+}

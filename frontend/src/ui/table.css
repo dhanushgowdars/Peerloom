@@ -1,0 +1,72 @@
+@layer ui {
+  .ui-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+  .ui-table thead th {
+    padding: 0 14px 10px;
+    border-bottom: 1.5px solid var(--ink);
+    color: var(--ink-2);
+    font-size: var(--t-s);
+    font-weight: 600;
+    vertical-align: bottom;
+  }
+  .ui-table tbody :is(td, th) {
+    height: 68px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .ui-table tbody th {
+    font-weight: 650;
+  }
+  .ui-table :is(td, th):first-child {
+    padding-left: 10px;
+  }
+  .ui-table .is-end {
+    text-align: right;
+  }
+  .ui-table th button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 14px;
+    font-weight: inherit;
+    text-align: left;
+  }
+  .ui-table .is-open {
+    cursor: pointer;
+  }
+  .ui-table .is-selected > * {
+    background: var(--cobalt-tint);
+    border-color: transparent;
+  }
+  .ui-table .is-selected > :first-child {
+    border-radius: 18px 0 0 18px;
+  }
+  .ui-table .is-selected > :last-child {
+    border-radius: 0 18px 18px 0;
+  }
+  .ui-not-known {
+    color: var(--ink-2);
+    font-weight: 450;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-table .is-open:not(.is-selected):hover > * {
+      background: var(--well);
+    }
+  }
+  @media (width < 960px) {
+    .ui-table .is-wide {
+      display: none;
+    }
+    .ui-table :is(td, th):not(:first-child) {
+      padding-inline: 8px;
+    }
+  }
+}

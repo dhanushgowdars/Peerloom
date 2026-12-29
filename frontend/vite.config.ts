@@ -9,8 +9,16 @@ export default defineConfig({
   // The security policy allows only files from this site, so nothing may be a "data:" address.
   build: {
     assetsInlineLimit: 0,
-    // The second page holds the two design concepts.
-    rolldownOptions: { input: [page("index.html"), page("concepts/index.html")] },
+    rolldownOptions: {
+      // The second page shows every part of the interface in every state. Nothing links to it.
+      input: [page("index.html"), page("kit/index.html")],
+      // A page loads the parts that it uses, and not everything that src/ui exports.
+      treeshake: { moduleSideEffects: (id) => !/\/src\/(ui|lib)\/[\w-]+\.tsx?$/.test(id) },
+    },
   },
-  server: { proxy: { "/api": "http://127.0.0.1:8000" } },
+  server: {
+    // To run beside others: PEERLOOM_API=http://127.0.0.1:8101 npx vite --port 5201
+    // The API must allow that address: PEERLOOM_ALLOWED_ORIGINS='["http://localhost:5201"]'
+    proxy: { "/api": process.env.PEERLOOM_API ?? "http://127.0.0.1:8000" },
+  },
 });

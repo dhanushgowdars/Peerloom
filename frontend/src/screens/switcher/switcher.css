@@ -1,0 +1,49 @@
+.switcher {
+  display: grid;
+  gap: 10px;
+}
+.switcher ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 -8px;
+}
+.switcher a {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  text-decoration: none;
+}
+.switcher a[aria-current] {
+  background: var(--well);
+}
+.switcher b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.switcher small {
+  color: var(--ink-2);
+}
+.switcher h3 {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: var(--t-m);
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.switcher .switcher-more {
+  justify-content: flex-start;
+  margin: 0 -8px;
+  color: var(--cobalt-deep);
+  font-weight: 650;
+}
+@media (hover: hover) and (pointer: fine) {
+  .switcher a:hover {
+    background: var(--well);
+  }
+}

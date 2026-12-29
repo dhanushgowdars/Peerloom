@@ -1,6 +1,6 @@
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { useState } from "react";
-import { Icon } from "../../src/icons";
+import { Icon } from "../../src/ui/icon";
 import { type Facts, facts, first, useBoard } from "../data";
 import { Portrait } from "../portraits";
 import { Exchange, Why } from "./parts";

@@ -1,0 +1,37 @@
+@layer ui {
+  .ui-notice {
+    display: grid;
+    align-items: start;
+    gap: 6px 12px;
+    padding: 13px 16px;
+    background: var(--well);
+    border-radius: var(--r-control);
+    font-weight: 550;
+    grid-template-columns: auto 1fr auto;
+  }
+  .ui-notice > .icon {
+    margin-top: 2px;
+  }
+  .ui-notice b {
+    display: block;
+  }
+  .ui-notice > :nth-child(3) {
+    align-self: center;
+  }
+  .ui-notice.is-good {
+    background: var(--mint);
+  }
+  .ui-notice.is-warn {
+    background: var(--butter-soft);
+  }
+  .ui-notice.is-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  @media (width < 480px) {
+    .ui-notice > :nth-child(3) {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}

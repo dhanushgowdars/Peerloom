@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { asRefusal, LEVELS, say } from "../../src/ui";
-import { Icon } from "../../src/icons";
-import { post } from "../../src/api";
+import { asRefusal, LEVELS, say } from "../../src/old/ui";
+import { Icon } from "../../src/ui/icon";
+import { post } from "../../src/lib/api";
 import type { Request } from "../../src/types";
 import { facts, first, others, useBoard } from "../data";
 import { Portrait } from "../portraits";

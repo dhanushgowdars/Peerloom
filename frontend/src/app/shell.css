@@ -1,0 +1,238 @@
+.app-bar {
+  position: sticky;
+  z-index: var(--z-bar);
+  top: 0;
+  display: grid;
+  height: var(--bar);
+  align-items: center;
+  gap: 16px;
+  /* Its ends stand above the ends of the page. */
+  padding: 0 max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, auto) auto minmax(max-content, 1fr);
+}
+.app-bar-start,
+.app-bar-end {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.app-bar-end {
+  justify-content: flex-end;
+}
+.app-logo {
+  border-radius: 10px;
+  text-decoration: none;
+}
+.app-space {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 14px;
+  margin-left: 6px;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.app-space b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-tabs {
+  display: flex;
+  gap: 2px;
+}
+.app-tabs a {
+  display: flex;
+  height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-tabs a[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.app-me {
+  padding: 2px;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+}
+.app-me[data-state="open"] {
+  outline: 3px solid var(--ink);
+}
+.app-refused {
+  position: fixed;
+  z-index: var(--z-pop);
+  top: calc(var(--bar) + 8px);
+  right: var(--gutter);
+}
+.app-skip {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: 10px;
+  left: 10px;
+}
+.app-skip:not(:focus) {
+  translate: 0 -200%;
+}
+
+.app-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 24px;
+  padding: 2px var(--gutter);
+  background: var(--butter);
+  font-size: var(--t-s);
+}
+.app-sample p {
+  font-weight: 650;
+}
+.app-sample span {
+  display: flex;
+  gap: 18px;
+}
+.app-sample .ui-button {
+  min-height: 40px;
+  font-size: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-tabs a:not([aria-current]):hover,
+  .app-space:hover {
+    background: var(--well);
+    color: var(--ink);
+  }
+}
+
+/* The name of the community gives way first, then the words of the bar. */
+@media (width < 1240px) {
+  .app-tabs a {
+    padding: 0 11px;
+  }
+  .app-tabs .icon {
+    display: none;
+  }
+}
+@media (width < 1080px) {
+  .app-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .app-logo .ui-logo > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+@media (width < 860px) {
+  .app-tabs a {
+    padding: 0 8px;
+    font-size: var(--t-s);
+  }
+}
+@media (width < 720px) {
+  .app-bar {
+    position: static;
+    border: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .app-sample .ui-button {
+    min-height: 44px;
+    padding: 0;
+  }
+  .app-sample {
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 6px var(--gutter) 0;
+  }
+  .app-dock {
+    position: fixed;
+    z-index: var(--z-dock);
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    display: flex;
+    padding: 6px;
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow: var(--lift);
+  }
+  .app-dock > :is(a, button) {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    height: 54px;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 16px;
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .app-dock > [aria-current] {
+    background: var(--ink);
+    color: #fff;
+  }
+  .app-dock .ui-count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 5px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.75rem;
+  }
+  .app-dock .ui-portrait {
+    width: 22px;
+    height: 22px;
+  }
+  .app-more {
+    display: grid;
+    margin: 0 -8px;
+  }
+  .app-more :is(a, button) {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 14px;
+    padding: 0 12px;
+    background: none;
+    border: 0;
+    border-radius: 14px;
+    font-size: var(--t-l);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .app-more .icon {
+    color: var(--ink-2);
+  }
+  .app-more button {
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 14px 14px;
+  }
+}

@@ -225,7 +225,7 @@ test("text from other people is only ever shown as text", async ({ register }) =
   // The address shows where the link leads, before it is opened.
   const link = mina.page.getByRole("link", { name: "Open the meeting link on meet.example.com" });
   await expect(link).toHaveAttribute("rel", "noreferrer noopener");
-  await expect(mina.page).toHaveTitle("Sessions | Peerloom");
+  await expect(mina.page).toHaveTitle("Session | Peerloom");
   await expect(mina.page.locator("img, main script")).toHaveCount(0);
 });
 
@@ -393,7 +393,7 @@ test("the sample space, and an address that does not exist", async ({ browser })
   const visitor = await newBrowser(browser, faults, "Visitor");
   await visitor.page.goto("/");
   await visitor.press("Or as an organiser");
-  await expect(visitor.page.getByText("Sample data. None of these people are real.")).toBeVisible();
+  await expect(visitor.page.getByText("Sample. Everyone here is invented.")).toBeVisible();
   for (const tab of [
     "Find people",
     "Requests",
@@ -412,7 +412,8 @@ test("the sample space, and an address that does not exist", async ({ browser })
   await visitor.press("Enter the sample space as a member");
   // It opens at once, and the way back to the list of spaces works.
   await expect(visitor.page.getByRole("heading", { level: 1 })).toBeVisible();
-  await visitor.page.getByRole("link", { name: "Sample: Riverside Makers Club" }).click();
+  await visitor.page.getByRole("button", { name: /^Change community/ }).click();
+  await visitor.page.getByRole("link", { name: "Join or start a community" }).click();
   await expect(visitor.page.getByRole("heading", { name: "Your spaces" })).toBeVisible();
   await visitor.page.getByRole("link", { name: /Riverside/ }).click();
   await visitor.go("Find people");
@@ -420,6 +421,6 @@ test("the sample space, and an address that does not exist", async ({ browser })
   await expect(visitor.page.getByLabel("When to learn Figma").first()).toHaveValue(/T18:30$/);
 
   await visitor.page.goto(`/#/space/${crypto.randomUUID()}`);
-  await expect(visitor.page.getByRole("alert")).toHaveText("Not found");
+  await expect(visitor.page.getByRole("alert")).toContainText("There is nothing at this address");
   expect(faults).toEqual([]);
 });

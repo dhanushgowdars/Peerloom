@@ -1,186 +1,135 @@
-/* Peerloom design system. The reasons are in docs/design/brand/README.md. */
-:root {
-  /* Surfaces */
-  --ground: #edf1f0;
-  --cloth: #ffffff;
-  --shade: #e2e8e7;
-  --line: #cdd6d7;
-  /* Ink */
-  --ink: #14213d;
-  --ink-soft: #47536e;
-  --ink-edge: #75809a;
-  /* Meaning. Saffron is always what someone offers. Petrol is always what someone wants. */
-  --offer: #ef9a2d;
-  --offer-soft: #fbe6c8;
-  --offer-ink: #7a4300;
-  --want: #1f7287;
-  --want-soft: #d5e8ec;
-  --want-ink: #0f5162;
-  /* Madder is only for change, loss and refusal. */
-  --change: #ab2546;
-  --change-soft: #f8e1e6;
-  /* Type */
-  --display: "Podkova Variable", Rockwell, Georgia, serif;
-  --text: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif;
-  --t-small: 0.875rem;
-  --t-body: 1rem;
-  --t-lead: 1.1875rem;
-  --t-h3: 1.25rem;
-  --t-h2: 1.5rem;
-  --t-h1: 2.125rem;
-  /* Space, in steps of four */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 24px;
-  --s6: 32px;
-  --s7: 48px;
-  --s8: 72px;
-  --radius: 4px;
-  --radius-big: 6px;
-  /* Motion */
-  --out: cubic-bezier(0.23, 1, 0.32, 1);
-  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  color-scheme: light;
-  accent-color: var(--want);
-}
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "./tokens.css";
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html {
-  -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--ink-edge) transparent;
-}
-body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font: 400 var(--t-body) / 1.5 var(--text);
-  overflow-wrap: break-word;
-}
-::selection {
-  background: var(--offer);
-  color: var(--ink);
-}
-h1,
-h2,
-h3,
-h4,
-p,
-ul,
-ol,
-dl,
-dd,
-fieldset,
-figure {
-  margin: 0;
-  padding: 0;
-}
-fieldset {
-  border: 0;
-  min-width: 0;
-}
-ul,
-ol {
-  list-style: none;
-}
-h1,
-h2,
-h3 {
-  font-family: var(--display);
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 1.12;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-h1 {
-  font-size: var(--t-h1);
-}
-h2 {
-  font-size: var(--t-h2);
-}
-h3 {
-  font-size: var(--t-h3);
-}
-h4 {
-  font-size: var(--t-body);
-  font-weight: 650;
-}
-p {
-  max-width: 68ch;
-  text-wrap: pretty;
-}
-time,
-.numbers {
-  font-variant-numeric: tabular-nums;
-}
-a {
-  color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-a:hover {
-  text-decoration-thickness: 2px;
-}
-code {
-  font: 700 1.25em / 1.2 var(--text);
-  letter-spacing: 0.04em;
-}
-hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 0;
-}
-:focus-visible {
-  outline: 3px solid var(--want);
-  outline-offset: 2px;
-  border-radius: var(--radius);
-}
-h1:focus,
-main:focus {
-  outline: none;
-}
-.icon {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* A long word may break anywhere, also where a row or grid asks how narrow it can be. */
-main {
-  overflow-wrap: anywhere;
-}
-main :is(.tag, label, th) {
-  overflow-wrap: break-word;
-}
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.soft {
-  color: var(--ink-soft);
-}
-.small-text {
-  font-size: var(--t-small);
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--bar) + 16px);
+  }
+  /* Behind an open sheet the page stays where it is. Beside a scroll bar this would move it. */
+  @media (width < 720px) {
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 450 var(--t-m) / 1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+  :is(h1, h2, h3, h4, p, ul, ol, dl, dd, fieldset, figure, blockquote, legend) {
+    margin: 0;
+    padding: 0;
+  }
+  :is(ul, ol) {
+    list-style: none;
+  }
+  fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  :is(h1, h2, h3) {
+    font-stretch: 108%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: var(--t-h1);
+    letter-spacing: -0.04em;
+  }
+  h2 {
+    font-size: var(--t-h2);
+    letter-spacing: -0.035em;
+  }
+  h3 {
+    font-size: var(--t-xl);
+  }
+  p {
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+  b,
+  strong {
+    font-weight: 700;
+  }
+  small {
+    font-size: var(--t-s);
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: inherit;
+    letter-spacing: inherit;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  .icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+  :is(main, h1):focus {
+    outline: none;
+  }
+  .unseen {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .soft {
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

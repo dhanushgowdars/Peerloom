@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Icon } from "../../src/icons";
+import { Icon } from "../../src/ui/icon";
 import { Portrait } from "../portraits";
 import RotatingText, { type RotatingTextRef } from "../reactbits/RotatingText";
 import { PAIRS, PEOPLE } from "../sample";
