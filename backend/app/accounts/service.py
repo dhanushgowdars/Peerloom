@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select, tuple_, update
+from sqlalchemy import Select, delete, func, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, joinedload
 
@@ -16,6 +16,8 @@ from app.permissions import Role
 from app.schemas import decode_cursor, encode_cursor
 
 MAX_LIVE_INVITES = 20
+
+type Account = User  # Lets other modules name the type without using the table
 
 
 # --- Accounts ---------------------------------------------------------------------------
@@ -51,7 +53,8 @@ def check_sign_in(session: Session, *, email: str, password: str) -> User:
     if not security.verify_password(checked, password) or not user:
         raise refused
     # Checking takes a moment. If the password was changed meanwhile, the old one must not work.
-    query = select(User.password_hash).where(User.id == user.id)
+    # A suspended account gets the same answer, so nobody learns that it is suspended.
+    query = select(User.password_hash).where(User.id == user.id, User.suspended_at.is_(None))
     if session.scalar(query.with_for_update(read=True)) != checked:
         raise refused
     return user
@@ -134,6 +137,31 @@ def reset_password(session: Session, email: str, password: str) -> None:
     record(session, "user.password_reset", actor_id=user.id, subject_id=user.id)
 
 
+def set_suspended(session: Session, email: str, suspended: bool) -> uuid.UUID:
+    """Stop an account from being used, or allow it again. For the person who runs the service."""
+    query = select(User).where(func.lower(User.email) == email.lower())
+    user = session.scalar(query.with_for_update(key_share=True))
+    if user is None or user.is_sample or user.sandbox_id:
+        raise not_found()
+    if suspended == (user.suspended_at is not None):
+        return user.id
+    # Read the time first, as in end_membership.
+    now = session.scalar(select(func.now()))
+    user.suspended_at = now if suspended else None
+    session.flush()
+    if suspended:
+        end_all_sessions(session, user)
+    name = "user.suspended" if suspended else "user.unsuspended"
+    record(session, name, actor_id=None, subject_id=user.id)
+    return user.id
+
+
+def emails_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """For the person who runs the service. Never send these to another person."""
+    rows = session.execute(select(User.id, User.email).where(User.id.in_(ids)))
+    return {id_: email for id_, email in rows}
+
+
 def lock_account(session: Session, user: User) -> None:
     """Wait for a change to this account, and stop if it has just been deleted."""
     query = select(User.id).where(User.id == user.id, User.deleted_at.is_(None))
@@ -146,6 +174,8 @@ def update_user(session: Session, user: User, changes: dict[str, Any]) -> None:
     lock_account(session, user)
     if apply_changes(user, changes):
         record(session, "user.updated", actor_id=user.id, subject_id=user.id)
+        if "display_name" in changes:
+            rename_pairs(session, user)
 
 
 def apply_changes(row: Any, changes: dict[str, Any]) -> bool:
@@ -234,6 +264,127 @@ def lock_users(session: Session, ids: set[uuid.UUID]) -> None:
     """Make changes to these people's bookings happen in turn, across every space."""
     query = select(User.id).where(User.id.in_(ids)).order_by(User.id)
     session.execute(query.with_for_update(key_share=True)).all()
+
+
+def reachable(viewer: User) -> Select[uuid.UUID, str]:
+    """The id and time zone of every account that could ever be shown to this one.
+
+    A guest's copy, the shared sample and real people never see each other.
+    """
+    query = select(User.id, User.time_zone).where(
+        User.deleted_at.is_(None), User.suspended_at.is_(None)
+    )
+    if viewer.sandbox_id:
+        return query.where(User.sandbox_id == viewer.sandbox_id)
+    return query.where(User.sandbox_id.is_(None), User.is_sample == viewer.is_sample)
+
+
+def lock_accounts(
+    session: Session, ids: set[uuid.UUID], *, also_suspended: bool = False
+) -> dict[uuid.UUID, User]:
+    """Lock the accounts among these that exist, in order, and read them again."""
+    query = (
+        select(User)
+        .where(User.id.in_(ids), User.deleted_at.is_(None))
+        .order_by(User.id)
+        .with_for_update(key_share=True)
+        .execution_options(populate_existing=True)
+    )
+    if not also_suspended:
+        query = query.where(User.suspended_at.is_(None))
+    return {user.id: user for user in session.scalars(query)}
+
+
+# --- Pairs ------------------------------------------------------------------------------
+
+
+def _pair_name(names: list[str]) -> str:
+    return " and ".join(sorted(names, key=str.lower))
+
+
+def create_pair(session: Session, me: User, other: User) -> tuple[Membership, Membership]:
+    """A private space for two people, who are both locked. Nobody organises it."""
+    space = Space(
+        name=_pair_name([me.display_name, other.display_name]),
+        time_zone=me.time_zone if me.time_zone == other.time_zone else "UTC",
+        kind="pair",
+        sandbox_id=me.sandbox_id,
+        # The history of a guest's copy has to be deleted with it. See the trigger on events.
+        is_sample=me.sandbox_id is not None,
+    )
+    first, second = (
+        Membership(user=user, space=space, role="member", status="active", weekly_limit=3)
+        for user in (me, other)
+    )
+    session.add_all([first, second])
+    session.flush()
+    record(session, "space.created", actor_id=me.id, subject_id=space.id, space_id=space.id)
+    return first, second
+
+
+def list_pairs(
+    session: Session, user_id: uuid.UUID, *, also_left: bool = False
+) -> list[tuple[Membership, Membership]]:
+    """My membership and the other person's in each of my pairs, with the newest first."""
+    other = aliased(Membership)
+    query = (
+        select(Membership, other)
+        .join(Membership.space)
+        .join(other, (other.space_id == Space.id) & (other.id != Membership.id))
+        .where(Membership.user_id == user_id, Space.kind == "pair")
+        .options(joinedload(Membership.space), joinedload(other.user))
+        .order_by(Space.created_at.desc(), Space.id)
+    )
+    if not also_left:
+        query = query.where(Membership.status == "active")
+    return [(mine, theirs) for mine, theirs in session.execute(query)]
+
+
+def count_pairs(session: Session, user_id: uuid.UUID) -> int:
+    """Pairs in which both people still are."""
+    return sum(theirs.status == "active" for _, theirs in list_pairs(session, user_id))
+
+
+def rename_pairs(session: Session, user: User) -> None:
+    """A pair is named after its two people, so it follows their names, also after deletion."""
+    session.flush()
+    for mine, _ in sorted(
+        list_pairs(session, user.id, also_left=True), key=lambda pair: pair[0].space_id
+    ):
+        # Only while locked, because the other person may be changing their name too
+        lock_space(session, mine.space_id)
+        people = session.execute(
+            select(User.display_name, Membership.status)
+            .join(Membership, Membership.user_id == User.id)
+            .where(Membership.space_id == mine.space_id)
+        ).all()
+        if any(status == "active" for _, status in people):  # Otherwise it is already closed.
+            name = _pair_name([name for name, _ in people])
+            session.execute(update(Space).where(Space.id == mine.space_id).values(name=name))
+
+
+def find_membership_id(
+    session: Session, user_id: uuid.UUID, space_id: uuid.UUID
+) -> uuid.UUID | None:
+    """Of a present or former member."""
+    query = select(Membership.id).where(
+        Membership.user_id == user_id, Membership.space_id == space_id
+    )
+    return session.scalar(query)
+
+
+def find_person(session: Session, me: Membership, membership_id: uuid.UUID) -> Membership:
+    """Someone who is, or was, in the same space. For blocking and reporting them."""
+    person = session.scalar(
+        select(Membership)
+        .join(Membership.user)
+        .where(Membership.id == membership_id, Membership.space_id == me.space_id)
+        .where(User.deleted_at.is_(None))
+        .options(joinedload(Membership.user))
+    )
+    if person is None:
+        raise not_found()
+    return person
 
 
 def update_space(session: Session, actor: Membership, changes: dict[str, Any]) -> None:
@@ -403,7 +554,10 @@ def end_membership(
     With `may_close`, the last person can go too. Nobody could open the space again, so it is
     closed: its name is erased and its invites stop working.
     """
+    space = actor.space
     actor, target = _lock_for_change(session, actor, membership_id)
+    # The last person can always leave a pair, because nobody can join it again.
+    may_close = may_close or space.kind == "pair"
     closing = may_close and actor.id == target.id and is_alone(session, target)
     leaving = closing or _check_leaving(session, actor, target)
     # Read the time first. A query would save the row half changed, which the database refuses.

@@ -68,7 +68,7 @@ def mark_resource(
 def list_paths(user: CurrentUser, db: Db) -> s.PathsOut:
     return s.PathsOut(
         items=[
-            s.PathOut(
+            s.LearningPathOut(
                 path=p.path,
                 title=p.title,
                 skill=SkillRef(id=p.skill.id, name=p.skill.name),

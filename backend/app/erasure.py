@@ -7,7 +7,7 @@ database, so a new table that points to a person cannot be forgotten.
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from app.about.models import LearnerProfile
@@ -33,6 +33,11 @@ POINTING = (XpEvent.partner_id, Report.reporter_id)
 
 
 def forget_person(session: Session, user_id: uuid.UUID) -> None:
+    # The other person's notices about contacts that are about to be deleted
+    contacts = select(Contact.id).where(
+        or_(Contact.sender_id == user_id, Contact.recipient_id == user_id)
+    )
+    session.execute(delete(Notification).where(Notification.subject_id.in_(contacts)))
     column: InstrumentedAttribute[Any]
     for column in OWNED:
         session.execute(delete(column.class_).where(column == user_id))
