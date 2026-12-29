@@ -58,18 +58,21 @@ for (const width of [1280, 360])
     await expect(dialog.getByRole("button", { name: /^Language/ })).toContainText("Tamil");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    expect(await focused(page)).toBe("Dialog");
+    // The focus goes back a moment after the panel has gone.
+    await expect.poll(() => focused(page)).toBe("Dialog");
 
     await open("Sheet");
     await expect(page.getByRole("dialog", { name: "Ben" })).toBeVisible();
     await noSeriousFault(page);
     await page.keyboard.press("Escape");
-    expect(await focused(page)).toBe("Sheet");
+    // The focus goes back a moment after the panel has gone.
+    await expect.poll(() => focused(page)).toBe("Sheet");
 
     await open("Confirm");
     await page.getByRole("button", { name: "Cancel the session" }).press("Enter");
     await expect(page.getByText("The session is cancelled.")).toBeVisible();
-    expect(await focused(page)).toBe("Confirm");
+    // The focus goes back a moment after the panel has gone.
+    await expect.poll(() => focused(page)).toBe("Confirm");
 
     await open("Menu");
     await expect(page.getByRole("menuitem", { name: "Profile" })).toBeFocused();
@@ -83,7 +86,8 @@ for (const width of [1280, 360])
     await expect(page.getByText("Riverside Makers Club")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByText("Riverside Makers Club")).toBeHidden();
-    expect(await focused(page)).toBe("Popover");
+    // The focus goes back a moment after the panel has gone.
+    await expect.poll(() => focused(page)).toBe("Popover");
 
     await open("Message with undo");
     await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
