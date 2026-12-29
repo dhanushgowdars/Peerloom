@@ -1,10 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { setQuery, useRoute } from "../../app/routes";
 import { useMe } from "../../app/session";
 import { useLinks, useSpace } from "../../app/space";
 import type { About } from "../../contracts";
 import { useAction } from "../../lib/action";
-import { post, withQuery } from "../../lib/api";
+import { post } from "../../lib/api";
 import { useAll, useData } from "../../lib/data";
 import { firstName, namesOf } from "../../lib/names";
 import { addDays, moment, read } from "../../lib/time";
@@ -15,8 +15,6 @@ import type {
   Request,
   Session,
   SkillRef,
-  Suggestions,
-  Week,
 } from "../../types";
 import {
   Button,
@@ -38,8 +36,9 @@ import {
   When,
 } from "../../ui";
 import { BothTimes, Moment } from "./both";
-import { type Plan, TimePicker, type View } from "./picker";
-import { after, type Interval, myFreeTimes, overlaps, sharedTimes, startsIn } from "./times";
+import { TimePicker, type View } from "./picker";
+import { useTimes } from "./shared";
+import { after, type Interval, overlaps, startsIn } from "./times";
 import "./ask.css";
 
 type Kind = "teach" | "together" | "swap";
@@ -203,33 +202,9 @@ function Agree(props: {
   const space = useSpace();
   const links = useLinks();
   const phone = usePhone();
-  const zone = useMe().user.time_zone;
   const theirZone = who.about?.time_zone;
-  const week = useData<Week>(`${space.api}/me/availability`);
-  const path = (values: object) =>
-    withQuery(`${space.api}/suggestions`, { relationship: "any", limit: 100, ...values });
-  const forSkill = useData<Suggestions>(path({ skill_id: skill.id }));
-  const found = forSkill.data?.items.find((one) => one.person.id === who.id);
-  // Someone who does not fit this skill can still fit another one, and be free at the same times.
-  const forAny = useData<Suggestions>(forSkill.data && !found ? path({}) : null);
-  const coming = useAll<Session>(`${space.api}/sessions?when=upcoming`);
+  const { zone, shared, mine, plans, noFreeTime, waiting } = useTimes(who, skill.id, theirZone);
   const requests = useAll<Request>(`${space.api}/requests?box=sent`);
-
-  const facts = found ?? forAny.data?.items.find((one) => one.person.id === who.id);
-  const times = facts?.reasons.find((one) => one.code === "shared_time")?.times;
-  const waiting = forSkill.loading || week.loading || coming.loading || forAny.loading;
-  const mine = useMemo(() => myFreeTimes(week.data), [week.data]);
-  const shared = useMemo(
-    () => sharedTimes(times ?? [], zone, theirZone, mine),
-    [times, zone, theirZone, mine],
-  );
-  const me = space.my_membership_id;
-  const plans: Plan[] = (coming.data ?? []).map((one) => ({
-    key: one.id,
-    from: new Date(one.starts_at),
-    to: new Date(one.ends_at),
-    text: `${one.skill.name} with ${namesOf([one.teacher, ...one.learners].filter((p) => p.id !== me)) || "nobody yet"}`,
-  }));
 
   const [chosen, setChosen] = useState<Partial<Pick>>({});
   const [second, setSecond] = useState<Partial<Pick>>();
@@ -448,7 +423,7 @@ function Agree(props: {
                   ? "Nobody has to teach. The marked days are when you are both free."
                   : `The marked days are when you and ${name} are both free.`
                 : `No shared free time is known. Suggest any time, and ${name} can answer with another.`}
-            {!waiting && week.data?.slots.length === 0 && (
+            {!waiting && noFreeTime && (
               <>
                 {" "}
                 <a href={links.profile}>Add your free time</a> to see when it fits.
@@ -522,7 +497,7 @@ const Half = (props: { icon: IconName; words: string; children: ReactNode }) => 
 );
 
 /** A shared time in at least an hour. Without one: a time when I am free, or tomorrow evening. */
-function firstPick(
+export function firstPick(
   shared: Interval[],
   mine: Interval[],
   plans: Interval[],
