@@ -105,7 +105,7 @@ Google allows details of videos to be kept for 30 days. Peerloom reads them agai
 docker compose exec api python -m app.cli guests clean
 ```
 
-What people search for is not stored. Google receives the words, the level, the language and the address of your server, and nothing about the person.
+What people search for is not stored. Google receives the words, the level, the language and the address of your server, and no name or account. The pictures of videos load from Google in the browser of the visitor, so Google sees the internet address of that visitor. [How the search works](YOUTUBE.md)
 
 ## If the key leaks
 

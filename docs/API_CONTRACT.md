@@ -1,8 +1,159 @@
 # API contract
 
-**Status:** complete and frozen in Phase 4. Later changes need an entry in the history below. **Update when:** an endpoint is added or changed.
+**Status:** frozen in Phase 4, and only extended since. Every change needs an entry in the history below. **Update when:** an endpoint is added or changed.
 
-The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](ORIGINAL_PROTOTYPE.md#api).
+The committed [OpenAPI file](api/openapi.json) is the exact contract. This document says how to call the API, what each endpoint does, and what each refusal means. The original prototype's API is described in the [README](ORIGINAL_PROTOTYPE.md#api).
+
+**Contents:** [Calling the API](#calling-the-api) · [Conventions](#conventions) · [Errors](#errors) · [All endpoints](#all-endpoints) · [Rules for each area](#endpoints) · [Every refusal](#every-refusal) · [Change history](#change-history)
+
+## Calling the API
+
+The examples use the [Docker demo](../backend/README.md#try-it-with-docker), where the sample needs no account. They need curl 7.82 or later, for `--json`.
+
+**1. Sign in.** The answer sets a cookie and gives a `csrf_token`. `POST /auth/sign-in` with `email` and `password` answers in the same form.
+
+```bash
+curl -c jar.txt --json '{"role": "member"}' http://localhost:8000/api/v1/auth/demo
+```
+
+**2. Read.** The cookie is enough.
+
+```bash
+curl -b jar.txt http://localhost:8000/api/v1/spaces
+```
+
+**3. Change something.** This also needs the token. Actions that book, or lead to a booking, need an `Idempotency-Key` as well. Put your own values where the capital letters are.
+
+```bash
+curl -b jar.txt -H "X-CSRF-Token: TOKEN" -H "Idempotency-Key: NEW-RANDOM-TEXT" \
+  --json '{"to": "MEMBERSHIP", "skill_id": "SKILL", "starts_at": "2027-01-18T18:00:00+05:30"}' \
+  http://localhost:8000/api/v1/spaces/SPACE/requests
+```
+
+| Needed | For |
+| --- | --- |
+| Cookie `peerloom_session`, or `__Host-peerloom_session` in production | Everything except the rows marked *Anyone* |
+| `X-CSRF-Token` | Every `POST`, `PUT`, `PATCH` and `DELETE` by someone who is signed in |
+| `Idempotency-Key` | Sending, accepting or countering a request. Proposing or accepting a swap. Taking a seat. Cancelling. |
+| An `Origin` that the server allows | Changes from a browser. Browsers send it by themselves, and curl does not need it. |
+
+The cookie is HttpOnly and `SameSite=Lax`, and lasts 14 days unless the server is set otherwise. In production it is sent over HTTPS only.
+
+### A request and its answer
+
+The people and identifiers are invented. The form was checked against the schemas.
+
+`GET …/suggestions?skill_id=…&limit=1` answers:
+
+```json
+{
+  "items": [
+    {
+      "person": {
+        "id": "7d0c1c52-6c0f-4f3e-9d55-0f2b8f0a1a02",
+        "display_name": "Nila",
+        "portrait": null
+      },
+      "wanted": {"id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01", "name": "SQL"},
+      "taught": {"id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01", "name": "SQL"},
+      "related": false,
+      "reasons": [
+        {
+          "code": "teaches_skill",
+          "skills": [{"id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01", "name": "SQL"}],
+          "levels": null,
+          "goals": [],
+          "times": [],
+          "languages": [],
+          "interests": []
+        },
+        {
+          "code": "level_above",
+          "skills": [{"id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01", "name": "SQL"}],
+          "levels": 2,
+          "goals": [],
+          "times": [],
+          "languages": [],
+          "interests": []
+        },
+        {
+          "code": "shared_time",
+          "skills": [],
+          "levels": null,
+          "goals": [],
+          "times": [{"weekday": 0, "start": "18:00", "end": "20:00", "minutes": 120}],
+          "languages": [],
+          "interests": []
+        }
+      ],
+      "warnings": [],
+      "relationship": "mentor",
+      "exchange": false
+    }
+  ],
+  "total": 1,
+  "gaps": [],
+  "hints": [],
+  "time_zone": "Asia/Kolkata",
+  "rule_version": "1",
+  "hidden_by_language": 0
+}
+```
+
+The order is the answer: there is no score and no percentage. [Reasons](RECOMMENDATION_ENGINE.md#reasons) lists every code.
+
+`POST …/requests` with this body:
+
+```json
+{
+  "to": "7d0c1c52-6c0f-4f3e-9d55-0f2b8f0a1a02",
+  "skill_id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01",
+  "starts_at": "2027-01-18T18:00:00+05:30",
+  "minutes": 60,
+  "message": "Could you show me how joins work?",
+  "kind": "teach"
+}
+```
+
+answers `201`:
+
+```json
+{
+  "id": "c2a4f7d8-91be-4d0a-b6f3-6e1f0a7b2d01",
+  "sender": {
+    "id": "7d0c1c52-6c0f-4f3e-9d55-0f2b8f0a1a01",
+    "display_name": "Ravi",
+    "portrait": null
+  },
+  "recipient": {
+    "id": "7d0c1c52-6c0f-4f3e-9d55-0f2b8f0a1a02",
+    "display_name": "Nila",
+    "portrait": null
+  },
+  "teacher_id": "7d0c1c52-6c0f-4f3e-9d55-0f2b8f0a1a02",
+  "skill": {"id": "3b9f1e60-2a77-4c1b-8a0e-5d4c7e9b0c01", "name": "SQL"},
+  "starts_at": "2027-01-18T12:30:00Z",
+  "ends_at": "2027-01-18T13:30:00Z",
+  "expires_at": "2027-01-14T09:00:00Z",
+  "message": "Could you show me how joins work?",
+  "kind": "teach",
+  "status": "pending",
+  "previous_id": null,
+  "swap_id": null,
+  "created_at": "2027-01-11T09:00:00Z"
+}
+```
+
+A request is open for 72 hours, or until the session would start if that is sooner.
+
+### Interactive description
+
+A server that runs with `PEERLOOM_ENVIRONMENT=local`, which is the default, has two more addresses. The Docker demo is one of them.
+
+- `/docs` lets you read and try every endpoint in the browser. The page loads its own code from the internet.
+- `/api/v1/openapi.json` is the description for tools.
+
+**A production server has neither.** Use the [committed file](api/openapi.json) instead.
 
 ## Conventions
 
@@ -11,7 +162,7 @@ The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [b
 - Sign-in uses an HttpOnly cookie. State-changing requests also need the `csrf_token` from sign-in or `GET /me`, sent in the `X-CSRF-Token` header.
 - Lists of members, skills, requests and sessions use `limit` and `cursor`, and return `next_cursor`. Other lists are short, have a maximum, and return `items` only.
 - Unknown fields are refused, so a spelling mistake is never ignored.
-- Requests that create a request, session, swap, seat or cancellation need an `Idempotency-Key` header of 8 to 100 characters. Use a new random value for each action, and the same one to repeat it. It is remembered for 24 hours. Using it for something else gives `key_reused`.
+- The actions named under [Calling the API](#calling-the-api) need an `Idempotency-Key` header of 8 to 100 characters. Use a new random value for each action, and the same one to repeat it. It is remembered for 24 hours. Using it for something else gives `key_reused`.
 - Changes to a session, and cancellations, send the `version` last read. If it is out of date, the answer is `out_of_date` with the session as it is now in `current`.
 - Times sent need an offset from UTC and whole minutes. Sessions last 15 to 180 minutes.
 
@@ -30,9 +181,165 @@ Errors use the problem details format (RFC 9457) with a stable `code`.
 
 [Every refusal](#every-refusal) is listed below.
 
+`errors` is added for `invalid_input`, with a `field` and a `message` for each mistake. `current` is added for `out_of_date`, and `spaces` for `last_organiser`. The input is never repeated, because it can hold a password.
+
+## All endpoints
+
+109 operations. Paths start with `/api/v1`, and `…` stands for `/spaces/{space_id}`. A private pair is a space too. This list was compared with the [OpenAPI file](api/openapi.json) by a script on 29 December 2026.
+
+| Word | Who |
+| --- | --- |
+| Anyone | No account needed |
+| Signed in | Any account, for its own things only |
+| Member, Organiser | An active member of this space, or one with that role. Strangers get `not_found`. |
+| Participant | Someone who takes part in this session. Everyone else gets `not_found`. |
+| In discovery | Someone who switched on a public profile, on a server that offers discovery |
+
+**Accounts**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `POST /auth/register` | Make an account, and sign in | Anyone |
+| `POST /auth/sign-in` | Sign in | Anyone |
+| `POST /auth/demo` | Enter the shared sample. Demo mode only. | Anyone |
+| `POST /auth/sign-out` | Sign out | Signed in |
+| `POST /auth/sign-out-others` | Sign out every other browser | Signed in |
+| `GET, PATCH /me` | Own account, with a `csrf_token`. Change name or time zone. | Signed in |
+| `POST /me/password` | Change the password | Signed in |
+| `POST /me/email` | Change the address for signing in | Signed in |
+| `GET /me/deletion-preview` | What deleting the account would end | Signed in |
+| `POST /me/delete` | Delete the account | Signed in |
+| `GET, PUT /me/learner-profile` | Own studies, languages and portrait | Signed in |
+| `GET, POST /institutions` | Find one, or add a missing one | Signed in |
+| `GET /lists` | Fixed choices for a profile | Anyone |
+| `GET /health` | Whether the service reaches its database | Anyone |
+
+**Guests**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET /demo/scenarios` | The situations that can be tried | Anyone |
+| `GET /demo/profile` | A filled-in invented profile | Anyone |
+| `POST /auth/guest` | Enter a private copy of the sample | Anyone |
+| `POST /demo/reset` | Make the same copy again | Guest |
+| `POST /demo/answer` | Let the invented person agree | Guest |
+
+**Communities**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET, POST /spaces` | List own communities, or create one | Signed in |
+| `POST /invites/accept` | Join with a code | Signed in |
+| `GET …` | Name and time zone | Member |
+| `PATCH …` | Change them | Organiser |
+| `GET …/members` | List members | Member |
+| `GET …/member-skills` | Everyone’s skills, without levels | Member |
+| `GET …/members/{membership_id}` | One person and their skills | Member |
+| `PATCH …/members/{membership_id}` | Change a role | Organiser |
+| `DELETE …/members/{membership_id}` | Leave, or remove someone | Oneself, or organiser |
+| `GET …/members/{membership_id}/leaving-preview` | What leaving would end, as counts | Oneself, or organiser |
+| `GET, POST …/invites` | List or create invites | Organiser |
+| `DELETE …/invites/{invite_id}` | Cancel an invite | Organiser |
+| `GET …/skills` | Skills to choose from | Member |
+| `POST …/skills` | Add a skill to the list | Organiser |
+| `GET …/organiser/gaps` | Skills wanted against offered | Organiser |
+| `GET …/organiser/unanswered` | Unanswered requests, counted by skill | Organiser |
+
+**Own profile in a community**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET, PATCH …/me` | Role, weekly limit, preferred kind of partner | Member |
+| `GET, POST …/me/skills` | List or add own skills | Member |
+| `PATCH, DELETE …/me/skills/{id}` | Change or remove one | Member |
+| `GET, POST …/me/goals` | List or add own goals | Member |
+| `PATCH, DELETE …/me/goals/{id}` | Change or remove one | Member |
+| `GET, PUT …/me/availability` | Own weekly free time | Member |
+
+**Suggestions and the graph**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET …/suggestions` | People in order, with reasons and gaps | Member |
+| `GET …/graph` | People and skills around the caller | Member |
+| `GET …/graph/path` | Shortest connection to a person or skill | Member |
+| `POST …/graph/what-if` | Preview a new skill. Saves nothing. | Member |
+
+**Requests and swaps**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET …/requests` | Own requests, sent and received | Member |
+| `POST …/requests` | Ask to be taught, or to learn together | Member |
+| `POST …/requests/{request_id}/accept` | Agree. This books both people. | Who was asked |
+| `POST …/requests/{request_id}/decline` | Decline | Who was asked |
+| `POST …/requests/{request_id}/withdraw` | Take back an own request | Who asked |
+| `POST …/requests/{request_id}/counter` | Answer with another time | Who was asked |
+| `POST …/swaps` | Propose two sessions, one each way | Member |
+| `POST …/swaps/{swap_id}/accept` | Book both, or neither | Who was asked |
+| `POST …/swaps/{swap_id}/decline` | Decline | Who was asked |
+| `POST …/swaps/{swap_id}/withdraw` | Take back an own proposal | Who asked |
+| `GET …/waiting` | Counts of what needs an answer | Member |
+
+**Sessions**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET …/sessions` | Own sessions | Member |
+| `GET …/sessions/open` | Sessions with a free seat | Member |
+| `POST …/sessions/{session_id}/seats` | Take a free seat | Member |
+| `GET, PATCH …/sessions/{session_id}` | Read, or change the plan. Only the teacher changes link and seats. | Participant |
+| `GET …/sessions/{session_id}/cancellation-preview` | Who would be affected | Participant |
+| `POST …/sessions/{session_id}/cancel` | Cancel, or give up a seat | Participant |
+| `POST …/sessions/{session_id}/keep` | Still teach this half of a swap | Its teacher |
+| `GET …/sessions/{session_id}/replacements` | Other ways to learn the skill | Affected person |
+| `POST …/sessions/{session_id}/reflections` | Say whether it took place | Participant |
+| `GET, PUT …/sessions/{session_id}/resources` | Lessons for this session | Participant |
+| `GET, PUT …/sessions/{session_id}/videos` | Videos for this session | Participant |
+
+**Discovery between communities**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET, PUT, DELETE /me/discovery` | Own public profile: read, switch on or change, switch off | Signed in |
+| `GET /discover` | People in order, with reasons | In discovery |
+| `GET /discover/{public_id}` | What one person shows | In discovery |
+| `GET /contacts` | Contacts sent and received | Signed in |
+| `POST /contacts` | Ask to connect about one skill | In discovery |
+| `POST /contacts/{contact_id}/accept` | Agree. This opens a private pair. | Who was asked |
+| `POST /contacts/{contact_id}/decline` | Decline | Who was asked |
+| `POST /contacts/{contact_id}/withdraw` | Take it back | Who asked |
+| `GET /pairs` | Own private pairs. Each is also a space. | Signed in |
+| `GET, POST /blocks` | List or add blocks | Signed in |
+| `DELETE /blocks/{block_id}` | Unblock | Signed in |
+| `POST /reports` | Tell the person who runs the service | Signed in |
+
+**Lessons and videos**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET /resources` | Checked lessons | Signed in |
+| `PUT /resources/{resource_id}/mark` | Save, or say that it is finished | Signed in |
+| `GET /paths` | Shared learning paths | Signed in |
+| `GET /videos/search` | Search YouTube | Signed in |
+| `GET /videos/ideas` | Words to search for. Does not ask YouTube. | Signed in |
+| `GET /videos/mine` | Saved or finished videos | Signed in |
+| `PUT /videos/{video_id}/mark` | Save, or say that it is finished | Signed in |
+
+**Progress and notices**
+
+| Method and path | What it does | Who may |
+| --- | --- | --- |
+| `GET /me/progress` | Own XP, streak and achievements | Signed in |
+| `PUT /me/learning-log/{date}` | What one learned today or yesterday | Signed in |
+| `GET /me/notifications` | Own notices | Signed in |
+| `POST /me/notifications/read` | Mark them as read | Signed in |
+| `GET …/leaderboard` | This week, for those who joined | Member |
+| `PUT …/leaderboard/me` | Join or leave the board | Member |
+
 ## Endpoints
 
-Paths below `/spaces/{space_id}` are shortened to `…`.
+The rules for each area, by the phase in which it was built. Paths below `/spaces/{space_id}` are shortened to `…`.
 
 ### Phase 1
 
@@ -40,7 +347,8 @@ Built. `GET /health` also reports whether the service can reach its database.
 
 | Method and path | Purpose | Who |
 | --- | --- | --- |
-| `POST /auth/register`, `/auth/sign-in`, `/auth/sign-out` | Account access | Anyone |
+| `POST /auth/register`, `/auth/sign-in` | Account access | Anyone |
+| `POST /auth/sign-out` | End this sign-in | Signed in |
 | `POST /auth/demo` | Enter the sample space | Anyone, demo mode only |
 | `GET`, `PATCH /me` | Own account | Signed in |
 | `GET`, `POST /spaces` | List or create spaces | Signed in |

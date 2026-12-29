@@ -2,7 +2,156 @@
 
 **Status:** version 1 for helpers is built and measured. Learning together (`t1`) and the combined list (`c1`) are built beside it. **Update when:** a rule, weight or benchmark result changes.
 
-The [roadmap](PEERLOOM_ROADMAP.md#6-recommendation-and-graph-methodology) holds the method, graph features, baselines and limits on what may be claimed. This document adds the engine's inputs and outputs, working definitions, and the benchmark procedure.
+The [roadmap](PEERLOOM_ROADMAP.md#6-recommendation-and-graph-methodology) holds the method, graph features, baselines and limits on what may be claimed. This document explains the engine, and holds its inputs and outputs, working definitions and benchmark procedure.
+
+**Contents:** [In one page](#in-one-page) · [Interface](#interface) · [Rules](#rules-version-1) · [Learning together](#learning-together-version-t1) · [One list](#one-list-for-both-kinds-version-c1) · [Worldwide](#worldwide-discovery) · [Reasons](#reasons) · [Replacements](#replacements) · [Benchmark](#what-the-first-benchmark-showed)
+
+## In one page
+
+Someone asks: "Who can help me with what I want to learn?" Peerloom reads their community, builds a small graph of people and skills, keeps the people who may help, puts them in order, and says why each one is there.
+
+```mermaid
+flowchart TD
+  A["Read one community:<br/>members, skills, free time,<br/>agreed sessions"] --> B["Build the graph"]
+  B --> C{"Is someone eligible<br/>for the wanted skill?"}
+  C -->|"yes"| D["Direct helpers"]
+  C -->|"no"| E["State the gap, and<br/>follow one related link"]
+  D --> F["Rank: goal, level, time, swap"]
+  E --> F
+  F --> G["Spread the load:<br/>less for a busy week"]
+  G --> H["Explain: reasons and warnings"]
+  H --> I["Answer, with any gaps"]
+  B -.->|"only if a kind<br/>of partner is chosen"| J["Partners who learn<br/>the same skill"]
+  J -.-> K["One list for both kinds"]
+  H -.-> K
+  K -.-> I
+```
+
+- The solid path is **version 1**, for helpers. The dotted path adds [learning together](#learning-together-version-t1) and [one list for both kinds](#one-list-for-both-kinds-version-c1).
+- Ranking, spreading and explaining are one calculation in [`suggest.py`](../backend/engine/suggest.py). They are drawn apart because they answer different questions.
+- Each question reads the community again. Nothing is cached, so an answer describes the community as it is at that moment.
+
+### The graph
+
+People and skills are the nodes. A person `teaches` or `wants` a skill, and two skills can be `related`. In this invented community, people have round ends:
+
+```mermaid
+flowchart LR
+  Figma["Figma"] ---|"teaches"| Asha(["Asha"])
+  Figma ---|"wants"| Ben(["Ben"])
+  Asha ---|"wants"| SQL["SQL"]
+  Ben ---|"teaches"| SQL
+  Chen(["Chen"]) ---|"teaches"| SQL
+  SQL ---|"related"| PG["PostgreSQL"]
+  PG ---|"teaches"| Dina(["Dina"])
+```
+
+| Question | How the graph answers it |
+| --- | --- |
+| Who can help me? | Follow *me, a skill I want, a person who teaches it*. Only if that finds nobody eligible, take one step through a related skill. |
+| Can we help each other? | Look for the way back. Asha wants SQL from Ben, and Ben wants Figma from Asha. |
+| How am I connected to this person? | The shortest path, found breadth first. Asha reaches Dina in three links: *wants SQL, related to PostgreSQL, taught by Dina*. |
+| What if I learned this? | Compare the swaps and learners before and after one added link |
+
+The graph is built in memory from PostgreSQL rows. There is no graph database, and the engine uses only Python's standard library. A fourth kind of link, `needed_first`, joins a skill to one that should come before it. It is used in paths and never in the ranking.
+
+### A worked example
+
+Asha is new to SQL (level 0), wants to reach level 2, and has a goal for it. Asha teaches Figma, and is free on Monday from 18:00 to 20:00.
+
+| | Ben | Chen |
+| --- | --- | --- |
+| Teaches SQL at | Level 2 | Level 3 |
+| Free on Monday | 18:00 to 20:00 | 19:00 to 20:00 |
+| Wants from Asha | Figma | Nothing |
+| Already teaches in the next seven days | 2 of at most 4 sessions | 0 of at most 3 |
+
+| Value | Weight | Ben | Chen |
+| --- | --- | --- | --- |
+| Goal: SQL serves an active goal | 35 | 35 × 1 = 35 | 35 × 1 = 35 |
+| Level: two above, three above | 25 | 25 × 1 = 25 | 25 × 0.7 = 17.5 |
+| Time: two hours, one hour | 25 | 25 × 1 = 25 | 25 × 0.5 = 12.5 |
+| Swap | 15 | 15 × 1 = 15 | 15 × 0 = 0 |
+| Busy week | −50 | −50 × 2/4 = −25 | −50 × 0/3 = 0 |
+| **Total** | | **75** | **65** |
+
+**Ben comes first.** Asha sees no number, only the reasons: *teaches SQL*, *two levels above you*, *helps with your goal*, *you are both free on Monday*, *wants Figma, which you teach*.
+
+What happens as Ben's week fills:
+
+| Ben has | Ben | Chen | Shown |
+| --- | --- | --- | --- |
+| 2 of 4 sessions | 75 | 65 | Ben, Chen |
+| 3 of 4 sessions | 62.5 | 65 | Chen, Ben |
+| 4 of 4 sessions | Left out | 65 | Chen |
+
+Dina teaches PostgreSQL at level 2 and is free for the same two hours. With 85 points Dina would beat both, but is not shown, because SQL itself has a teacher. If Ben and Chen leave, Asha is told that nobody teaches SQL, and then sees Dina, marked as related.
+
+<details>
+<summary>Run this example</summary>
+
+In `backend/`, with `uv run python`. It needs no database.
+
+```python
+from datetime import date
+from uuid import UUID
+from engine.model import Member, Space
+from engine.suggest import suggest
+from engine.week import make_week
+
+SQL, FIGMA, POSTGRES = (UUID(int=n) for n in (101, 102, 103))
+
+def monday(start, end):
+    return make_week([(0, start * 60, end * 60, "Asia/Kolkata")], date(2027, 1, 11))
+
+asha = Member(UUID(int=1), teaches={FIGMA: 2}, learns={SQL: (0, 2)},
+              goals=frozenset({SQL}), week=monday(18, 20))
+ben = Member(UUID(int=2), teaches={SQL: 2}, learns={FIGMA: (0, 1)},
+             week=monday(18, 20), weekly_limit=4, sessions=2)
+chen = Member(UUID(int=3), teaches={SQL: 3}, week=monday(19, 20))
+dina = Member(UUID(int=4), teaches={POSTGRES: 2}, week=monday(18, 20))
+
+space = Space([asha, ben, chen, dina], related=[(SQL, POSTGRES)])
+for person in suggest(space, asha).people:
+    print(person.member_id.int, person.score / (1200 * 232792560), [r.code for r in person.reasons])
+```
+
+It prints person 2 (Ben) with 75.0 and person 3 (Chen) with 65.0. Scores are whole numbers inside, so that equal ones are exactly equal. The division turns them back into points.
+
+</details>
+
+### No machine learning
+
+This is a fixed set of written rules. **Nothing is trained, and there is no machine learning and no generative AI.** The same community and rule version always give the same answer.
+
+Why rules were chosen:
+
+- **There is no data to learn from.** Peerloom has no record of real people and how their sessions went, so a trained model would have nothing true to learn.
+- **Every answer can be explained.** The reasons are the values that made the order, not a story added afterwards. A separate program can work them out again.
+- **It can be tested exactly.** The rules and the benchmark were written down before the first run.
+
+What this costs:
+
+- The weights are judgements. The benchmark shows what they do, not that they are right.
+- It learns nothing from what people choose or from how sessions went.
+- It knows only what people enter. Levels are their own statement.
+- It orders people for one learner at a time. It does not plan the best pairs for a whole community.
+- A related skill must be linked in the list of skills. It is not recognised from its name.
+
+### How much work it is
+
+Read from the code. *M* is the number of matches found.
+
+| Step | Work |
+| --- | --- |
+| Build the community | Sorts the members, then passes once over their listed skills |
+| Find helpers | Looks only at people who teach a wanted skill, or a related one if needed. It does not compare everyone with everyone. |
+| Judge one match | One pass along both weeks of free time, and one over what the helper wants |
+| Put them in order | A sort, *M* log *M* |
+| Shortest path | Each person, skill and link at most once: *V* + *E* |
+| Skills wanted against offered | For each skill, up to learners × teachers. The heaviest step on paper, and only for organisers. |
+
+A whole community is read for each question, so the time grows with its size. With 500 members, 95 of 100 suggestions took under 155 ms, and 231 ms with every kind of partner ([measurement](evidence/complete/README.md#speed)). The limit is 300 ms, and the second margin is small.
 
 ## Interface
 
@@ -85,7 +234,7 @@ Only what someone entered as a spoken language counts. A name, country, browser 
 | At least one language in which both are comfortable or fluent | `shared_language`, a reason | Counts as in common |
 | A language in common, but one of them only converses in it | `partly_shared_language`, a limit | Counts as in common |
 | Exactly one of them entered no language | `language_not_listed`, a limit | Helpers are not lowered |
-| Neither entered any | Nothing | Unchanged |
+| Neither entered any | Nothing. Discovery shows `language_not_listed`. | Unchanged |
 | Both entered, none in common | `no_shared_language`, a limit | After everyone else |
 
 Someone who switches on "only people who share a language with me" sees only people with a language in common. The answer says how many others it left out. The switch does nothing until they enter a language of their own.
@@ -104,6 +253,7 @@ Scores of different kinds are never compared. Helpers keep the order of version 
 - When nobody teaches a wanted skill, partners for it come before helpers for a related skill.
 - Someone who could be both appears once: as a helper if they teach the wanted skill itself, and otherwise as a partner.
 - A chosen kind shows only that kind.
+- Helpers for a related skill come after all partners. When *Mentor* is preferred, they come before partners for skills that someone does teach.
 - **A true exchange** goes both ways on wanted skills themselves, and both people have room in their week. The reason `can_swap` alone promises less, because it also appears for related skills and when the person asking has a full week.
 
 `GET …/suggestions` without `relationship` uses version 1 alone.
@@ -131,9 +281,38 @@ Committed together with the rules, before the first official run.
 
 The results are in [Learning together](evidence/together/README.md).
 
-Discovery between communities uses the same rule and order for partners. It gives the engine only what a person shows there, so goals, interests and study sessions are not used.
+The result is never called accuracy. It cannot show that people get on, turn up or learn.
 
-It is never called accuracy. It cannot show that people get on, turn up or learn.
+## Worldwide discovery
+
+[`app/network`](../backend/app/network/) finds people who share no community. Both must have switched discovery on. The rules above put them in order, in two steps:
+
+1. **The database chooses who is compared**, at most 1,000 people and at most 200 for each wanted skill. The choice prefers a common language, then a suitable level. Half the places are kept for people whose clock is at most three hours away. Ties are settled by a number that differs for each viewer, so nobody is always left out. When more people fit than were compared, the answer says so in `pool_limited`.
+2. **The engine puts them in order.** Helpers follow version 1, and partners version t1. The list repeats two helpers and one partner. People with no language in common come last.
+
+One more kind exists only here: `can_help`, people whom you could teach. Possible exchanges come first, then more shared time.
+
+**The engine gets only what a person chose to show.** The rest is empty before the engine sees it, exactly as if it had never been entered, so it cannot change an order either.
+
+| Withheld from the ranking and the answer | Instead |
+| --- | --- |
+| Name of the account, communities | A public name, and an id that works only in discovery |
+| Goals, interests, sessions, weekly limit | Not used. Every wanted skill counts the same, and nobody moves down for being busy. |
+| Exact free time | Usual parts of the day, such as Tuesday evening. The answer names only **your own** usual times that fit. |
+| Time zone | Used and shown only for someone who shows a country or city. Without one, their usual times are not compared either. |
+| Language, country, city, institution, department | Only those that the person switched on. A hidden one looks like an empty one. |
+| Scores and the number of people found | Neither is returned |
+
+Other differences from a community:
+
+- There is no step through related skills.
+- To filter by a field, you must show your own.
+- A language that is not listed is always mentioned, also when neither person entered one. Missing shared time is mentioned only when both gave usual times.
+- An exchange here does not check whether either person has a free week.
+
+With 50,000 people, 95 of 100 searches took under 225 ms ([measurement](evidence/complete/README.md#speed)).
+
+A production server refuses discovery between real people until the [safeguards](SECURITY.md#before-any-public-deployment) exist. The settings for the public demonstration in [`render.yaml`](../render.yaml) switch it off as well, so for now it can be tried only on your own computer.
 
 ## Reasons
 
@@ -165,7 +344,9 @@ A reason never reveals private data beyond what the [permission table](PRODUCT_S
 
 ## Replacements
 
-After a cancellation, a learner sees people and open seats for the same skill. People come from the usual ranking, without related skills and without the teacher who cancelled. Each is shown at the closest time to the original that both have free, when neither is booked in any space and the teacher's week has room. Those that keep the original time come first (D56). The search covers 14 days after the original time.
+After a cancellation, a learner sees people and open seats for the same skill. People come from the usual ranking, without related skills and without the teacher who cancelled. Each is shown at the closest time to the original that both have free, when neither is booked in any space and the teacher's week has room. Those that keep the original time come first (D56), and open seats before people. The search covers 14 days after the original time, or after now if that time has passed.
+
+After a session of learning together, other partners for the skill come before helpers, and nobody is offered a time that would give them a fourth study session in seven days.
 
 ## Rule versions
 
