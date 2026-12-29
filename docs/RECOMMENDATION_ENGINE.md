@@ -129,6 +129,10 @@ Committed together with the rules, before the first official run.
 | T7 | The 20 cases in `benchmark/together/cases.py` pass in the engine and through the API |
 | T8 | With 500 members, 95 of 100 suggestions take under 300 ms |
 
+The results are in [Learning together](evidence/together/README.md).
+
+Discovery between communities uses the same rule and order for partners. It gives the engine only what a person shows there, so goals, interests and study sessions are not used.
+
 It is never called accuracy. It cannot show that people get on, turn up or learn.
 
 ## Reasons
