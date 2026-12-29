@@ -1,6 +1,6 @@
 # Product specification
 
-**Status:** requirements for Phases 1 to 3 are built in the backend. There is no interface yet. **Update when:** behaviour, permissions or wording change.
+**Status:** requirements for Phases 1 to 4 are built, with a plain interface. **Update when:** behaviour, permissions or wording change.
 
 The [master roadmap](PEERLOOM_ROADMAP.md) holds the [product definition](PEERLOOM_ROADMAP.md#1-product-definition), [feature matrix](PEERLOOM_ROADMAP.md#3-feature-matrix) and [deferred features](PEERLOOM_ROADMAP.md#12-deferred-and-rejected-features). This document adds the detail needed to build and test them: requirements, permissions and terms.
 
@@ -26,6 +26,8 @@ The [master roadmap](PEERLOOM_ROADMAP.md) holds the [product definition](PEERLOO
 | R16 | Organisers see unanswered requests without their contents | 3 | 3.11 |
 | R17 | Complete the whole loop in a browser | 4 | 4.1 to 4.3 |
 | R18 | Do everything the graph offers from a list, by keyboard | 5 | 5.3 |
+| R19 | Change a password or email, sign out elsewhere, and delete an account | 4 | Authorised with Phase 4 |
+| R20 | See what is waiting for an answer or decision | 4 | Authorised with Phase 4 |
 
 ## Permissions
 
@@ -63,6 +65,8 @@ Use these words in the interface, API and code.
 | Session | A scheduled meeting with one teacher and one to three learners |
 | Seat | A learner's place in a session |
 | Gap | A skill someone wants and nobody offers |
+| Unconfirmed | A session that nobody settled within 14 days. It counts for nothing. |
+| Former member | Someone who deleted their account |
 
 ## Wording rules
 

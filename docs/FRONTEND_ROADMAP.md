@@ -1,10 +1,22 @@
 # Frontend roadmap
 
-**Status:** planned. Nothing is designed or installed yet. **Update when:** a stage ends, or a tool or component is adopted.
+**Status:** ready to start when Phase 5 is authorised. Nothing is designed yet. **Update when:** a stage ends, or a tool or component is adopted.
 
 The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thread concept, graph behaviour and quality bar, and [Phase 5](PEERLOOM_ROADMAP.md#phase-5-premium-frontend) holds the acceptance criteria. This document sets out how the premium design work is done.
 
-Phase 4 comes first. It delivers a plain working interface with no visual design, so that design starts from a proven journey.
+Phase 4 delivered a plain working interface with no visual design, so that design starts from a proven journey. [From interface to API](FRONTEND_BACKEND_MAP.md) lists what every page, action and state needs.
+
+## What Phase 5 starts with
+
+| Ready | Where |
+| --- | --- |
+| A frozen API with an exact description | [Contract](API_CONTRACT.md) |
+| Code that handles tokens, repeats and refusals | `frontend/src/api.ts`, which can be kept |
+| Browser journeys that must keep passing | `frontend/tests/` |
+| Wording for reasons, gaps, states and permanent actions | The map, and the plain pages |
+| 81 kB of compressed code, of the 200 kB allowed by criterion 5.7 | Almost all of it is React |
+
+Expect to change selectors in the journeys when the wording changes, but not what they prove. The journeys use Chromium at one size. Phase 5 adds the other widths, keyboard-only runs and accessibility checks.
 
 ## Confirming permanent actions
 
@@ -16,6 +28,7 @@ Required from Phase 4, and part of the approved decisions (D37). The API carries
 | Remove someone | Their name, that their skills, goals and free time here will be deleted, and that they need a new invite to return |
 | Stop being an organiser | You will lose access to invites, members and skill gaps, and another organiser must restore it |
 | Delete a skill or goal, clear the week, or cancel an invite | What will be removed |
+| Delete the account | What `deletion-preview` returns, that past sessions remain as "Former member", and that it cannot be undone. Ask for the password. |
 
 - The button names the action, such as "Leave Robotics Club". It never says only "OK" or "Yes".
 - The safe choice has the first keyboard focus. Escape cancels.
@@ -23,7 +36,7 @@ Required from Phase 4, and part of the approved decisions (D37). The API carries
 - When the last organiser tries to leave, explain why they cannot and how to choose another. Do not show a confirmation that will fail.
 - Also show what `leaving-preview` returns: sessions cancelled, seats given up, people affected and requests closed.
 - Before cancelling a session, name everyone in `cancellation-preview`, and send its version. If the answer is `out_of_date`, show the new list and ask again.
-- Phase 4 browser tests must cover confirming and cancelling for the first two.
+- Phase 4 browser tests cover confirming and cancelling for the first two.
 
 ## Stages of Phase 5
 

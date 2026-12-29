@@ -44,7 +44,9 @@ def snapshot(db: Session) -> str:
     for model in (Space, User, Membership, MemberSkill, Goal, Availability):
         table = model.__table__
         for row in db.execute(select(table).order_by(table.c.id)):
-            rows.append([table.name, *(str(value) for value in row)])
+            # Added in Phase 4, and always empty for sample accounts
+            values = {name: value for name, value in row._mapping.items() if name != "deleted_at"}
+            rows.append([table.name, *(str(value) for value in values.values())])
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 

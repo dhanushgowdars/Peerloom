@@ -6,10 +6,10 @@ from typing import Any
 
 from sqlalchemy import delete, func, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, aliased, joinedload
 
 from app import security
-from app.accounts.models import Invite, Membership, Space, User, UserSession
+from app.accounts.models import Invite, KnownDevice, Membership, Space, User, UserSession
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
 from app.permissions import Role
@@ -46,8 +46,14 @@ def register(
 
 def check_sign_in(session: Session, *, email: str, password: str) -> User:
     user = session.scalar(select(User).where(func.lower(User.email) == email.lower()))
-    if not security.verify_password(user.password_hash if user else None, password) or not user:
-        raise Problem(401, "sign_in_failed", "The email or password is not correct")
+    checked = user.password_hash if user else None
+    refused = Problem(401, "sign_in_failed", "The email or password is not correct")
+    if not security.verify_password(checked, password) or not user:
+        raise refused
+    # Checking takes a moment. If the password was changed meanwhile, the old one must not work.
+    query = select(User.password_hash).where(User.id == user.id)
+    if session.scalar(query.with_for_update(read=True)) != checked:
+        raise refused
     return user
 
 
@@ -106,22 +112,37 @@ def end_session(session: Session, token: str) -> None:
     )
 
 
+def end_all_sessions(session: Session, user: User) -> None:
+    """Sign the person out everywhere, and forget the browsers they used."""
+    session.execute(
+        update(UserSession)
+        .where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
+        .values(revoked_at=func.now())
+    )
+    session.execute(delete(KnownDevice).where(KnownDevice.user_id == user.id))
+
+
 def reset_password(session: Session, email: str, password: str) -> None:
     """Set a new password and sign the person out everywhere."""
     user = session.scalar(select(User).where(func.lower(User.email) == email.lower()))
     if user is None or user.is_sample:
         raise not_found()
     user.password_hash = security.hash_password(password)
-    session.execute(
-        update(UserSession)
-        .where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))
-        .values(revoked_at=func.now())
-    )
+    session.flush()
+    end_all_sessions(session, user)
     record(session, "user.password_reset", actor_id=user.id, subject_id=user.id)
+
+
+def lock_account(session: Session, user: User) -> None:
+    """Wait for a change to this account, and stop if it has just been deleted."""
+    query = select(User.id).where(User.id == user.id, User.deleted_at.is_(None))
+    if session.scalar(query.with_for_update(key_share=True)) is None:
+        raise Problem(401, "not_signed_in", "Sign in to continue")
 
 
 def update_user(session: Session, user: User, changes: dict[str, Any]) -> None:
     _refuse_sample_user(user)
+    lock_account(session, user)
     if apply_changes(user, changes):
         record(session, "user.updated", actor_id=user.id, subject_id=user.id)
 
@@ -145,6 +166,7 @@ def _refuse_sample_user(user: User) -> None:
 
 def create_space(session: Session, user: User, *, name: str, time_zone: str) -> Membership:
     _refuse_sample_user(user)
+    lock_account(session, user)
     space = Space(name=name, time_zone=time_zone, is_sample=False)
     membership = Membership(
         user=user, space=space, role="organiser", status="active", weekly_limit=3
@@ -294,6 +316,31 @@ def _lock_for_change(
     )
 
 
+def only_organiser_of(session: Session, user: User) -> list[Space]:
+    """Spaces where other people depend on this person as their only organiser."""
+    m, other = Membership, aliased(Membership)
+    others = (
+        select(other.id)
+        .where(other.space_id == m.space_id, other.id != m.id, other.status == "active")
+        .correlate(m)
+    )
+    query = (
+        select(Space)
+        .join(m, m.space_id == Space.id)
+        .where(m.user_id == user.id, m.status == "active", m.role == "organiser")
+        .where(others.exists(), ~others.where(other.role == "organiser").exists())
+        .order_by(func.lower(Space.name), Space.id)
+    )
+    return list(session.scalars(query))
+
+
+def is_alone(session: Session, me: Membership) -> bool:
+    query = select(Membership.id).where(
+        Membership.space_id == me.space_id, Membership.id != me.id, Membership.status == "active"
+    )
+    return session.scalar(query.limit(1)) is None
+
+
 def _keep_an_organiser(session: Session, target: Membership) -> None:
     others = session.scalar(
         select(func.count())
@@ -344,10 +391,17 @@ def find_leaver(session: Session, actor: Membership, membership_id: uuid.UUID) -
     return target
 
 
-def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID) -> Membership:
-    """Leave a space, or remove someone else from it."""
+def end_membership(
+    session: Session, actor: Membership, membership_id: uuid.UUID, *, may_close: bool = False
+) -> Membership:
+    """Leave a space, or remove someone else from it.
+
+    With `may_close`, the last person can go too. Nobody could open the space again, so it is
+    closed: its name is erased and its invites stop working.
+    """
     actor, target = _lock_for_change(session, actor, membership_id)
-    leaving = _check_leaving(session, actor, target)
+    closing = may_close and actor.id == target.id and is_alone(session, target)
+    leaving = closing or _check_leaving(session, actor, target)
     # Read the time first. A query would save the row half changed, which the database refuses.
     now = session.scalar(select(func.now()))
     target.status, target.ended_at = "left" if leaving else "removed", now
@@ -358,6 +412,22 @@ def end_membership(session: Session, actor: Membership, membership_id: uuid.UUID
         subject_id=target.id,
         space_id=target.space_id,
     )
+    if closing:
+        session.execute(
+            update(Invite)
+            .where(Invite.space_id == target.space_id, Invite.revoked_at.is_(None))
+            .values(revoked_at=now)
+        )
+        session.execute(
+            update(Space).where(Space.id == target.space_id).values(name="Closed space")
+        )
+        record(
+            session,
+            "space.closed",
+            actor_id=actor.user_id,
+            subject_id=target.space_id,
+            space_id=target.space_id,
+        )
     # From here until the end, nobody can book, ask or answer this person.
     session.flush()
     return target
@@ -434,6 +504,7 @@ def accept_invite(session: Session, user: User, code: str) -> Membership:
     if invite is None:
         raise refused
     lock_space(session, invite.space_id)
+    lock_account(session, user)
 
     membership = session.scalar(
         select(Membership)

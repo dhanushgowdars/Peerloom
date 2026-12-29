@@ -94,6 +94,7 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
     ("POST", "/swaps/{swap_id}/accept"): (Action.ANSWER, None, "swap received"),
     ("POST", "/swaps/{swap_id}/decline"): (Action.ANSWER, None, "swap received"),
     ("POST", "/swaps/{swap_id}/withdraw"): (Action.ANSWER, None, "swap sent"),
+    ("GET", "/waiting"): (Action.READ_PRIVATE, None, ""),
     ("GET", "/sessions"): (Action.READ_PRIVATE, None, ""),
     ("GET", "/sessions/open"): (Action.ASK, None, ""),
     ("GET", "/sessions/{session_id}"): (Action.READ_PRIVATE, None, "session"),

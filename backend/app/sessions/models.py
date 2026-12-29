@@ -19,12 +19,14 @@ from app.db import Base, HasId, HasUpdatedAt
 from app.profiles.models import Skill
 
 AskStatus = Literal["pending", "accepted", "declined", "withdrawn", "expired"]
-SessionStatus = Literal["confirmed", "completed", "cancelled", "not_held"]
+SessionStatus = Literal["confirmed", "completed", "cancelled", "not_held", "unconfirmed"]
 SeatStatus = Literal["active", "left", "released"]
 
 # Every change of state that is allowed. A database trigger also refuses to change a final one.
 ASK_CHANGES: dict[str, set[str]] = {"pending": {"accepted", "declined", "withdrawn", "expired"}}
-SESSION_CHANGES: dict[str, set[str]] = {"confirmed": {"completed", "cancelled", "not_held"}}
+SESSION_CHANGES: dict[str, set[str]] = {
+    "confirmed": {"completed", "cancelled", "not_held", "unconfirmed"}
+}
 
 _ASK_STATUSES = "status IN ('pending', 'accepted', 'declined', 'withdrawn', 'expired')"
 
@@ -116,7 +118,8 @@ class LearningSession(HasId, HasUpdatedAt, Base):
     __tablename__ = "sessions"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('confirmed', 'completed', 'cancelled', 'not_held')", name="status"
+            "status IN ('confirmed', 'completed', 'cancelled', 'not_held', 'unconfirmed')",
+            name="status",
         ),
         CheckConstraint("seat_count BETWEEN 1 AND 3", name="seat_count"),
         CheckConstraint("ends_at > starts_at", name="times"),

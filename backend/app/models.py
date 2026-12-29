@@ -1,6 +1,6 @@
 """Every table, imported in one place so that relationships and migrations can find them."""
 
-from app.accounts.models import Invite, Membership, Space, User, UserSession
+from app.accounts.models import Invite, KnownDevice, Membership, Space, User, UserSession
 from app.db import Base
 from app.discovery.models import Recommendation
 from app.events.models import Event
@@ -24,6 +24,7 @@ __all__ = [
     "Goal",
     "IdempotentResult",
     "Invite",
+    "KnownDevice",
     "LearningSession",
     "MemberSkill",
     "Membership",

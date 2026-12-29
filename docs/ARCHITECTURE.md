@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** every backend module is built, in [`backend/`](../backend/README.md). The interface is design. **Update when:** a module, dependency or runtime component changes.
+**Status:** every backend module is built, in [`backend/`](../backend/README.md). A plain interface is in `frontend/`, and its design comes in Phase 5. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -12,7 +12,7 @@ Only the owning module writes to a table. Other modules use its service function
 
 | Module | Owns | May call | Phase |
 | --- | --- | --- | --- |
-| `accounts` | `users`, `user_sessions`, `spaces`, `memberships`, `invites` | `events` | 1 |
+| `accounts` | `users`, `user_sessions`, `known_devices`, `spaces`, `memberships`, `invites` | `events` | 1 |
 | `profiles` | `skills`, `skill_links`, `member_skills`, `goals`, `availability` | `accounts`, `events` | 1 |
 | `discovery` | `recommendations` | `accounts`, `profiles`, `sessions` (read), `engine` | 2 |
 | `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`. Also the shared `idempotency_keys`, through `app/idempotency.py`. | `accounts`, `profiles`, `events` | 3 |
@@ -59,7 +59,8 @@ These are working choices. Exact versions are chosen and pinned when a phase sta
 | Password hashing | Argon2id library | 1 |
 | Lint, format, types | Ruff, mypy | 1 |
 | Tests | See [testing strategy](TESTING_STRATEGY.md) | 1 onwards |
-| Interface | React, Vite, Tailwind CSS | 4 |
+| Interface | React, Vite, TypeScript | 4 |
+| Styling | Tailwind CSS, when the design is chosen | 5 |
 
 ## Changes from this design
 
@@ -70,6 +71,21 @@ Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
 - Leaving a space calls four modules in one transaction, because `accounts` may not call the others. The route joins them.
 - Every module may name the `Membership` and `Skill` models, for their types. A test stops any other borrowing.
 - `organiser` may call `discovery` (D46).
+
+- `app/web.py` holds what every request passes through: a size limit, the origin check and protective headers.
+
+## The interface
+
+- `frontend/` is one React application without a router, state or component library. `src/api.ts` is the only file that talks to the API.
+- The Docker image builds it, and the API sends it from the same address. No other server, cookie rule or cross-origin setting is needed.
+- It may load nothing from another site. The browser enforces this, and so do the tests.
+
+## How an account is deleted
+
+1. The current password is checked.
+2. Every space is left in turn, always in the same order. This cancels sessions and closes requests exactly as leaving by hand does. A space with nobody else is closed.
+3. The account is locked last. If it joined a space meanwhile, everything is undone and the answer is `try_again`.
+4. The name, email, password and sign-ins are erased, and everything commits together.
 
 ## How a booking is made
 

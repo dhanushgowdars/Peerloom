@@ -1,6 +1,6 @@
 # Security
 
-**Status:** the controls for Phases 1 to 3 are built and tested. **Update when:** access, data, sessions or dependencies change.
+**Status:** the controls for Phases 1 to 4 are built and tested. No independent audit has been made. **Update when:** access, data, sessions or dependencies change.
 
 The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline, and the [product specification](PRODUCT_SPECIFICATION.md#permissions) holds the permission table. This document lists the threats, their controls and how each is proven.
 
@@ -41,11 +41,51 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Learning about bookings in another space | Only "not available", and only after both people agreed to try | API tests | 3 |
 | Cancelling unseen effects | The version in the preview must still be current | API tests | 3 |
 | Keeping access after giving up a seat or leaving | Access depends on the present seat and membership | API tests | 3 |
+| Taking over an account from a browser left signed in | The current password is needed to change it or delete it, with 10 tries in 15 minutes | `test_lifecycle.py` | 4 |
+| Keeping a stolen session after a password change | Every other session ends, and this one gets a new token | `test_lifecycle.py` | 4 |
+| Signing in with the old password during a change | The stored password is read again after the check | `test_lifecycle.py` | 4 |
+| Blocking someone else's sign-in | Browsers the person has used have their own limit (D62) | `test_lifecycle.py` | 4 |
+| Very large or strange input | At most 100,000 bytes, and strict types. About 2,000 spoiled requests never caused an error 500. | `test_security.py` | 4 |
+| Private text in PostgreSQL's log | Terse logging in the supplied database, and a check before deployment | CI | 4 |
+| Loading code or data from another site | Content security policy, and no outside addresses in the interface | Browser tests | 4 |
+| Showing the page inside another site | Framing is refused | `test_security.py` | 4 |
 | Vulnerable packages | Pinned versions and an audit in CI | CI | 1 onwards |
 
 Registration necessarily reveals that an email is taken unless email confirmation exists. That is accepted for the core release, rate limited, and must be reviewed before public hosting.
 
-**Known limit.** Someone who enters many different free times can work out more of a helper's week, one shared time at a time. This works only on people who are open to teaching them. Phase 3 adds a smaller version: a learner whose session was cancelled sees replacement times, and a shared free hour that is missing from them suggests that the helper is booked then. The owner has asked for both to be examined in the approved Phase 6 security review. They are accepted until then.
+## Working out someone's free time
+
+The approved permissions let members see the hours that both people share. Some of a week can therefore always be learned by asking. This was measured in Phase 4:
+
+- With no free time of one's own, nothing is shown.
+- Claiming to be always free shows three times.
+- Entering one day at a time shows **the helper's whole week in seven questions.**
+- Replacements also use bookings, so a missing hour suggests that the helper is busy then. Only a learner whose teacher cancelled can see them, until the original time.
+
+This applies only to people who offer a skill and accept requests, within one space. A limit on attempts would not help, because so few are needed. Instead:
+
+- An empty week shows nothing, and the person is still suggested.
+- Not taking requests also shows nothing.
+- The interface explains this where free time is entered.
+
+Hiding it completely would mean showing no times before a request is accepted. That changes an approved permission, so it is the owner's choice. It should be looked at again before strangers can share a space.
+
+## What is kept, and for how long
+
+| Data | Kept |
+| --- | --- |
+| Skills, goals, free time, suggestions | Until removed, or until leaving the space |
+| Private notes and request messages | Until their author leaves the space |
+| Past sessions, with the names of those taking part | As long as the space. After an account is deleted, as "Former member" (D63, D65). |
+| Agenda and shared notes | As long as the session, because they belong to everyone taking part |
+| Name, email, password | Until the account is deleted |
+| Sessions in a browser | 14 days, or until signing out |
+| Browsers a person has used | 180 days, ten at most, stored as a hash |
+| Repeated-request keys | 24 hours |
+| History of changes | Kept. It holds identifiers and no text. |
+| Backups | Decided by whoever runs the server. They still contain deleted accounts. |
+
+Text that someone wrote in a shared agenda or note, including their own name, is not found and erased automatically.
 
 ## Attempt limits
 
@@ -55,12 +95,16 @@ Counted in PostgreSQL. A whole class may share one internet address, so limits b
 | --- | --- |
 | Sign-in, one account from one address | 10 in 15 minutes, cleared by a success |
 | Sign-in, one account from anywhere | 100 in 15 minutes |
+| Sign-in, one known browser and account | 10 in 15 minutes, cleared by a success |
+| Current password, one signed-in browser | 10 in 15 minutes |
 | Sign-in, one address | 300 in 15 minutes |
 | Registration, one address | 100 in an hour |
 | Invite codes, one address | 300 in 15 minutes |
 | Demo sign-in, one address | 100 in 15 minutes |
 
-The second limit means that someone could deliberately block another person's sign-in for up to 15 minutes. That is accepted for the core release, because the alternative is unlimited guessing. Behind a proxy, the server must be told which proxy to trust, or everyone will appear to share one address.
+A browser that has signed in to an account before uses its own limit of 10 in 15 minutes. It ignores the first two limits, so strangers cannot use them up to keep the owner out. **What remains:** someone can still block sign-in from a *new* browser for up to 15 minutes. Without email there is no safe way to tell the owner apart from a stranger there.
+
+Behind a proxy, the server must be told which proxy to trust, or everyone will appear to share one address.
 
 ## Secrets
 
@@ -74,9 +118,9 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 ## Before any public deployment
 
-PostgreSQL's own server log can quote a refused row. Set `log_error_verbosity` to `terse` on any hosted database.
+Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. It changes nothing.
 
-Hosting is not approved. It would first need a privacy notice, data export and deletion, reporting and blocking of people, account recovery, a decision on younger users, and legal advice where relevant.
+Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, reporting and blocking of people, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 
@@ -85,3 +129,4 @@ Hosting is not approved. It would first need a privacy notice, data export and d
 | 2026-12-28 | Phase 1, by the developer. Not independent. | Two faults were found and fixed: an edit could be saved during a removal, and PostgreSQL messages could put private text in the application's log. See the [evidence](evidence/phase-1/README.md). |
 | 2026-12-28 | Phase 2, by the developer. Not independent. | One known limit recorded above. See the [evidence](evidence/phase-2/README.md). |
 | 2026-12-28 | Phase 3, by the developer. Not independent. | One more way to infer free time was recorded above. One fault was fixed: a clash caught only by the database gave a general error instead of a clear refusal. See the [evidence](evidence/phase-3/README.md). |
+| 2026-12-28 | Phase 4: the whole backend, by the developer. **Not independent.** | Nine findings, all fixed or recorded as limits. See the [evidence](evidence/phase-4/README.md#security-review). |

@@ -55,7 +55,7 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPException)
     def http(_: Request, error: HTTPException) -> JSONResponse:
-        code = "not_found" if error.status_code == 404 else "http_error"
+        code = {404: "not_found", 413: "too_large"}.get(error.status_code, "http_error")
         return _respond(error.status_code, code, str(error.detail))
 
     @app.exception_handler(DBAPIError)

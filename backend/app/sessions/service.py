@@ -6,7 +6,7 @@ is locked by ascending identifier.
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Select, and_, func, or_, select, tuple_, update
@@ -33,13 +33,22 @@ from app.sessions.models import (
 )
 
 People = dict[uuid.UUID, Membership]
+TIME_TO_ANSWER = timedelta(days=14)
 
 
-def _note(session: Session, row: LearningSession, type_: str, actor: Membership) -> None:
-    record(session, type_, actor_id=actor.user_id, subject_id=row.id, space_id=row.space_id)
+def _note(session: Session, row: LearningSession, type_: str, actor: Membership | None) -> None:
+    record(
+        session,
+        type_,
+        actor_id=actor.user_id if actor else None,
+        subject_id=row.id,
+        space_id=row.space_id,
+    )
 
 
-def _finish(session: Session, row: LearningSession, to: SessionStatus, actor: Membership) -> None:
+def _finish(
+    session: Session, row: LearningSession, to: SessionStatus, actor: Membership | None
+) -> None:
     """The only place where a session changes state."""
     if to not in SESSION_CHANGES.get(row.status, set()):
         raise _final(row)
@@ -49,10 +58,43 @@ def _finish(session: Session, row: LearningSession, to: SessionStatus, actor: Me
 
 
 def _final(row: LearningSession) -> Problem:
-    words = {"not_held": "did not take place", "completed": "is complete"}
-    return Problem(
-        409, f"already_{row.status}", f"This session {words.get(row.status, f'is {row.status}')}"
+    status = status_now(row)
+    words = {
+        "not_held": "did not take place",
+        "completed": "is complete",
+        "unconfirmed": "was never confirmed, and it is too late to say what happened",
+    }
+    return Problem(409, f"already_{status}", f"This session {words.get(status, f'is {status}')}")
+
+
+def answer_by(row: LearningSession) -> datetime:
+    """When it becomes too late to say whether a session took place."""
+    return row.ends_at + TIME_TO_ANSWER
+
+
+def status_now(row: LearningSession) -> SessionStatus:
+    """The true status. A session nobody settled is stored as such only when someone looks."""
+    if row.status == "confirmed" and answer_by(row) <= clock.now():
+        return "unconfirmed"
+    return row.status
+
+
+def store_unconfirmed(session: Session, me: Membership) -> None:
+    """Store the end of this person's sessions that nobody settled. Busy rows are left."""
+    s = LearningSession
+    due = select(s.id).where(
+        _mine(me), s.status == "confirmed", s.ends_at <= clock.now() - TIME_TO_ANSWER
     )
+    rows = session.scalars(
+        select(s)
+        .where(s.id.in_(due), s.status == "confirmed")
+        .order_by(s.id)
+        .with_for_update(skip_locked=True)
+        .execution_options(populate_existing=True)
+    ).all()
+    for row in rows:
+        _finish(session, row, "unconfirmed", None)
+    session.flush()
 
 
 # --- Finding ----------------------------------------------------------------------------
@@ -105,6 +147,7 @@ def list_sessions(
     session: Session, me: Membership, when: str, limit: int, cursor: str | None
 ) -> tuple[list[LearningSession], str | None]:
     """Upcoming sessions with the soonest first, or past and cancelled with the latest first."""
+    store_unconfirmed(session, me)
     s = LearningSession
     upcoming = and_(s.status == "confirmed", s.ends_at > clock.now())
     query = _full().where(_mine(me), upcoming if when == "upcoming" else ~upcoming)
@@ -351,7 +394,7 @@ def edit(
     row = get_session(session, me, id_, lock=True)
     if row.version != version:
         raise Stale(row)
-    if row.status not in {"confirmed", "completed"}:
+    if status_now(row) not in {"confirmed", "completed"}:
         raise _final(row)
     if row.teacher_id != me.id and changes.keys() & {"seat_count", "meeting_link"}:
         raise Problem(403, "not_allowed", "Only the teacher can change the seats or the link")
@@ -463,7 +506,7 @@ def reflect(
     row = get_session(session, me, id_)
     people = accounts.lock_members(session, me.space_id, {row.teacher_id, *active_learners(row)})
     row = get_session(session, me, id_, lock=True)
-    if row.status in {"cancelled", "not_held"}:
+    if status_now(row) in {"cancelled", "not_held", "unconfirmed"}:
         raise _final(row)
     if row.ends_at > clock.now():
         raise Problem(409, "not_finished", "This session has not finished yet")
@@ -552,6 +595,44 @@ def withdraw_from_all(session: Session, actor: Membership, leaver: Membership) -
     return _summary(leaver.id, effects)
 
 
+# --- Waiting for someone ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Waiting:
+    to_confirm: int
+    to_decide: int
+    cancelled_on_you: int
+
+
+def count_waiting(session: Session, me: Membership) -> Waiting:
+    s, now = LearningSession, clock.now()
+    answered = select(Reflection.session_id).where(Reflection.author_id == me.id)
+    ended = _full().where(
+        _mine(me), s.status == "confirmed", s.ends_at <= now, s.id.not_in(answered)
+    )
+    to_confirm = [row for row in session.scalars(ended) if status_now(row) == "confirmed"]
+    coming = _full().where(_mine(me), s.starts_at > now)
+    kept = [
+        row
+        for row in session.scalars(coming.where(s.status == "confirmed", s.swap_id.is_not(None)))
+        if row.teacher_id == me.id and row.kept_at is None
+    ]
+    others = other_halves(session, kept)
+    # When a teacher cancels, the learners' seats are released. When the last learner leaves,
+    # no seat is, so it was not the teacher's own doing.
+    lost = [
+        row
+        for row in session.scalars(coming.where(s.status == "cancelled"))
+        if row.teacher_id != me.id or all(seat.status != "released" for seat in row.seats)
+    ]
+    return Waiting(
+        to_confirm=len(to_confirm),
+        to_decide=sum(other.status == "cancelled" for other in others.values()),
+        cancelled_on_you=len(lost),
+    )
+
+
 # --- For discovery ----------------------------------------------------------------------
 
 
@@ -587,6 +668,8 @@ def session_connections(session: Session, me: Membership) -> set[Connection]:
     found = set()
     query = _full().where(_mine(me), LearningSession.status.in_(["confirmed", "completed"]))
     for row in session.scalars(query):
+        if status_now(row) == "unconfirmed":
+            continue
         learners = active_learners(row)
         if row.teacher_id == me.id:
             found |= {Connection(p, row.skill_id, row.status, True) for p in learners}

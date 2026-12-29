@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Iterable
+from dataclasses import asdict
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -100,14 +101,14 @@ def _sessions(db: Session, me: Membership, rows: list[LearningSession]) -> list[
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
-                status=row.status,
+                status=service.status_now(row),
                 version=row.version,
                 agenda=row.agenda,
                 notes=row.notes,
                 meeting_link=row.meeting_link,
                 other_half=s.SwapHalf(
                     session_id=other.id,
-                    status=other.status,
+                    status=service.status_now(other),
                     decision_needed=other.status == "cancelled"
                     and row.teacher_id == me.id
                     and row.status == "confirmed"
@@ -119,6 +120,7 @@ def _sessions(db: Session, me: Membership, rows: list[LearningSession]) -> list[
                 answers=[s.Answer(person_id=r.author_id, happened=r.happened) for r in given],
                 answers_conflict=len({r.happened for r in given}) == 2,
                 my_reflection=s.MyReflection.model_validate(mine) if mine else None,
+                answer_by=service.answer_by(row),
             )
         )
     return items
@@ -257,6 +259,13 @@ def withdraw_swap(swap_id: uuid.UUID, me: Party, db: Db) -> s.SwapOut:
 
 
 # --- Sessions ---------------------------------------------------------------------------
+
+
+@router.get("/waiting")
+def get_waiting(me: Reader, db: Db) -> s.WaitingOut:
+    """How many things are waiting for you, for a badge or a reminder on the page."""
+    waiting = service.count_waiting(db, me)
+    return s.WaitingOut(to_answer=asking.count_to_answer(db, me), **asdict(waiting))
 
 
 @router.get("/sessions")
