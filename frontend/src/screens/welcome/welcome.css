@@ -278,30 +278,8 @@
 .welcome-people.has-3 li {
   width: min(33%, 30vh);
 }
-.welcome-figure {
-  position: relative;
-  display: grid;
-  width: 100%;
-  align-content: start;
-  aspect-ratio: 5 / 4;
-  justify-items: center;
-}
-.welcome-figure i {
-  position: absolute;
-  bottom: 0;
-  width: 88%;
-  height: 34%;
-  background: var(--cobalt);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-}
-:is(.is-cobalt, .is-ink, .welcome-ready) .welcome-figure i {
+:is(.is-cobalt, .is-ink, .welcome-ready) .profile-figure i {
   background: var(--butter);
-}
-.welcome-figure .ui-portrait.is-fill {
-  width: 60%;
-  aspect-ratio: 1;
-  background: var(--paper);
-  border-radius: 50%;
 }
 .welcome-people b {
   overflow: hidden;

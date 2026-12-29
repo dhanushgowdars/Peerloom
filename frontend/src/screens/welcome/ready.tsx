@@ -2,8 +2,9 @@ import { linksFor } from "../../app/routes";
 import { useMe } from "../../app/session";
 import { fitTitle, LinkButton, Logo, Skeleton } from "../../ui";
 import { DAYS, firstName } from "../../lib/names";
+import { Figure } from "../profile/figure";
 import { useMySkills } from "../profile/skills";
-import { Figure, type Here, isTogether, useMembers, type useReach } from "./scene";
+import { type Here, isTogether, useMembers, type useReach } from "./scene";
 
 /** The end of the first steps: one real person, and the way to a request. */
 export default function Ready(props: {

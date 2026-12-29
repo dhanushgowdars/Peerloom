@@ -78,7 +78,7 @@ export function Skills() {
                     {missing
                       ? missing.offered
                         ? `${missing.name} needs someone who knows more`
-                        : `Nobody teaches ${missing.name} yet`
+                        : `Nobody can be asked to teach ${missing.name}`
                       : "Everyone can find someone"}
                   </h2>
                   <p>

@@ -239,23 +239,41 @@ function LearnHere({ here, frame }: StepProps & { here: Here }) {
               />
               {lost ? (
                 <div className="welcome-paths">
-                  <p>
-                    <b>These begin at zero.</b> Each has steps that two people can take together.
-                  </p>
                   <Show of={paths} small waiting={<Skeleton shape="row" times={2} />}>
-                    {({ items }) =>
-                      items.map((path) => (
-                        <button
-                          key={path.path}
-                          type="button"
-                          disabled={learns.some((one) => one.skill.id === path.skill.id)}
-                          onClick={() => void pick(path.skill.id)}
-                        >
-                          <b>{path.skill.name}</b>
-                          <span>{path.steps.map((step) => step.title).join(", ")}</span>
-                        </button>
-                      ))
-                    }
+                    {({ items }) => (
+                      <>
+                        <p>
+                          {items.length ? (
+                            <>
+                              <b>These begin at zero.</b> Each has steps that two people can take
+                              together.
+                            </>
+                          ) : (
+                            "You need to know nothing before you begin with one of these."
+                          )}
+                        </p>
+                        {items.map((path) => (
+                          <button
+                            key={path.path}
+                            type="button"
+                            disabled={learns.some((one) => one.skill.id === path.skill.id)}
+                            onClick={() => void pick(path.skill.id)}
+                          >
+                            <b>{path.skill.name}</b>
+                            <span>{path.steps.map((step) => step.title).join(", ")}</span>
+                          </button>
+                        ))}
+                        {/* A server without paths still has the skills. */}
+                        {!items.length &&
+                          quick
+                            .filter((one) => ["Python", "Git"].includes(one.name))
+                            .map((one) => (
+                              <button key={one.id} type="button" onClick={() => void pick(one.id)}>
+                                <b>{one.name}</b>
+                              </button>
+                            ))}
+                      </>
+                    )}
                   </Show>
                 </div>
               ) : (

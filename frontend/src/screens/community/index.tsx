@@ -23,8 +23,9 @@ import {
   SkillTag,
   Tabs,
 } from "../../ui";
-import { Invites, Settings, Skills } from "./organise";
+import { Figure } from "../profile/figure";
 import { type Known, useKnown } from "./known";
+import { Invites, Settings, Skills } from "./organise";
 import "./community.css";
 
 type Part = "people" | "skills" | "invites" | "settings";
@@ -80,12 +81,18 @@ export default function Community() {
   );
 }
 
+const CROWD = 5;
+
 /** The name, and some of the people themselves. */
 function Head({ members, small }: { members?: Member[]; small: boolean }) {
   const space = useSpace();
   const links = useLinks();
   const organisers = members?.filter((one) => one.role === "organiser") ?? [];
+  // Up to five people stand here, from the whole list and not only its first letter.
   const drawn = members?.filter((one) => one.portrait) ?? [];
+  const from = drawn.length >= CROWD ? drawn : (members ?? []);
+  const apart = Math.max(1, Math.floor(from.length / CROWD));
+  const crowd = from.filter((_, i) => i % apart === 0).slice(0, CROWD);
   const others = organisers.filter((one) => one.id !== space.my_membership_id);
   const who = [
     ...others.map((one) => one.display_name),
@@ -106,7 +113,7 @@ function Head({ members, small }: { members?: Member[]; small: boolean }) {
       </header>
     );
   return (
-    <header className={drawn.length ? "community-head has-crowd" : "community-head"}>
+    <header className={"community-head"}>
       <div>
         <h1>{shortName(space.name)}</h1>
         {text}
@@ -116,13 +123,13 @@ function Head({ members, small }: { members?: Member[]; small: boolean }) {
           </LinkButton>
         )}
       </div>
-      {drawn.length > 0 && (
-        <div className="community-crowd" aria-hidden="true">
-          {drawn.slice(0, 6).map((one) => (
-            <Portrait key={one.id} of={one} size="fill" shape="bare" />
-          ))}
-        </div>
-      )}
+      <ul className="community-crowd" aria-hidden="true">
+        {crowd.map((one) => (
+          <li key={one.id}>
+            <Figure of={one} />
+          </li>
+        ))}
+      </ul>
     </header>
   );
 }
@@ -210,16 +217,7 @@ function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
               />
             )}
             {all.length === 1 && (
-              <EmptyState
-                title="You are the first one here"
-                action={
-                  space.isOrganiser && (
-                    <LinkButton href={`#/space/${space.id}/community/invites`}>
-                      Create an invite
-                    </LinkButton>
-                  )
-                }
-              >
+              <EmptyState title="You are the first one here">
                 Two people are enough to begin.
               </EmptyState>
             )}
@@ -246,12 +244,14 @@ function PersonRow(props: { member: Member; known?: Known; failed: boolean; text
         {held.length > 0 && (
           <span className="community-way">{way === "teach" ? "Teaches" : "Learns"}</span>
         )}
-        {held.slice(0, 3).map((one) => (
+        <span>
+          {held.slice(0, 3).map((one) => (
           <SkillTag key={one.skill.id} way={way}>
             {one.skill.name}
           </SkillTag>
         ))}
-        {held.length > 3 && <small>and {held.length - 3} more</small>}
+          {held.length > 3 && <small>and {held.length - 3} more</small>}
+        </span>
       </div>
     );
   };

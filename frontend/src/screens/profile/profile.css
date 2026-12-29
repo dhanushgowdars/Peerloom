@@ -371,3 +371,7 @@
     width: 60%;
   }
 }
+.profile :is(h1, h2, h3, p, li),
+.profile-others :is(h3, dd) {
+  overflow-wrap: anywhere;
+}

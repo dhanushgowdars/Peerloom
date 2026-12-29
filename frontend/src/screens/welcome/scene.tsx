@@ -6,7 +6,8 @@ import { useMe } from "../../app/session";
 import { useAll, useData } from "../../lib/data";
 import { firstName } from "../../lib/names";
 import type { Member, Ref, Suggestions } from "../../types";
-import { Portrait, type Who } from "../../ui";
+import { Figure } from "../profile/figure";
+import type { Who } from "../../ui";
 import { groundOf } from "../../ui/portrait";
 
 export type Stander = {
@@ -41,17 +42,6 @@ export function Scene(props: {
   );
 }
 
-/** Someone without a drawing also stands here as a person, with their initials as the face. */
-export const Figure = ({ of }: { of: Who }) =>
-  of.portrait ? (
-    <Portrait of={of} size="fill" shape="bare" />
-  ) : (
-    <span className="welcome-figure">
-      <i />
-      <Portrait of={of} size="fill" shape="round" />
-    </span>
-  );
-
 /** The community that these steps are about: the one that was just joined, or the last one. */
 export function useHere() {
   const { space, spaces } = useSpaces();
@@ -61,10 +51,10 @@ export function useHere() {
     mine?.find((one) => one.id === query.get("in")) ??
     mine?.find((one) => one.id === space?.id) ??
     mine?.[0];
-  return found ? {
-        ...found,
-        name: found.name.replace(/^Sample: /, ""), // Every page of it says so already.
-        api: `/spaces/${found.id}`, links: linksFor(found.id) } : null;
+  if (!found) return null;
+  // Every page of a sample says so already.
+  const name = found.name.replace(/^Sample: /, "");
+  return { ...found, name, api: `/spaces/${found.id}`, links: linksFor(found.id) };
 }
 export type Here = NonNullable<ReturnType<typeof useHere>>;
 

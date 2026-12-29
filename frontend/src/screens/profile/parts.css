@@ -209,3 +209,26 @@
     gap: 16px;
   }
 }
+
+.profile-figure {
+  position: relative;
+  display: grid;
+  width: 100%;
+  align-content: start;
+  aspect-ratio: 5 / 4;
+  justify-items: center;
+}
+.profile-figure i {
+  position: absolute;
+  bottom: 0;
+  width: 88%;
+  height: 34%;
+  background: var(--cobalt);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.profile-figure .ui-portrait.is-fill {
+  width: 60%;
+  aspect-ratio: 1;
+  background: var(--paper);
+  border-radius: 50%;
+}
