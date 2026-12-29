@@ -402,6 +402,12 @@ def test_pages_and_a_pool_that_is_cut(
     zone(ana, "Asia/Kolkata")
     db.execute(
         text(
+            "UPDATE users SET time_zone = 'Asia/Dhaka' WHERE id IN (SELECT id FROM users"
+            " WHERE display_name = 'T' ORDER BY id LIMIT 7)"
+        )
+    )
+    db.execute(
+        text(
             "INSERT INTO learner_profiles (user_id, languages, country_code)"
             " SELECT id, CASE WHEN time_zone = 'Asia/Dhaka' THEN '[]'"
             ' ELSE \'[{"code": "kn", "comfort": "fluent"}]\' END::jsonb, \'BD\''
@@ -409,12 +415,6 @@ def test_pages_and_a_pool_that_is_cut(
         )
     )
     db.execute(text("UPDATE discovery_profiles SET show_languages = true, show_country = true"))
-    db.execute(
-        text(
-            "UPDATE users SET time_zone = 'Asia/Dhaka' WHERE id IN (SELECT id FROM users"
-            " WHERE display_name = 'T' ORDER BY id LIMIT 7)"
-        )
-    )
     db.commit()
     cut = ok(ana.get("/discover"))
     assert (len(cut["items"]), cut["pool_limited"]) == (10, True)

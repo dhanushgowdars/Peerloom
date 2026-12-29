@@ -179,6 +179,8 @@ The timed tests ran again alone, because names and blocks are part of those ques
 - **A request could be sent before the shared times had loaded**, and then had a time nobody was known to be free. The button now waits.
 - **A list on Connections could open below the screen**, because the picture above it grew after someone had pressed. What is below now waits for the picture.
 - **Accepting could slip in just after a block.** Both accounts are now locked first.
+- **A very long name made Discover scroll sideways on a phone.** The first CI run found it, after the headings had changed. It breaks now.
+- **A network test failed about one time in six.** It gave the people nearby a language that they should not have, because of the order of its own steps. The order is corrected, and it passed 24 times in a row.
 - **Two browser tests failed on Tuesday evenings only**, because they expected 18:30 when that was less than an hour away. The product was right. They now use the day after tomorrow, or check that the time is a shared one.
 
 ### Tests that changed

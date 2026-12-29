@@ -123,7 +123,7 @@ def test_modules_do_not_use_each_others_tables() -> None:
 
 
 def test_every_table_is_registered() -> None:
-    assert len(models.Base.metadata.tables) == 36
+    assert len(models.Base.metadata.tables) == 40
 
 
 def test_the_engine_knows_nothing_about_the_web_or_the_database() -> None:

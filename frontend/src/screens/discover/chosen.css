@@ -127,6 +127,7 @@
 }
 .discover-why {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a very long name breaks */
   gap: 16px;
   padding: 24px 4px 0;
 }
