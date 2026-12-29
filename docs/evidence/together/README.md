@@ -46,8 +46,9 @@ The rules put exactly these things first, so this confirms that they work as wri
 | 1 | not recorded | 376 ms. Failed. | 322 ms. Failed. |
 | 2, fewer objects built | about 10 | 315 ms. Failed. | 394 ms. Failed. |
 | 3, one short statement to store suggestions | about 4 | 265 ms. Passed. | 248 ms. Passed. |
+| 4, the same code again | about 3 | 213 ms. Passed. | 250 ms. Passed. |
 
-The code and the load both changed between runs, so this does not say how much each helped. In the last run, half of the requests took under 97 ms. The margin is small. The run in CI should decide.
+The code and the load both changed between runs, so this does not say how much each helped. In the last run, half of the requests took under 88 ms. The margin is small. The run in CI should decide.
 
 ## Where it is no better
 
