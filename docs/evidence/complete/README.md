@@ -183,3 +183,17 @@ Taken by [the script](../../../frontend/tests/gallery.mjs) from the built versio
 | Privacy and discovery | ![Privacy and discovery, on a computer](screenshots/settings-privacy-1440x900.webp) | ![Privacy and discovery, on a phone](screenshots/settings-privacy-390x844.webp) |
 | Delete account | ![Delete account, on a computer](screenshots/settings-delete-1440x900.webp) | ![Delete account, on a phone](screenshots/settings-delete-390x844.webp) |
 | An address for people who are signed in | ![An address for people who are signed in, on a computer](screenshots/missing-1440x900.webp) | ![An address for people who are signed in, on a phone](screenshots/missing-390x844.webp) |
+
+## Final refinements
+
+### What YouTube allows
+
+Read on 29 December 2026 on Google's own pages.
+
+| Rule | Source | What Peerloom does |
+| --- | --- | --- |
+| 100 searches a day for a project, counted apart. All other calls share 10,000 a day. Both begin again at midnight in California. | [Quota](https://developers.google.com/youtube/v3/determine_quota_cost) | At most 90 searches a day |
+| Details may be kept for 30 days, then they are read again or deleted | [Policies](https://developers.google.com/youtube/terms/developer-policies), III.E.4 | Both, with a margin |
+| Results may not be changed, or mixed with others and shown as YouTube's | Policies, III.C | Their own part of the page, in YouTube's order |
+| YouTube's icon stands beside its content, is at least 12 pixels high and links to YouTube | [Branding](https://developers.google.com/youtube/terms/branding-guidelines) | The official icon, unchanged |
+| A link to YouTube's terms, and a privacy policy that names Google's | Policies, III.A | The links are beside the search. **A privacy policy is still needed before a public release.** |

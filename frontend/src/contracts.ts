@@ -250,3 +250,43 @@ export type Guest = { scenario: ScenarioCode; space_id: string; expires_at: stri
 // POST /demo/answer {what: "request" | "swap" | "contact" | "session", id} → 204
 //   The invented person accepts, or confirms that the session took place.
 //   Label the button "Demo: let Chen answer". 403 not_a_guest for real accounts.
+
+// --- Videos that YouTube's own API found (D87, D88) -------------------------------------------
+// Nobody reviewed these. Never mix them with the checked lessons, never change their words or
+// order, and show /youtube.svg (at least 12px high, linked to YouTube) beside them.
+// GET /videos/search?q=&level=&kind=&language= → FoundVideos.  q: 2 to 80 characters.
+//   Always 200, also without a key or when today's searches are used up: `state` says so.
+//   Ask only when the person presses Search, never while they type.
+// GET /videos/ideas → {items: VideoIdea[]}  from my skills and goals. Never asks YouTube.
+// GET /videos/mine → {items: Video[]}  saved or finished
+// PUT /videos/{id}/mark {saved, finished} → Video.  Finishing one gives no XP.
+// GET, PUT S/sessions/{id}/videos {video_ids} → {items: Video[]}  at most 10
+export type VideoLevel = "beginner" | "intermediate" | "advanced";
+export type Video = {
+  id: string;
+  kind: "video" | "playlist";
+  url: string; // on www.youtube.com
+  // All null once YouTube's details had to be cleared after 30 days. Then link to `url` only.
+  title: string | null;
+  channel: string | null;
+  thumbnail_url: string | null; // on i.ytimg.com
+  published_at: string | null;
+  seconds: number | null;
+  videos_inside: number | null;
+  language: string | null; // only when the channel stated it
+  saved: boolean;
+  finished: boolean; // only what the person said
+};
+export type FoundVideos = {
+  state:
+    | "ok" // also when nothing was found
+    | "off" // this server has no key
+    | "used_up" // today's searches of the whole server are used up
+    | "wait" // this person, or all guests together, searched often enough for now
+    | "unavailable"; // YouTube did not answer
+  items: Video[]; // in the order of YouTube
+  read_at: string | null; // when YouTube was asked. Others may have searched the same before.
+  again_at: string | null; // with used_up and wait
+  search_url: string; // the same search on YouTube itself. Always works.
+};
+export type VideoIdea = { words: string; level: VideoLevel; because: string };

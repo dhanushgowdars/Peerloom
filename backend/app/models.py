@@ -20,6 +20,7 @@ from app.sessions.models import (
     SessionRequest,
     Swap,
 )
+from app.videos.models import SessionVideo, Video, VideoMark, VideoSearch
 
 __all__ = [
     "Availability",
@@ -52,11 +53,15 @@ __all__ = [
     "Seat",
     "SessionRequest",
     "SessionResource",
+    "SessionVideo",
     "Skill",
     "SkillLink",
     "Space",
     "Swap",
     "User",
     "UserSession",
+    "Video",
+    "VideoMark",
+    "VideoSearch",
     "XpEvent",
 ]

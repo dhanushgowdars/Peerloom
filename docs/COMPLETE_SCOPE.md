@@ -399,4 +399,30 @@ The owner accepted every recommended answer on 29 December 2026.
 | 6 | A public guest demo on the internet? | Decide after wave 4. Build it so that it can be hosted separately. |
 | 7 | May this environment open the resource sites to check the links? | Yes. The exact hosts will be asked for when needed. |
 
+## 19. Final refinements
+
+Approved by the owner on 29 December 2026, after looking at every screen. This is the last package before acceptance. It changes no matching rule, so the benchmarks are not run again. Nothing that was approved is removed.
+
+| Package | Owns |
+| --- | --- |
+| R1 YouTube in the API | `backend/app/videos`, its tests, settings, security policy |
+| R2 Blocks and names | `backend/app/network`, `accounts`, migration 0015, the screens about blocks, contacts and privacy |
+| R3 Resources and navigation | `frontend/src/screens/resources`, `session/resources.tsx`, `src/app` |
+| R4 Look and wording | Landing, guest, home, discovery, community, progress, sessions, `src/styles`, `src/ui` |
+
+| # | Criterion | Checked by |
+| --- | --- | --- |
+| C39 | Anyone signed in can search any subject by level, language and kind, and sees title, picture, channel, length and date as YouTube gives them | API, browser |
+| C40 | All 76 checked lessons and both paths are unchanged. What YouTube finds stands apart, names YouTube as its source and says that nobody reviewed it. | API, browser |
+| C41 | The key is only on the server. No answer, log, error or built file holds it. | API |
+| C42 | A repeated search asks YouTube once, also when two people ask at the same moment. The limits for a person, for guests and for the day hold. | API, concurrency |
+| C43 | Without a key, with the quota used up, or when YouTube fails, the lessons and a link to YouTube still work, and the page says why | API, browser |
+| C44 | No detail from YouTube is older than 30 days | API |
+| C45 | A found video can be saved, finished and attached to a session, only by people who may do so | API, browser |
+| C46 | A block made anywhere stops suggestions, contacts, requests, swaps and pairs everywhere. Shared communities and past sessions stay. | API |
+| C47 | In a pair, no answer, title, notice or past session holds the name of the other person's account | API |
+| C48 | Resources is one press away on a computer and on a phone, and the bar on a phone hides nothing | Browser |
+| C49 | The changed screens keep the design, waste less space, and use the approved words | Owner |
+| C50 | Requested, agreed, completed and unconfirmed sessions look different and say so in words. A person's own XP rank and their place on the board cannot be confused. | Browser, owner |
+
 Still yours, and separate from this plan: the Phase 4 walkthrough (4.5 and 4.6), merging pull request 5, and publishing the tag `m3-sessions`.

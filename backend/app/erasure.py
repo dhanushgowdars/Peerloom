@@ -14,6 +14,7 @@ from app.about.models import LearnerProfile
 from app.activity.models import LearningLog, Notification, XpEvent
 from app.network.models import Block, Contact, DiscoveryProfile, Report
 from app.resources.models import ResourceMark
+from app.videos.models import VideoMark
 
 # Discovery skills go with the discovery profile.
 OWNED = (
@@ -24,6 +25,7 @@ OWNED = (
     Block.blocker_id,
     Block.blocked_id,
     ResourceMark.user_id,
+    VideoMark.user_id,
     LearningLog.user_id,
     XpEvent.user_id,
     Notification.user_id,
