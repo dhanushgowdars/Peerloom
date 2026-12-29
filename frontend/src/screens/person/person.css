@@ -27,9 +27,12 @@
 }
 .person-hero > div:first-child {
   display: grid;
+  min-width: 0;
   align-self: center;
   gap: 12px;
   padding-bottom: clamp(22px, 3.2vw, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
 }
 .person-hero h1 {
   font-size: var(--t-show);
@@ -170,4 +173,10 @@
   .person-hero .person-act > * {
     flex: 1 1 100%;
   }
+}
+
+.person-gone {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
 }

@@ -7,7 +7,6 @@ import type { ContactKind, Discovery, PublicPerson, PublishedSkill } from "../..
 import { useData, useLists } from "../../lib/data";
 import { firstName, listOf, nameIn } from "../../lib/names";
 import {
-  EmptyState,
   ErrorState,
   type IconName,
   LinkButton,
@@ -19,6 +18,7 @@ import {
 import { Closed, Off } from "../discover/beyond";
 import { Duo } from "../discover/chosen";
 import { AskToConnect, ContactActions, useConnected } from "../discover/contacts";
+import { Gone } from "./gone";
 import { Facts, Hero } from "./hero";
 import { Safety } from "./safety";
 import { Skills } from "./skills";
@@ -65,12 +65,9 @@ export function OutsidePage({ id }: { id: string }) {
       );
     if (person.error.status === 404)
       return (
-        <EmptyState
-          title="This person cannot be seen now"
-          action={<LinkButton href={back}>Back to Discover</LinkButton>}
-        >
-          They may have switched discovery off, or are no longer here.
-        </EmptyState>
+        <Gone text="They may have switched discovery off, or are no longer here.">
+          <LinkButton href={back}>Back to Discover</LinkButton>
+        </Gone>
       );
     return <ErrorState error={person.error} retry={person.reload} />;
   }

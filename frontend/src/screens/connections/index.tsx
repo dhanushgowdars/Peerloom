@@ -194,6 +194,7 @@ function View({ space, lens }: { space: Place; lens: (typeof LENSES)[number] }) 
         ) : wide ? (
           <Flower
             allLines
+            past={lens.value === "completed"}
             label={label}
             me={user}
             petals={petals}
@@ -202,7 +203,7 @@ function View({ space, lens }: { space: Place; lens: (typeof LENSES)[number] }) 
             onChoose={choose}
           />
         ) : (
-          <Strip label={label} petals={petals} chosen={chosen.person.id} onChoose={choose} />
+          <Strip past={lens.value === "completed"} label={label} petals={petals} chosen={chosen.person.id} onChoose={choose} />
         )}
         {view === "picture" && wide && <Key petals={petals} />}
         {view === "picture" && wide && inside < total && (
@@ -348,6 +349,15 @@ function Detail({ friend, way, space }: { friend: Friend; way?: Way; space: Plac
 
 function Nobody({ lens, space }: { lens: LensName; space: Place }) {
   const links = useLinks();
+  if (space.ended && lens !== "completed")
+    return (
+      <EmptyState
+        title="This private space has ended"
+        action={<LinkButton href={links.sessions()}>See your past sessions</LinkButton>}
+      >
+        You can still read what is here.
+      </EmptyState>
+    );
   const [title, text, href, button] = {
     help_me: [
       "Nobody is joined to you yet",

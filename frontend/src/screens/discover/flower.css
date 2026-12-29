@@ -94,6 +94,14 @@
   text-decoration: none;
   width: max-content;
 }
+/* The whole name is beside the picture and in the table. */
+.discover-skill-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .discover-skill small {
   display: block;
   font-size: var(--t-xs);

@@ -85,7 +85,9 @@ function layout<T extends Standing>(petals: Petal<T>[], rings: number) {
       }),
     };
   });
-  return { placed, size: few ? 116 : rings > 1 ? 72 : 84 };
+  // Someone above me and someone below me make a tall picture, so large faces would meet the skills.
+  const tall = columns.filter(Boolean).length > 1 && steps < 2;
+  return { placed, size: few && !tall ? 116 : rings > 1 ? 72 : 84 };
 }
 
 /** The part of the plane that is used, so that a few people are not lost in an empty square. */
@@ -107,6 +109,8 @@ export function Flower<T extends Standing>(props: {
   onChoose: (key: string) => void;
   /** Draw a line to everyone, and not only to the one who is chosen. */
   allLines?: boolean;
+  /** Everything here has already taken place. */
+  past?: boolean;
   rings?: number;
   children?: ReactNode;
 }) {
@@ -217,9 +221,9 @@ export function Flower<T extends Standing>(props: {
       {placed.map((petal) => {
         const inside = (
           <>
-            {petal.way === "teach" && <small>You teach</small>}
+            {petal.way === "teach" && <small>{props.past ? "You taught" : "You teach"}</small>}
             {petal.way === "both" && <small>You both learn</small>}
-            {petal.name}
+            <span className="discover-skill-name">{petal.name}</span>
             {petal.note && <small>{petal.note}</small>}
           </>
         );
@@ -279,6 +283,7 @@ export function Strip<T extends Standing>(props: {
   petals: Petal<T>[];
   chosen?: string;
   onChoose: (key: string) => void;
+  past?: boolean;
 }) {
   const strip = useRef<HTMLDivElement>(null);
   // Whoever is chosen is in view, also when an address chose them.
@@ -296,7 +301,7 @@ export function Strip<T extends Standing>(props: {
         .map((petal, n) => (
           <div key={petal.key} className={`discover-bed is-${petal.way} is-${n % 3}`}>
             <span className={`discover-skill is-${petal.way}`}>
-              {petal.way === "teach" && "You teach "}
+              {petal.way === "teach" && (props.past ? "You taught " : "You teach ")}
               {petal.name}
               {petal.way === "both" && ", together"}
             </span>

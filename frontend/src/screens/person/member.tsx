@@ -17,6 +17,7 @@ import {
 } from "../../ui";
 import { fromSuggestions, givesOf, placeName } from "../discover/fit";
 import { Facts, Hero } from "./hero";
+import { Gone } from "./gone";
 import { History } from "./history";
 import { Manage } from "./manage";
 import { Safety } from "./safety";
@@ -26,7 +27,14 @@ import { Trace } from "./trace";
 type Profile = Member & { skills: HeldSkill[]; about?: About | null };
 
 export function MemberPage({ space, id }: { space: Place; id: string }) {
+  const links = useLinks();
   const person = useData<Profile>(`${space.api}/members/${id}`);
+  if (person.error?.status === 404 && !person.data)
+    return (
+      <Gone text="They may have left, or the address is not right.">
+        <LinkButton href={links.discover()}>See who fits you</LinkButton>
+      </Gone>
+    );
   return (
     <Show of={person}>
       {(data) =>
@@ -42,7 +50,9 @@ export function MemberPage({ space, id }: { space: Place; id: string }) {
 
 const roleOf = (space: Place, person: Member) =>
   space.isPair
-    ? "In a private space with you"
+    ? space.ended
+      ? "Your private space has ended"
+      : "In a private space with you"
     : `${person.role === "organiser" ? "Organiser" : "Member"} of ${placeName(space.name)}`;
 
 function Other({ space, person }: { space: Place; person: Profile }) {

@@ -38,6 +38,18 @@ export function Nobody(props: {
   const beyond = links.discover({ reach: "beyond" });
   if (data.hints.includes("add_skills_to_learn") && !skill && !space.isPair)
     return <Start space={space} mine={mine} />;
+  if (space.ended)
+    return (
+      <section className="discover-nobody">
+        <div>
+          <h2>This private space has ended</h2>
+          <p>You can still read what is here, and agree nothing new.</p>
+          <LinkButton look="ink" href={beyond}>
+            Look for someone else
+          </LinkButton>
+        </div>
+      </section>
+    );
   if (space.isPair)
     return (
       <section className="discover-nobody">
