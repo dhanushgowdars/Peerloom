@@ -36,7 +36,7 @@ def test_register_sign_out_and_sign_in(visitor: Visitor) -> None:
     body = asha.post("/auth/register", {**JOIN, "email": "  Asha@Example.com "}).json()
     assert body["user"]["email"] == "asha@example.com"
     asha.csrf = body["csrf_token"]
-    assert asha.get("/me").json() == body
+    assert asha.get("/me").json() == {**body, "guest": None}
 
     assert asha.post("/auth/sign-out").status_code == 204
     assert code_of(asha.get("/me")) == (401, "not_signed_in")
