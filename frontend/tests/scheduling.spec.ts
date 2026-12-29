@@ -196,15 +196,21 @@ test("a session, from asking with one press to what was learned", async ({ peopl
   const id = /sessions\/([0-9a-f-]+)/.exec(olu.page.url())?.[1];
   await fine(olu.page, "session-no-link");
 
-  // Only the teacher can add a link, and only to a known place for calls.
+  // Only the teacher can add a link. In a community any https address will do, and it is named.
   await mina.opens(`sessions/${id}`);
   await expect(mina.page.getByText(/Only Olu can add one\.$/)).toBeVisible();
   await olu.page.getByRole("button", { name: "Use a link of your own" }).click();
+  await olu.page.getByLabel("Link to the call").fill("http://calls.example.com/room");
+  await olu.press("Save the link");
+  await expect(olu.page.getByText("Use a full link that begins with https://")).toBeVisible();
   await olu.page.getByLabel("Link to the call").fill("https://calls.example.com/room");
   await olu.press("Save the link");
-  await expect(olu.page.getByText(/Use an https link from Jitsi/)).toBeVisible();
-  await olu.press("Make a Jitsi room");
   const join = olu.page.getByRole("link", { name: /^Join the call/ });
+  await expect(join).toHaveAttribute("href", "https://calls.example.com/room");
+  await expect(olu.page.getByText("On calls.example.com")).toBeVisible();
+  await olu.page.getByText("Change or remove the link").click();
+  await olu.page.locator("#call").getByRole("button", { name: "Remove" }).click();
+  await olu.press("Make a Jitsi room");
   await expect(join).toHaveAttribute("href", /^https:\/\/meet\.jit\.si\/Peerloom-[0-9a-f]{32}$/);
 
   // Both write the agenda at the same time. Nothing is lost without a word.

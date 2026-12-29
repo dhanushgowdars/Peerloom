@@ -185,7 +185,7 @@ test("someone who only teaches is led on from the empty page", async ({ enter })
   await visit(page, "find");
   await expect(page.getByRole("heading", { name: "What would you like to learn?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "See who you can help" })).toBeVisible();
-  await page.getByRole("link", { name: "Choose what to learn" }).click();
+  await page.getByRole("link", { name: "Choose something else" }).click();
   await expect(page).toHaveURL(/\/profile$/);
 });
 

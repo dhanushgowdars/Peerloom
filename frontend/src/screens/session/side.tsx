@@ -96,7 +96,7 @@ export function Call({ part }: { part: Part }) {
         </p>
       )}
       {host && (
-        <details className="side-more">
+        <details key={session.meeting_link} className="side-more">
           <summary>{call ? "Change or remove the link" : "Add a link"}</summary>
           <Form
             key={session.meeting_link}

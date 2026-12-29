@@ -22,7 +22,12 @@ type Entry = {
   running?: { stop: AbortController; done: Promise<void> };
 };
 
-const FRESH = 30_000;
+// Several parts of a page often read the same. After that it is read again whenever a page opens,
+// because other people act too. What is known is shown meanwhile.
+const FRESH = 500;
+const AWAY = 60_000;
+// Ages come from performance.now(), which goes on when the clock of the computer is changed.
+const NEVER = -Infinity;
 const WAITING: Shown = { loading: true };
 const IDLE: Shown = { loading: false };
 const entries = new Map<string, Entry>();
@@ -39,7 +44,7 @@ function refresh(entry: Entry): Promise<void> {
     (data) => {
       if (stop.signal.aborted) return;
       entry.running = undefined;
-      entry.at = Date.now();
+      entry.at = performance.now();
       show(entry, { data, loading: false });
     },
     (error) => {
@@ -67,7 +72,7 @@ function changed() {
 whenChanged(changed);
 addEventListener("focus", () => {
   for (const entry of entries.values())
-    if (entry.readers.size && Date.now() - entry.at > 2 * FRESH) void refresh(entry);
+    if (entry.readers.size && performance.now() - entry.at > AWAY) void refresh(entry);
 });
 
 /** Forget everything, because someone else may use this browser now. */
@@ -76,7 +81,7 @@ export function forgetAll(readAgain: boolean) {
     if (key === "/lists") continue;
     entry.running?.stop.abort();
     entry.running = undefined;
-    entry.at = 0;
+    entry.at = NEVER;
     if (entry.readers.size === 0) entries.delete(key);
     else {
       show(entry, WAITING);
@@ -110,12 +115,12 @@ function useEntry<T>(key: string | null, read: Entry["read"] | null): Loaded<T> 
       if (key === null || !read) return () => {};
       let entry = entries.get(key);
       if (!entry) {
-        entry = { shown: WAITING, read, readers: new Set(), at: 0 };
+        entry = { shown: WAITING, read, readers: new Set(), at: NEVER };
         entries.set(key, entry);
       }
       const mine = entry;
       mine.readers.add(reader);
-      if (!mine.running && Date.now() - mine.at > FRESH) void refresh(mine);
+      if (!mine.running && performance.now() - mine.at > FRESH) void refresh(mine);
       return () => {
         mine.readers.delete(reader);
         if (mine.readers.size === 0 && mine.running) {
@@ -123,7 +128,7 @@ function useEntry<T>(key: string | null, read: Entry["read"] | null): Loaded<T> 
           mine.running = undefined;
           // It was being read because it may have changed, so what is here cannot be trusted.
           mine.shown = WAITING;
-          mine.at = 0;
+          mine.at = NEVER;
         }
       };
     },
