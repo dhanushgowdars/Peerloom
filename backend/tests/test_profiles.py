@@ -252,3 +252,17 @@ def test_history_holds_no_contents(world: World, db: Session) -> None:
         "subject_id",
         "created_at",
     }
+
+
+def test_the_preferred_kind_of_partner(world: World) -> None:
+    path = f"{world.space}/me"
+    assert world.member.get(path).json()["preferred_relationship"] is None
+    limit = world.member.get(path).json()["weekly_limit"]
+    changed = world.member.patch(path, {"preferred_relationship": "together"}).json()
+    assert (changed["preferred_relationship"], changed["weekly_limit"]) == ("together", limit)
+    changed = world.member.patch(path, {"weekly_limit": 5}).json()
+    assert (changed["preferred_relationship"], changed["weekly_limit"]) == ("together", 5)
+    changed = world.member.patch(path, {"preferred_relationship": None}).json()
+    assert changed["preferred_relationship"] is None
+    for bad in ({"preferred_relationship": "friend"}, {"weekly_limit": None}, {"weekly_limit": 0}):
+        assert world.member.patch(path, bad).status_code == 422

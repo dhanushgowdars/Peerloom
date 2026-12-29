@@ -16,6 +16,7 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
 from app import cli, ratelimit, security
+from app.about import schemas as rules
 from app.accounts import service as accounts
 from app.accounts.models import Role
 from app.guests import service
@@ -245,7 +246,6 @@ def test_an_institution_is_only_ever_looked_up(visitor: Visitor, db: Session) ->
 
 
 def test_what_everyone_says_about_themselves_is_on_the_lists(visitor: Visitor, db: Session) -> None:
-    rules = pytest.importorskip("app.about.schemas", reason="needs wp/matching")
     for code in CODES:
         enter(visitor, code)
     names = [c.key for c in LearnerProfile.__table__.columns]

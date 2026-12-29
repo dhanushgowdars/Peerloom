@@ -161,6 +161,11 @@ def test_text_is_stored_and_returned_as_text(world: World, db: Session) -> None:
 # --- Protective headers -----------------------------------------------------------------
 
 
+def test_only_the_public_lists_may_be_stored(world: World) -> None:
+    assert world.member.get("/lists").headers["cache-control"] == "public, max-age=3600"
+    assert world.member.get("/skills").headers["cache-control"] == "no-store"
+
+
 def test_every_answer_has_protective_headers(world: World) -> None:
     for answer in (world.member.get("/me"), world.member.get("/nowhere")):
         headers = answer.headers

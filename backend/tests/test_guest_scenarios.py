@@ -178,8 +178,6 @@ def test_fellow_beginners_through_the_api(
     for relationship in ("together", "any"):
         path = f"{guest.ids['space']}/suggestions?relationship={relationship}"
         shown = guest.get(path).json()["items"]
-        if "relationship" not in shown[0]:
-            pytest.skip("needs wp/matching: suggestions?relationship=together")
         together = [item for item in shown if item["relationship"] == "together"]
         assert together[0]["person"]["id"] == guest.ids["partner"]
 

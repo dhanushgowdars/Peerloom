@@ -282,7 +282,7 @@ def get_membership(me: Self_) -> s.MembershipOut:
 
 @router.patch("/spaces/{space_id}/me", tags=["profile"])
 def update_membership(body: s.MembershipPatch, me: Self_, db: Db) -> s.MembershipOut:
-    service.update_membership(db, me, body.model_dump())
+    service.update_membership(db, me, body.model_dump(exclude_unset=True))
     return s.MembershipOut.model_validate(me)
 
 

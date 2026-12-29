@@ -114,14 +114,23 @@ class SpacesOut(Output):
     items: list[SpaceOut]
 
 
+Preference = Literal["mentor", "together", "exchange"]
+
+
 class MembershipOut(Output):
     id: uuid.UUID
     role: Role
     weekly_limit: int
+    preferred_relationship: Preference | None
 
 
 class MembershipPatch(Input):
-    weekly_limit: Annotated[int, Field(ge=1, le=20)]
+    """What is left out stays as it is."""
+
+    weekly_limit: Annotated[int, Field(ge=1, le=20)] = 1
+    preferred_relationship: Preference | None = Field(
+        None, description="The kind of partner to suggest first. Null for all kinds."
+    )
 
 
 class MemberOut(Output):

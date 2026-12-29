@@ -85,3 +85,14 @@ def test_the_service_will_not_start_with_demo_mode_in_production() -> None:
     )
     assert result.returncode != 0
     assert "Demo mode cannot be used in production" in result.stderr
+
+
+def test_every_module_can_be_the_first_to_load() -> None:
+    """Modules that need each other can work in one order only. Tests load them in another."""
+    names = ["app.main", "app.cli", "app.models"]
+    names += [f"app.{path.parent.name}.service" for path in BACKEND.glob("app/*/service.py")]
+    started = [
+        (name, subprocess.Popen([sys.executable, "-c", f"import {name}"], cwd=BACKEND))
+        for name in names
+    ]
+    assert [name for name, process in started if process.wait(timeout=60)] == []

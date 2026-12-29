@@ -69,7 +69,7 @@ def install_guards(app: FastAPI, settings: Settings) -> None:
         if settings.is_production:
             headers["Strict-Transport-Security"] = "max-age=31536000"
         if request.url.path.startswith("/api/"):
-            headers["Cache-Control"] = "no-store"
+            headers.setdefault("Cache-Control", "no-store")
             headers["Content-Security-Policy"] = API_POLICY
         elif request.url.path != "/docs":  # This local page loads its scripts from elsewhere.
             headers["Content-Security-Policy"] = PAGE_POLICY

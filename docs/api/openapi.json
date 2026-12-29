@@ -1,6 +1,112 @@
 {
   "components": {
     "schemas": {
+      "AboutOut": {
+        "description": "What someone lets members of their communities see about them. Self-reported.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "institution",
+          "department",
+          "semester",
+          "country_code",
+          "city",
+          "languages",
+          "interests",
+          "meeting_preference",
+          "time_zone"
+        ],
+        "title": "AboutOut",
+        "type": "object"
+      },
       "AcceptIn": {
         "additionalProperties": false,
         "properties": {
@@ -268,6 +374,14 @@
             "title": "I Teach",
             "type": "boolean"
           },
+          "kind": {
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "person_id": {
             "format": "uuid",
             "title": "Person Id",
@@ -292,7 +406,8 @@
           "person_id",
           "skill_id",
           "state",
-          "i_teach"
+          "i_teach",
+          "kind"
         ],
         "title": "ConnectionOut",
         "type": "object"
@@ -1496,6 +1611,93 @@
         "title": "Health",
         "type": "object"
       },
+      "InstitutionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "country_code"
+        ],
+        "title": "InstitutionIn",
+        "type": "object"
+      },
+      "InstitutionOut": {
+        "description": "People choose or add these themselves. Nobody checks who studies there.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "country_code"
+        ],
+        "title": "InstitutionOut",
+        "type": "object"
+      },
+      "InstitutionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstitutionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InstitutionsOut",
+        "type": "object"
+      },
       "InviteIn": {
         "additionalProperties": false,
         "properties": {
@@ -1625,6 +1827,298 @@
         "title": "LeaderboardOut",
         "type": "object"
       },
+      "LearnerProfileIn": {
+        "additionalProperties": false,
+        "description": "Replaces everything. A field that is left out is cleared.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Id"
+          },
+          "interests": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Languages you can learn in. Only what you enter here is ever used.",
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "description": "Suggest only people with a language in common",
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose, which is shown with your name",
+            "title": "Portrait"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "description": "Whether members of your communities can see this",
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "title": "LearnerProfileIn",
+        "type": "object"
+      },
+      "LearnerProfileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstitutionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interests": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Languages you can learn in. Only what you enter here is ever used.",
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "description": "Suggest only people with a language in common",
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose, which is shown with your name",
+            "title": "Portrait"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "description": "Whether members of your communities can see this",
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "institution"
+        ],
+        "title": "LearnerProfileOut",
+        "type": "object"
+      },
       "LearningPathOut": {
         "properties": {
           "path": {
@@ -1714,6 +2208,74 @@
           "target"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "ListsOut": {
+        "description": "The choices for a profile. They are the same for everyone.",
+        "properties": {
+          "countries": {
+            "description": "ISO 3166-1 alpha-2",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "interests": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "description": "ISO 639-1",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "portraits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Portraits",
+            "type": "array"
+          },
+          "study_styles": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Study Styles",
+            "type": "array"
+          },
+          "usual_times": {
+            "description": "Morning 6 to 12, afternoon 12 to 17, evening 17 to 22, night 22 to 24",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Usual Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "languages",
+          "countries",
+          "interests",
+          "study_styles",
+          "portraits",
+          "usual_times"
+        ],
+        "title": "ListsOut",
         "type": "object"
       },
       "LogEntryOut": {
@@ -1892,6 +2454,17 @@
       "MemberProfileOut": {
         "description": "What members may see about each other. Goals and free time are private.",
         "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AboutOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they hide it or entered nothing"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -1933,7 +2506,8 @@
           "display_name",
           "portrait",
           "role",
-          "skills"
+          "skills",
+          "about"
         ],
         "title": "MemberProfileOut",
         "type": "object"
@@ -1994,6 +2568,22 @@
             "title": "Id",
             "type": "string"
           },
+          "preferred_relationship": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mentor",
+                  "together",
+                  "exchange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Relationship"
+          },
           "role": {
             "enum": [
               "member",
@@ -2010,24 +2600,41 @@
         "required": [
           "id",
           "role",
-          "weekly_limit"
+          "weekly_limit",
+          "preferred_relationship"
         ],
         "title": "MembershipOut",
         "type": "object"
       },
       "MembershipPatch": {
         "additionalProperties": false,
+        "description": "What is left out stays as it is.",
         "properties": {
+          "preferred_relationship": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mentor",
+                  "together",
+                  "exchange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of partner to suggest first. Null for all kinds.",
+            "title": "Preferred Relationship"
+          },
           "weekly_limit": {
+            "default": 1,
             "maximum": 20.0,
             "minimum": 1.0,
             "title": "Weekly Limit",
             "type": "integer"
           }
         },
-        "required": [
-          "weekly_limit"
-        ],
         "title": "MembershipPatch",
         "type": "object"
       },
@@ -2270,6 +2877,24 @@
           "items"
         ],
         "title": "MySkillsOut",
+        "type": "object"
+      },
+      "Named": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Named",
         "type": "object"
       },
       "NewInviteOut": {
@@ -3208,7 +3833,18 @@
               "serves_goal",
               "shared_time",
               "can_swap",
-              "no_shared_time"
+              "no_shared_time",
+              "both_learning",
+              "same_level",
+              "near_level",
+              "same_target",
+              "shared_language",
+              "partly_shared_language",
+              "no_shared_language",
+              "language_not_listed",
+              "shared_interest",
+              "same_department",
+              "same_institution"
             ],
             "title": "Code",
             "type": "string"
@@ -3222,6 +3858,24 @@
             "title": "Goals",
             "type": "array"
           },
+          "interests": {
+            "default": [],
+            "description": "Codes of interests in common",
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Codes of languages in common",
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
           "levels": {
             "anyOf": [
               {
@@ -3231,7 +3885,7 @@
                 "type": "null"
               }
             ],
-            "description": "How many levels above you. Self-reported.",
+            "description": "How many levels above you. For `same_level` and `near_level`, their own level. Self-reported.",
             "title": "Levels"
           },
           "skills": {
@@ -3321,7 +3975,7 @@
                 "type": "null"
               }
             ],
-            "description": "For learners. Self-reported, and never lowers a level.",
+            "description": "For learners, and for both people who learn together. Self-reported, and never lowers a level.",
             "title": "New Level"
           },
           "note": {
@@ -3409,6 +4063,15 @@
             "title": "Reasons",
             "type": "array"
           },
+          "relationship": {
+            "description": "Ask a person with the same `kind` of request: teach, or together",
+            "enum": [
+              "mentor",
+              "together"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
           "session_id": {
             "anyOf": [
               {
@@ -3438,7 +4101,8 @@
           "person",
           "starts_at",
           "ends_at",
-          "time_changes"
+          "time_changes",
+          "relationship"
         ],
         "title": "ReplacementOut",
         "type": "object"
@@ -3541,8 +4205,17 @@
       },
       "RequestIn": {
         "additionalProperties": false,
-        "description": "Ask someone to teach you. They must be open to requests for this skill.",
+        "description": "Ask someone to teach you, or to learn a skill together with you.\n\nA teacher must be open to requests for the skill. To learn together, you must both be\nlearning it with `study_together` on. In a private pair it is enough that you both learn it.",
         "properties": {
+          "kind": {
+            "default": "teach",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "message": {
             "anyOf": [
               {
@@ -4064,7 +4737,7 @@
       },
       "SessionPatch": {
         "additionalProperties": false,
-        "description": "Agenda and notes can be changed by anyone taking part. The rest is for the teacher.",
+        "description": "Agenda and notes can be changed by anyone taking part. The rest is for the teacher or host.\n\nIn a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams.",
         "properties": {
           "agenda": {
             "anyOf": [
@@ -4558,6 +5231,30 @@
         "title": "SpacesOut",
         "type": "object"
       },
+      "Spoken": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "comfort": {
+            "enum": [
+              "conversational",
+              "comfortable",
+              "fluent"
+            ],
+            "title": "Comfort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "comfort"
+        ],
+        "title": "Spoken",
+        "type": "object"
+      },
       "SpokenIn": {
         "additionalProperties": false,
         "properties": {
@@ -4631,6 +5328,11 @@
       },
       "SuggestionOut": {
         "properties": {
+          "exchange": {
+            "description": "Each can teach the other a skill that they want, and both have room this week. Always false when no `relationship` was asked for.",
+            "title": "Exchange",
+            "type": "boolean"
+          },
           "person": {
             "$ref": "#/components/schemas/PersonRef"
           },
@@ -4645,6 +5347,15 @@
             "description": "They teach a related skill, not the one that is wanted",
             "title": "Related",
             "type": "boolean"
+          },
+          "relationship": {
+            "description": "`together` means that both are learning the skill, and nobody teaches",
+            "enum": [
+              "mentor",
+              "together"
+            ],
+            "title": "Relationship",
+            "type": "string"
           },
           "taught": {
             "$ref": "#/components/schemas/SkillRef"
@@ -4666,7 +5377,9 @@
           "taught",
           "related",
           "reasons",
-          "warnings"
+          "warnings",
+          "relationship",
+          "exchange"
         ],
         "title": "SuggestionOut",
         "type": "object"
@@ -4680,6 +5393,11 @@
             },
             "title": "Gaps",
             "type": "array"
+          },
+          "hidden_by_language": {
+            "description": "People left out because you asked for a language in common",
+            "title": "Hidden By Language",
+            "type": "integer"
           },
           "hints": {
             "items": {
@@ -4718,7 +5436,8 @@
           "gaps",
           "hints",
           "time_zone",
-          "rule_version"
+          "rule_version",
+          "hidden_by_language"
         ],
         "title": "SuggestionsOut",
         "type": "object"
@@ -6499,6 +7218,146 @@
         ]
       }
     },
+    "/api/v1/institutions": {
+      "get": {
+        "description": "At most ten. Nobody checks who studies where.",
+        "operationId": "find_institutions_api_v1_institutions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Find Institutions",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Add a missing one. If it is on the list already, that one is returned.",
+        "operationId": "add_institution_api_v1_institutions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstitutionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Add Institution",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/invites/accept": {
       "post": {
         "operationId": "accept_invite_api_v1_invites_accept_post",
@@ -6565,6 +7424,48 @@
         "summary": "Accept Invite",
         "tags": [
           "spaces"
+        ]
+      }
+    },
+    "/api/v1/lists": {
+      "get": {
+        "description": "Every fixed choice for a profile. It changes only with a new version.",
+        "operationId": "get_lists_api_v1_lists_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Lists",
+        "tags": [
+          "service"
         ]
       }
     },
@@ -7061,6 +7962,133 @@
           }
         },
         "summary": "Change Email",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/me/learner-profile": {
+      "get": {
+        "operationId": "get_learner_profile_api_v1_me_learner_profile_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Learner Profile",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "put": {
+        "description": "Replace all of it. Every field is optional, and one that is left out is cleared.",
+        "operationId": "replace_learner_profile_api_v1_me_learner_profile_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Replace Learner Profile",
         "tags": [
           "accounts"
         ]
@@ -10258,7 +11286,7 @@
         ]
       },
       "post": {
-        "description": "Ask someone to teach you at a time. It expires after 72 hours, or when that time comes.",
+        "description": "Ask someone to teach you, or to learn with you, at a time.\n\nIt expires after 72 hours, or when that time comes.",
         "operationId": "send_request_api_v1_spaces__space_id__requests_post",
         "parameters": [
           {
@@ -11970,7 +12998,7 @@
     },
     "/api/v1/spaces/{space_id}/suggestions": {
       "get": {
-        "description": "Who could help with one skill, or with everything on your learning list, and why.",
+        "description": "Who could help with one skill, or with everything on your learning list, and why.\n\nWith a `relationship`, the answer can also hold people who would learn a skill together with\nyou, and says which languages you share. `any` shows the kind that you prefer first.\nWithout it, only helpers are given.",
         "operationId": "get_suggestions_api_v1_spaces__space_id__suggestions_get",
         "parameters": [
           {
@@ -12010,6 +13038,28 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "relationship",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "any",
+                    "mentor",
+                    "together",
+                    "exchange"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationship"
             }
           },
           {

@@ -1,11 +1,10 @@
 import uuid
 from datetime import datetime
-from importlib import import_module
-from importlib.util import find_spec
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, StringConstraints, model_validator
 
+from app.about.schemas import LearnerProfileIn
 from app.accounts.schemas import SignedInOut
 from app.profiles.models import Direction
 from app.profiles.schemas import Level, Slot
@@ -52,9 +51,7 @@ class GuestAbout(Input):
     @model_validator(mode="after")
     def on_the_lists(self) -> Self:
         """The rules of app/about. Without them, a wrong code would break the guest's pages."""
-        if find_spec("app.about.schemas"):  # Until both are merged
-            rules: Any = import_module("app.about.schemas")
-            rules.LearnerProfileIn(**self.model_dump(exclude={"institution_name"}))
+        LearnerProfileIn(**self.model_dump(exclude={"institution_name"}))
         return self
 
 

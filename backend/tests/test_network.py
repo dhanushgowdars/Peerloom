@@ -849,7 +849,7 @@ def test_a_report_keeps_what_the_reporter_could_see(
 ) -> None:
     session = book(ana, ben, pair)
     path = f"{pair}/sessions/{session['id']}"
-    link = "https://bad.example/x"
+    link = "https://meet.jit.si/x"
     ok(ben.patch(path, {"version": session["version"], "agenda": "Rude", "meeting_link": link}))
     ok(ben.post(f"{pair}/me/skills", learn("Git")))
     ok(ana.post(f"{pair}/me/skills", teach("Git")))
