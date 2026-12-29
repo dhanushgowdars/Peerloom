@@ -1,6 +1,6 @@
 # Recommendation engine
 
-**Status:** version 1 is built and measured. **Update when:** a rule, weight or benchmark result changes.
+**Status:** version 1 for helpers is built and measured. Learning together (`t1`) and the combined list (`c1`) are built beside it. **Update when:** a rule, weight or benchmark result changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#6-recommendation-and-graph-methodology) holds the method, graph features, baselines and limits on what may be claimed. This document adds the engine's inputs and outputs, working definitions, and the benchmark procedure.
 
@@ -46,6 +46,91 @@ Each person appears once, for the wanted skill that scores best. Equal scores ar
 
 They are judgements, not measurements. What the learner is working towards matters most. A suitable level and a time to meet matter equally. Helping in return is a bonus and must stay the smallest, because exchange is optional. The final pass is strong enough that a helper with half a week filled falls behind a similar one who is free.
 
+## Learning together, version t1
+
+Written down on 29 December 2026, before its benchmark was first run. It is a separate kind of partner (D79). Nothing in version 1 changes.
+
+### Who is a partner
+
+Two people are partners for a skill when all of this is true. The answer is the same for both.
+
+- Both want the skill.
+- **Both** switched on "learn together" for it. It is off by default.
+- Their levels are at most one apart.
+- Neither has three study sessions in the next seven days.
+
+There is no step through related skills. In a private pair both people have already agreed to connect, so the switch is not needed.
+
+### Order of partners
+
+Compared one after another. There are no weights and no score.
+
+1. Language: one in common, then unknown, then none in common
+2. The same level, then one apart
+3. The skill serves an active goal of the person asking
+4. Shared time: two hours or more, then some, then none. Not entered counts as none.
+5. The same target
+6. Fewer study sessions in the next seven days
+7. Shared interests, counted up to three
+8. The same neutral hash as in version 1
+
+Each person appears once, for the skill that fits best.
+
+### Languages
+
+Only what someone entered as a spoken language counts. A name, country, browser or language **skill** never does.
+
+| Case | Shown | Order |
+| --- | --- | --- |
+| At least one language in which both are comfortable or fluent | `shared_language`, a reason | Counts as in common |
+| A language in common, but one of them only converses in it | `partly_shared_language`, a limit | Counts as in common |
+| Exactly one of them entered no language | `language_not_listed`, a limit | Helpers are not lowered |
+| Neither entered any | Nothing | Unchanged |
+| Both entered, none in common | `no_shared_language`, a limit | After everyone else |
+
+Someone who switches on "only people who share a language with me" sees only people with a language in common. The answer says how many others it left out. The switch does nothing until they enter a language of their own.
+
+## One list for both kinds, version c1
+
+Scores of different kinds are never compared. Helpers keep the order of version 1, and partners the order above. People with no language in common come after everyone else, and the same pattern is repeated among them.
+
+| Preferred kind | Pattern |
+| --- | --- |
+| None | Two helpers, then one partner, repeated |
+| Mentor | Helpers, then partners |
+| Together | Two partners, then one helper, repeated |
+| Exchange | True exchanges first, then as with no preference |
+
+- When nobody teaches a wanted skill, partners for it come before helpers for a related skill.
+- Someone who could be both appears once: as a helper if they teach the wanted skill itself, and otherwise as a partner.
+- A chosen kind shows only that kind.
+- **A true exchange** goes both ways on wanted skills themselves, and both people have room in their week. The reason `can_swap` alone promises less, because it also appears for related skills and when the person asking has a full week.
+
+`GET …/suggestions` without `relationship` uses version 1 alone.
+
+## Evaluation of t1 and c1
+
+Committed together with the rules, before the first official run.
+
+- **Spaces.** 1,000 small awkward spaces for the rules, and 200 each of 30, 60 and 120 people for who is shown first. Three in ten people are complete beginners, 70% switched on learning together, and 85% entered languages. These are invented proportions.
+- **Seeds.** `t1-official-` with the size and number. A small trial by a reviewer had been seen before the thresholds were chosen, and another trial with the seeds `t1-trial-` checked that the program runs. Neither uses the official seeds.
+- **A simulated week.** In random order, each person agrees one session with the first partner shown. Both then have one more study session.
+- **Baselines.** A random allowed partner, and a random one at the same level when there is one.
+- **The checker** in `benchmark/together/checker.py` works out the rules again and does not import the engine.
+
+| ID | Threshold |
+| --- | --- |
+| T1 | No partner who is not allowed, and the same answer for both people, in 1,000 spaces |
+| T2 | Every reason and limit confirmed by the checker |
+| T3 | Both results of version 1 reproduce byte for byte, and `test_workload.py` passes unchanged |
+| T4 | With no language entered, helpers keep the order of version 1 in every space |
+| T5 | Against random, with 60 and 120 people: "no common language" at most half as often, shared time at least 5 points more often, the same level at least 10 points more often |
+| T6 | The busiest tenth receives at most 2 points more of the first places than with random |
+| T7 | The 20 cases in `benchmark/together/cases.py` pass in the engine and through the API |
+| T8 | With 500 members, 95 of 100 suggestions take under 300 ms |
+
+It is never called accuracy. It cannot show that people get on, turn up or learn.
+
 ## Reasons
 
 Each reason is a code with data. The interface turns it into a sentence. A separate checker confirms every one against the snapshot.
@@ -60,6 +145,18 @@ Each reason is a code with data. The interface turns it into a sentence. A separ
 | `related_skill` | Teaches Sketch, related to Figma |
 | `no_shared_time` (warning) | No free time in common is listed. Also used when someone has not entered any. |
 
+With a `relationship`, these can appear as well:
+
+| Code | Example |
+| --- | --- |
+| `both_learning` | You are both learning Python |
+| `same_level`, `near_level` | You are both new to it. They are one level apart from you. |
+| `same_target` | You want to reach the same level |
+| `shared_language` | You both speak Kannada |
+| `partly_shared_language` (limit) | You could both manage in Hindi. For one of you it is conversational. |
+| `language_not_listed`, `no_shared_language` (limits) | Language not listed. No language in common. |
+| `shared_interest`, `same_department`, `same_institution` | Things in common. Only interests can change an order, and only between partners. |
+
 A reason never reveals private data beyond what the [permission table](PRODUCT_SPECIFICATION.md#permissions) allows.
 
 ## Replacements
@@ -73,6 +170,7 @@ Any change to eligibility, factors, weights, tie-breaking or spreading creates a
 | Version | Date | Change | Benchmark evidence |
 | --- | --- | --- | --- |
 | 1 | 2026-12-28 | First version | [Phase 2 evidence](evidence/phase-2/README.md). Passed criterion 2.7. |
+| t1 and c1 | 2026-12-29 | Learning together, and one list for both kinds. Version 1 is unchanged. | [Learning together](evidence/together/README.md) |
 
 ## What the first benchmark showed
 
