@@ -37,6 +37,8 @@ LIMITS: dict[str, tuple[int, timedelta]] = {
     # For one account. Contacts are counted from the contacts themselves, in app/network.
     "discovery_search": (60, timedelta(hours=1)),
     "discovery_view": (200, timedelta(days=1)),
+    # Also counts searches that were answered without YouTube. See app/videos/limits.py.
+    "video_search": (120, timedelta(hours=1)),
     "report": (10, timedelta(days=1)),
 }
 

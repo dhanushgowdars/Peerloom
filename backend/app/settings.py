@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Any, Literal, Self
 
-from pydantic import DirectoryPath, Field, model_validator
+from pydantic import DirectoryPath, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_DATABASE_URL = "postgresql+psycopg://peerloom:peerloom@localhost:5432/peerloom"
@@ -14,7 +14,12 @@ def _is_local(data: dict[str, Any]) -> bool:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="PEERLOOM_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="PEERLOOM_",
+        env_file=".env",
+        extra="ignore",
+        hide_input_in_errors=True,  # A message about one setting would show the others too.
+    )
 
     environment: Literal["local", "production"] = "local"
     database_url: str = LOCAL_DATABASE_URL
@@ -29,6 +34,11 @@ class Settings(BaseSettings):
     session_days: int = Field(default=14, ge=1, le=90)
     # The built interface, if this server should also send it. Set in the Docker image.
     web_dir: DirectoryPath | None = None
+    # For YouTube's official API. Without it, only the checked lessons and a link to YouTube
+    # work. See docs/YOUTUBE_SETUP.md.
+    youtube_api_key: SecretStr | None = None
+    # YouTube allows 100 a day for each project.
+    youtube_daily_searches: int = Field(default=90, ge=0, le=100)
     # Browser addresses that may send changes to the API.
     allowed_origins: list[str] = [
         "http://localhost:5173",
@@ -36,6 +46,12 @@ class Settings(BaseSettings):
         "http://localhost:8000",
         "http://127.0.0.1:8000",
     ]
+
+    @field_validator("youtube_api_key")
+    @classmethod
+    def empty_means_none(cls, key: SecretStr | None) -> SecretStr | None:
+        plain = key.get_secret_value().strip() if key else ""
+        return SecretStr(plain) if plain else None
 
     @property
     def is_production(self) -> bool:

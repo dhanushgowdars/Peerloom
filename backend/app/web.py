@@ -1,5 +1,6 @@
 """What every request passes through: size limit, origin check and protective headers."""
 
+import logging
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -13,8 +14,9 @@ from app.settings import Settings
 MAX_BODY = 100_000  # The largest valid request, a full week, is under 10,000 bytes.
 API_POLICY = "default-src 'none'; frame-ancestors 'none'"
 PAGE_POLICY = (
-    "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
-    "frame-ancestors 'none'"
+    # Pictures of videos come from YouTube's own address for them.
+    "default-src 'self'; img-src 'self' https://i.ytimg.com; object-src 'none'; base-uri 'none'; "
+    "form-action 'self'; frame-ancestors 'none'"
 )
 
 
@@ -38,7 +40,23 @@ class BodyLimit:
         await self.app(scope, read if scope["type"] == "http" else receive, send)
 
 
+class NoQueries(logging.Filter):
+    """Keep what people search for out of the server's list of requests."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                a.split("?")[0] if isinstance(a, str) and a.startswith("/") else a
+                for a in record.args
+            )
+        return True
+
+
+_no_queries = NoQueries()
+
+
 def install_guards(app: FastAPI, settings: Settings) -> None:
+    logging.getLogger("uvicorn.access").addFilter(_no_queries)
     # Added first, so that it is the innermost and its refusal gets the usual form.
     app.add_middleware(BodyLimit)
 

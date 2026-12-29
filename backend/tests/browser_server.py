@@ -10,14 +10,18 @@ from datetime import UTC, datetime, timedelta
 import uvicorn
 from alembic import command
 from fastapi import FastAPI
+from pydantic import SecretStr
 
 from app import clock, ratelimit
 from app.cli import alembic_config
 from app.main import create_app
+from app.videos import limits
+from app.videos.youtube import YouTube
 from seeds.resources import load_resources
 from seeds.sample import load_sample
 from seeds.skills import load_skills
 from tests.conftest import TEST_DATABASE_URL, create_database, make_settings
+from tests.fake_youtube import FakeYouTube
 
 PORT = int(os.environ.get("PEERLOOM_BROWSER_PORT", "8765"))
 
@@ -48,6 +52,11 @@ def build() -> FastAPI:
         ahead = timedelta(hours=hours)
 
     app = create_app(settings)
+    # Never the real YouTube. One test must not use up the searches of the others.
+    app.state.youtube = YouTube(SecretStr("test"), FakeYouTube())
+    limits.GUESTS_TOGETHER = 10_000
+    limits.use_up = lambda *_: None
+    limits.PAUSE = timedelta()
     with app.state.session_factory.begin() as session:
         load_skills(session)
         load_resources(session)

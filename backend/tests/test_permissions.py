@@ -13,7 +13,14 @@ from fastapi.testclient import TestClient
 
 from app import clock as app_clock
 from app.permissions import PERMISSIONS, Action
-from tests import routes_about, routes_activity, routes_guests, routes_network, routes_resources
+from tests import (
+    routes_about,
+    routes_activity,
+    routes_guests,
+    routes_network,
+    routes_resources,
+    routes_videos,
+)
 from tests.booking import AT, HOUR, ask, book, offers, ok, propose, when
 from tests.conftest import PASSWORD, Clock, Person, World, code_of, invite, join, skill
 
@@ -117,7 +124,14 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
     ),
 }
 # Each part of the product lists its own routes, so that they can be built side by side.
-PARTS = (routes_about, routes_activity, routes_guests, routes_network, routes_resources)
+PARTS = (
+    routes_about,
+    routes_activity,
+    routes_guests,
+    routes_network,
+    routes_resources,
+    routes_videos,
+)
 for part in PARTS:
     ROUTES |= part.SPACE_ROUTES
 # Routes outside a space: those that need an account, and those that do not.

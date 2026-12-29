@@ -15,6 +15,7 @@ from app.guests.scenarios import SCENARIOS, make_profile
 from app.ratelimit import by_address
 from app.schemas import PersonRef, TimeZone
 from app.settings import Settings
+from app.videos.service import tidy_quietly
 
 router = APIRouter(tags=["guests"])
 
@@ -73,6 +74,7 @@ def enter(
     """Enter as a guest, without an account. Everything is private, and is deleted afterwards."""
     # In its own transactions, before this request uses the database itself
     service.remove_expired(request.app.state.session_factory, service.REMOVED_AT_ONCE)
+    tidy_quietly(request.app.state.session_factory)
     token = request.cookies.get(settings.session_cookie)
     if token and (earlier := accounts.find_session_user(db, token)):
         if not earlier.is_sample:

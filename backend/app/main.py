@@ -23,6 +23,8 @@ from app.resources import routes as resources
 from app.schemas import ProblemOut
 from app.sessions import routes as sessions
 from app.settings import Settings, get_settings
+from app.videos import routes as videos
+from app.videos.youtube import YouTube
 from app.web import describe_errors, install_guards
 
 
@@ -51,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
+    key = settings.youtube_api_key
+    app.state.youtube = YouTube(key) if key else None
     install_error_handlers(app)
 
     install_guards(app, settings)
@@ -71,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(about.router)
     api.include_router(network.router)
     api.include_router(resources.router)
+    api.include_router(videos.router)
     api.include_router(activity.router)
     api.include_router(guests.router)
     app.include_router(api)

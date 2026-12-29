@@ -28,6 +28,7 @@ from app.network import service as network
 from app.readiness import check_database
 from app.resources.checking import check_all
 from app.settings import Settings, get_settings
+from app.videos.service import tidy
 from seeds.resources import RESOURCES, load_resources
 from seeds.sample import load_sample
 from seeds.skills import load_skills
@@ -55,7 +56,19 @@ def setup(settings: Settings) -> str:
     with transaction(settings) as session:
         load_skills(session)
         load_resources(session)
+    _tidy_videos(settings)
     return "The database is ready."
+
+
+def _tidy_videos(settings: Settings) -> None:
+    """Details from YouTube may be kept for 30 days only, also if nobody opens Peerloom."""
+    engine = make_engine(settings.database_url)
+    try:
+        with make_session_factory(engine)() as session:
+            tidy(session)
+            session.commit()
+    finally:
+        engine.dispose()
 
 
 def sample(settings: Settings) -> str:
@@ -68,7 +81,11 @@ def sample(settings: Settings) -> str:
 
 
 def clean_guests(settings: Settings) -> str:
-    """Remove every guest copy whose time is over. Entering guests also remove a few."""
+    """Remove every guest copy whose time is over, and details of videos that are too old.
+
+    Entering guests also remove a few. Run this every day on a server that few people visit.
+    """
+    _tidy_videos(settings)
     engine = make_engine(settings.database_url)
     try:
         count = remove_expired(make_session_factory(engine))
