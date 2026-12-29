@@ -325,6 +325,15 @@ def contact_facts(session: Session, id_: uuid.UUID) -> ContactFacts:
 
 
 def public_names(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[uuid.UUID, str]]:
-    """The public id and public name of those who are in search. Never an account name."""
-    query = select(DiscoveryProfile).where(DiscoveryProfile.user_id.in_(ids))
+    """The public id and public name of those who are in search. Never an account name.
+
+    Someone who switched discovery off and on again is left out if they have an older contact.
+    Otherwise a notice about that contact would show who the new public person is.
+    """
+    c, profile = Contact, DiscoveryProfile
+    older = select(c.id).where(
+        or_(c.sender_id == profile.user_id, c.recipient_id == profile.user_id),
+        c.created_at < profile.created_at,
+    )
+    query = select(profile).where(profile.user_id.in_(ids), ~older.exists())
     return {row.user_id: (row.public_id, row.public_name) for row in session.scalars(query)}

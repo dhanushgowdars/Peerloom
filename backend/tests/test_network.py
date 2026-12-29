@@ -973,3 +973,46 @@ def test_deleting_an_account_leaves_nothing_in_discovery(
     assert found(waiting) == []
     assert db.scalar(select(func.count()).select_from(User)) == 5
     assert db.scalar(select(func.count()).select_from(MemberSkill)) == 2  # Ben's and Cy's
+
+
+# --- Notifications ----------------------------------------------------------------------
+
+
+def notices(person: Person) -> list[tuple[str, str | None]]:
+    items = ok(person.get("/me/notifications"))["items"]
+    return [
+        (item["kind"], item["person"] and item["person"]["display_name"])
+        for item in items
+        if item["kind"].startswith("contact")
+    ]
+
+
+@pytest.mark.parametrize("guests", [False, True])
+def test_contacts_are_announced(ana: Person, ben: Person, db: Session, guests: bool) -> None:
+    if guests:
+        as_guests(db, ana, ben)
+    id_ = ok(contact(ana, ben))["id"]
+    assert (notices(ana), notices(ben)) == ([], [("contact_received", "Ana")])
+    ok(ben.post(f"/contacts/{id_}/accept"))
+    assert notices(ana) == [("contact_accepted", "Ben")]
+    outside = select(Event.type, Event.actor_id, Event.subject_id).where(
+        Event.type.startswith("contact."), Event.space_id.is_(None)
+    )
+    sent = ("contact.sent", user_id(db, ana), uuid.UUID(id_))
+    assert [tuple(row) for row in db.execute(outside)] == ([] if guests else [sent])
+
+
+def test_notices_after_the_other_person_deleted_the_account(ana: Person, ben: Person) -> None:
+    ok(contact(ana, ben))
+    assert ana.post("/me/delete", DELETE).status_code == 204
+    assert notices(ben) == []
+
+
+def test_an_old_notice_does_not_name_someone_who_came_back(
+    ana: Person, ben: Person, new_person: NewPerson
+) -> None:
+    ok(contact(ana, ben))
+    ana.delete("/me/discovery")
+    fixed_clock_forward()
+    opt_in(ana, "New identity", learn("SQL"))
+    assert notices(ben) == [("contact_received", None)]
