@@ -1,6 +1,7 @@
 // Pictures of a page at the five sizes that count. Start the API and Vite first (BUILDING.md).
 //
-//   node tests/shots.mjs <route> <folder> [--as demo|organiser|new|nobody] [--url http://…] [--full]
+//   node tests/shots.mjs <route> <folder> [--as guest|demo|organiser|new|nobody]
+//                       [--scenario beginner|mentor|exchange|two_beginners|international|helper] [--url http://…] [--full]
 //   node tests/shots.mjs S/progress /tmp/shots              the sample club, as Asha
 //   node tests/shots.mjs '#/register' /tmp/shots --as nobody
 //   node tests/shots.mjs /kit/ /tmp/shots --as nobody --full
@@ -25,6 +26,7 @@ const option = (name, fallback) => {
 };
 const url = option("--url", process.env.PEERLOOM_WEB ?? "http://localhost:5201");
 const as = option("--as", "demo");
+const scenario = option("--scenario", "beginner");
 const full = options.includes("--full");
 const [route = "S", folder = "shots"] = options.filter((one) => one !== "--full");
 mkdirSync(folder, { recursive: true });
@@ -50,6 +52,11 @@ if (as === "new")
     password: "correct horse battery",
     time_zone: "Asia/Kolkata",
   });
+else if (as === "guest")
+  await api(
+    "/auth/guest",
+    await api(`/demo/profile?scenario=${scenario}&variant=0&time_zone=Asia/Kolkata`),
+  );
 else if (as !== "nobody") await api("/auth/demo", { role: as === "organiser" ? as : "member" });
 if (as !== "nobody") space = (await api("/spaces")).items[0]?.id ?? "";
 const storageState = await first.storageState();
