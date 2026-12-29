@@ -5,7 +5,7 @@
 
 Everyone here is invented. This says nothing about whether real people learn more, or like the design.
 
-**Contents:** [Results](#results) · [Criteria](#acceptance-criteria) · [Speed](#speed) · [Guests](#isolation-of-guests) · [Not tested](#not-tested-and-known-limits) · [Work](#who-did-what) · [Changes to the API and database](#changes-to-the-api-and-database) · [Screens](#screens)
+**Contents:** [Results](#results) · [Criteria](#acceptance-criteria) · [Speed](#speed) · [Guests](#isolation-of-guests) · [Not tested](#not-tested-and-known-limits) · [Work](#who-did-what) · [Changes to the API and database](#changes-to-the-api-and-database) · [Final refinements](#final-refinements) · [Screens](#screens)
 
 ## Results
 
@@ -137,7 +137,64 @@ The coordinator owned the tables, migrations, API description, contracts and eve
 - **API:** 103 operations instead of 66. Every earlier one still works as described. See the [contract](../../API_CONTRACT.md#change-history) and the [exact description](../../api/openapi.json).
 - **Database:** migrations `0005` to `0013`. See the [database design](../../DATABASE_DESIGN.md).
 
+## Final refinements
+
+### What YouTube allows
+
+Read on 29 December 2026 on Google's own pages.
+
+| Rule | Source | What Peerloom does |
+| --- | --- | --- |
+| 100 searches a day for a project, counted apart. All other calls share 10,000 a day. Both begin again at midnight in California. | [Quota](https://developers.google.com/youtube/v3/determine_quota_cost) | At most 90 searches a day |
+| Details may be kept for 30 days, then they are read again or deleted | [Policies](https://developers.google.com/youtube/terms/developer-policies), III.E.4 | Both, with a margin |
+| Results may not be changed, or mixed with others and shown as YouTube's | Policies, III.C | Their own part of the page, in YouTube's order |
+| YouTube's icon stands beside its content, is at least 12 pixels high and links to YouTube | [Branding](https://developers.google.com/youtube/terms/branding-guidelines) | The official icon, unchanged |
+| A link to YouTube's terms, and a privacy policy that names Google's | Policies, III.A | The links are beside the search. **A privacy policy is still needed before a public release.** |
+
+### Criteria C39 to C50
+
+`test_…` without a file is in `backend/tests/test_videos.py`. The tests use a stand-in for YouTube. **No real call has been made.**
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| C39 | Passed with invented answers | `test_a_search_keeps_the_order_and_words_of_youtube`. Browser: "a search is made only when it is sent, and the address keeps it". |
+| C40 | Passed | `backend/tests/test_resources.py` still finds the 76 lessons and two paths. The search has tables, addresses and a part of the page of its own. |
+| C41 | Passed | `test_the_key_and_the_words_are_never_written_down`, `test_settings_hide_the_key`, `test_a_redirect_is_not_followed` |
+| C42 | Passed | `test_two_at_once_ask_once`, `test_ten_new_searches_a_day_for_a_person`, `test_guests_share_ten_and_each_has_three`, `test_the_whole_server_has_a_limit` |
+| C43 | Passed | `test_without_a_key`, `test_when_google_says_it_is_enough`. Browser: "without results the page says why, and the lessons and YouTube still work". |
+| C44 | Passed | `test_nothing_is_kept_for_30_days`. Nothing older than 28 days is shown. A server without visitors needs a daily command to clear it, in the [guide](../../YOUTUBE_SETUP.md#what-is-kept). |
+| C45 | Passed | `test_videos_of_a_session`. Browser: "a video is saved, finished, and added to a session where the other sees it". |
+| C46 | Passed | `test_a_block_works_everywhere` in `test_separate_names.py`, and the races in `test_network_races.py` |
+| C47 | Passed | `test_a_pair_never_shows_the_name_of_the_account` reads every address that a partner can, before and after a new name, leaving, a block and a deletion |
+| C48 | Passed | Browser: "the bar on a computer holds everything at every width", "the bar on a phone hides nothing" |
+| C49 | **For the owner** | The new [pictures](#screens). No sideways scrolling and no serious accessibility fault on twelve pages at five sizes. |
+| C50 | Passed. The look is for the owner. | Browser: "one word for each state, in the list, in the week and on its own page", "my XP rank and my place on the board are two different things" |
+
+The whole set, 1,776 backend and 107 browser tests, ran in CI on the pull request. Earlier numbers on this page belong to the commit named at the top. No ranking rule changed, so the benchmarks were not studied again. CI still repeats them.
+
+The timed tests ran again alone, because names and blocks are part of those questions: 10 passed. 95 of 100 suggestions for 500 members came within 172 ms, and 210 ms with every kind of partner. The limit is 300 ms.
+
+### Faults found on the way
+
+- **A request could be sent before the shared times had loaded**, and then had a time nobody was known to be free. The button now waits.
+- **A list on Connections could open below the screen**, because the picture above it grew after someone had pressed. What is below now waits for the picture.
+- **Accepting could slip in just after a block.** Both accounts are now locked first.
+- **Two browser tests failed on Tuesday evenings only**, because they expected 18:30 when that was less than an hour away. The product was right. They now use the day after tomorrow, or check that the time is a shared one.
+
+### Tests that changed
+
+Tests of approved decisions changed with them: blocks (D89), names in pairs (D90), and the approved words. The tests of separate places for blocks were replaced. No assertion was removed to make a test pass.
+
+### Limits that remain
+
+- The search needs a key and a first real try by the owner.
+- Reading the terms does not replace Google's own review, which a request for more quota would need.
+- Pairs from before D90, of people without a public name, still show the account name.
+- A place on the board says how many take part only when fewer than ten people are listed. The API gives no total.
+
 ## Screens
+
+Twelve pages were taken again after the [final refinements](#final-refinements): first page, guest entry, Home, Discover in its three forms, Sessions, the week, an agreed session, Progress, and Resources with and without a search. **The other pictures are older.** They still show the navigation without Resources, larger headings and a few earlier words.
 
 Taken by [the script](../../../frontend/tests/gallery.mjs) from the built version. It also looked at each page at 1534 × 729, 1366 × 768 and 360 × 800.
 
@@ -160,7 +217,7 @@ Taken by [the script](../../../frontend/tests/gallery.mjs) from the built versio
 | Discover | ![Discover, on a computer](screenshots/discover-1440x900.webp) | ![Discover, on a phone](screenshots/discover-390x844.webp) |
 | Discover, as a table | ![Discover, as a table, on a computer](screenshots/discover-table-1440x900.webp) | ![Discover, as a table, on a phone](screenshots/discover-table-390x844.webp) |
 | Discover, a swap | ![Discover, a swap, on a computer](screenshots/discover-swap-1440x900.webp) | ![Discover, a swap, on a phone](screenshots/discover-swap-390x844.webp) |
-| Beyond the community | ![Beyond the community, on a computer](screenshots/discover-beyond-1440x900.webp) | ![Beyond the community, on a phone](screenshots/discover-beyond-390x844.webp) |
+| Global discovery | ![Beyond the community, on a computer](screenshots/discover-beyond-1440x900.webp) | ![Beyond the community, on a phone](screenshots/discover-beyond-390x844.webp) |
 | A person | ![A person, on a computer](screenshots/person-1440x900.webp) | ![A person, on a phone](screenshots/person-390x844.webp) |
 | Connections | ![Connections, on a computer](screenshots/connections-1440x900.webp) | ![Connections, on a phone](screenshots/connections-390x844.webp) |
 | Agree a time | ![Agree a time, on a computer](screenshots/ask-teacher-1440x900.webp) | ![Agree a time, on a phone](screenshots/ask-teacher-390x844.webp) |
@@ -172,7 +229,8 @@ Taken by [the script](../../../frontend/tests/gallery.mjs) from the built versio
 | A session to confirm | ![A session to confirm, on a computer](screenshots/session-confirm-1440x900.webp) | ![A session to confirm, on a phone](screenshots/session-confirm-390x844.webp) |
 | A session that took place | ![A session that took place, on a computer](screenshots/session-done-1440x900.webp) | ![A session that took place, on a phone](screenshots/session-done-390x844.webp) |
 | Progress | ![Progress, on a computer](screenshots/progress-1440x900.webp) | ![Progress, on a phone](screenshots/progress-390x844.webp) |
-| Lessons and paths | ![Lessons and paths, on a computer](screenshots/resources-1440x900.webp) | ![Lessons and paths, on a phone](screenshots/resources-390x844.webp) |
+| Resources | ![Resources, on a computer](screenshots/resources-1440x900.webp) | ![Resources, on a phone](screenshots/resources-390x844.webp) |
+| A search. The results are invented. | ![A search, on a computer](screenshots/resources-search-1440x900.webp) | ![A search, on a phone](screenshots/resources-search-390x844.webp) |
 | Profile | ![Profile, on a computer](screenshots/profile-1440x900.webp) | ![Profile, on a phone](screenshots/profile-390x844.webp) |
 | Community | ![Community, on a computer](screenshots/community-1440x900.webp) | ![Community, on a phone](screenshots/community-390x844.webp) |
 | Skills wanted and offered | ![Skills wanted and offered, on a computer](screenshots/community-skills-1440x900.webp) | ![Skills wanted and offered, on a phone](screenshots/community-skills-390x844.webp) |
@@ -184,16 +242,3 @@ Taken by [the script](../../../frontend/tests/gallery.mjs) from the built versio
 | Delete account | ![Delete account, on a computer](screenshots/settings-delete-1440x900.webp) | ![Delete account, on a phone](screenshots/settings-delete-390x844.webp) |
 | An address for people who are signed in | ![An address for people who are signed in, on a computer](screenshots/missing-1440x900.webp) | ![An address for people who are signed in, on a phone](screenshots/missing-390x844.webp) |
 
-## Final refinements
-
-### What YouTube allows
-
-Read on 29 December 2026 on Google's own pages.
-
-| Rule | Source | What Peerloom does |
-| --- | --- | --- |
-| 100 searches a day for a project, counted apart. All other calls share 10,000 a day. Both begin again at midnight in California. | [Quota](https://developers.google.com/youtube/v3/determine_quota_cost) | At most 90 searches a day |
-| Details may be kept for 30 days, then they are read again or deleted | [Policies](https://developers.google.com/youtube/terms/developer-policies), III.E.4 | Both, with a margin |
-| Results may not be changed, or mixed with others and shown as YouTube's | Policies, III.C | Their own part of the page, in YouTube's order |
-| YouTube's icon stands beside its content, is at least 12 pixels high and links to YouTube | [Branding](https://developers.google.com/youtube/terms/branding-guidelines) | The official icon, unchanged |
-| A link to YouTube's terms, and a privacy policy that names Google's | Policies, III.A | The links are beside the search. **A privacy policy is still needed before a public release.** |
