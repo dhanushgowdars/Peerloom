@@ -251,7 +251,7 @@ test("lessons are saved and finished, and a path leads to someone to learn with"
 
   await page.getByRole("link", { name: /^Python from zero, together/ }).click();
   await expect(page.getByRole("heading", { name: "Python from zero, for two" })).toBeVisible();
-  await expect(page.getByText("You finished 1 of the 5 lessons.")).toBeVisible();
+  await expect(page.getByText("1 of 5 steps finished")).toBeVisible();
   await page.getByRole("radio", { name: "Git" }).click();
   await expect(page.getByRole("heading", { name: "Branches and merging" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agree a time with Lina" })).toHaveAttribute(
@@ -296,7 +296,7 @@ for (const width of [1366, 390])
     await expect(page.getByRole("heading", { name: "Achievements" })).toBeVisible();
     await accessible(page, "progress");
     await tara.opens("/resources");
-    await expect(page.getByRole("heading", { name: "All skills with lessons" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Checked by Peerloom" })).toBeVisible();
     await accessible(page, "resources");
     await tara.opens(`/resources?skill=${skill("Python")}`);
     await expect(page.getByRole("heading", { name: "Learn Python", level: 1 })).toBeVisible();

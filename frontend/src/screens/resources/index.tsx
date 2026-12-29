@@ -1,12 +1,11 @@
 import { useEffect, useRef } from "react";
-import { go, useRoute } from "../../app/routes";
+import { useRoute } from "../../app/routes";
 import { useLinks, useSpaces } from "../../app/space";
 import type { LearningPath, Resource } from "../../contracts";
 import { useData } from "../../lib/data";
 import { count, LEVELS } from "../../lib/names";
 import type { SkillRef } from "../../types";
 import {
-  Combobox,
   EmptyState,
   ErrorState,
   LinkButton,
@@ -16,12 +15,16 @@ import {
   Skeleton,
 } from "../../ui";
 import { useLearning } from "./facts";
-import { Lesson } from "./lesson";
 import { Paths } from "./paths";
+import { Saved } from "./saved";
+import { Ideas, Results, SearchPanel, Terms, useArrivalAtResults, useAsked } from "./search";
 import { SkillLessons } from "./skill";
 import "./resources.css";
 
-/** resources?skill=<id>, and resources?path=<code> for one of the two beginner paths. */
+/**
+ * resources?skill=<id>, resources?path=<code> for one of the two beginner paths, resources?view=saved,
+ * and resources?q=<words>&level=&kind=&language= for a search.
+ */
 export default function Resources() {
   const { query } = useRoute();
   const { space } = useSpaces();
@@ -90,37 +93,70 @@ export default function Resources() {
   );
 }
 
-function Overview(props: { items: Resource[]; paths: LearningPath[]; path: string | null }) {
-  const { items, paths, path } = props;
+type Whole = { items: Resource[]; paths: LearningPath[]; path: string | null };
+
+/** The address keeps the view and the search, so Back and reloading lead to the same page. */
+function Overview(props: Whole) {
+  const { items } = props;
   const links = useLinks();
-  const learning = useLearning();
-  const skills = new Map(items.map((one) => [one.skill.id, one.skill]));
-  for (const one of learning) skills.set(one.skill.id, one.skill);
-  const names = [...skills.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const saved = items.filter((one) => one.saved && !one.finished);
-  const finished = items.filter((one) => one.finished);
-  const own =
-    paths.find((one) => learning.some((held) => held.skill.id === one.skill.id))?.path ?? null;
-  const number = (id: string) => items.filter((one) => one.skill.id === id).length;
+  const asked = useAsked();
+  useArrivalAtResults(asked);
+  const saved = useRoute().query.get("view") === "saved";
+  const views = [
+    { name: "Find lessons", href: links.resources(), on: !saved },
+    { name: "Saved and finished", href: links.resources({ view: "saved" }), on: saved },
+  ];
   return (
     <>
       <PageHead
         title="Resources"
         aside={
-          <div className="resources-pick">
-            <Combobox
-              label="Lessons for a skill"
-              placeholder="Choose a skill"
-              value={null}
-              onChange={(one) => one && go(links.resources({ skill: one.value }))}
-              options={names.map((one) => ({ value: one.id, label: one.name }))}
-            />
-          </div>
+          <nav className="resources-views" aria-label="Resources">
+            {views.map((one) => (
+              <a key={one.name} href={one.href} aria-current={one.on ? "page" : undefined}>
+                {one.name}
+              </a>
+            ))}
+          </nav>
         }
-      >
-        Free lessons from other sites, and two paths to walk with someone.
-      </PageHead>
-      {learning.length > 0 && (
+      />
+      {saved ? (
+        <Saved items={items} />
+      ) : (
+        <>
+          <SearchPanel asked={asked} />
+          <Terms />
+          {asked.q ? (
+            <Results asked={asked} lessons={items} />
+          ) : (
+            <>
+              <Ideas />
+              <Library {...props} />
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+/** The lessons that Peerloom chose, by skill, and the two shared paths. */
+function Library({ items, paths, path }: Whole) {
+  const links = useLinks();
+  const learning = useLearning();
+  const mine = new Set(learning.map((one) => one.skill.id));
+  const names = [...new Map(items.map((one) => [one.skill.id, one.skill])).values()]
+    .filter((one) => !mine.has(one.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const own = paths.find((one) => mine.has(one.skill.id))?.path ?? null;
+  const number = (id: string) => items.filter((one) => one.skill.id === id).length;
+  return (
+    <>
+      <Section title="Checked by Peerloom">
+        <p className="soft resources-about">
+          {items.length} free lessons from other sites. We opened every link, and set the level by
+          hand.
+        </p>
         <ul className="resources-mine" aria-label="What you are learning">
           {learning.map((one) => (
             <li key={one.id}>
@@ -128,43 +164,28 @@ function Overview(props: { items: Resource[]; paths: LearningPath[]; path: strin
                 <b>{one.skill.name}</b>
                 <span>
                   {number(one.skill.id) ? count(number(one.skill.id), "lesson") : "No lesson yet"}
-                  {one.level != null && `. Your level: ${(LEVELS[one.level] ?? "").toLowerCase()}`}
                 </span>
+                <small>
+                  You are learning this
+                  {one.level != null && `. Your level: ${(LEVELS[one.level] ?? "").toLowerCase()}`}
+                </small>
               </a>
             </li>
           ))}
         </ul>
-      )}
-      <Paths items={paths} chosen={path ?? own} />
-      {saved.length > 0 && (
-        <Section title="Saved for later">
-          <ul>
-            {saved.map((one) => (
-              <Lesson key={one.id} of={one} skill />
-            ))}
-          </ul>
-        </Section>
-      )}
-      <Section title="All skills with lessons">
         <ul className="resources-skills">
-          {names
-            .filter((one) => number(one.id))
-            .map((one) => (
-              <li key={one.id}>
-                <a href={links.resources({ skill: one.id })}>
-                  <b>{one.name}</b> <span>{number(one.id)}</span>
-                </a>
-              </li>
-            ))}
+          {names.map((one) => (
+            <li key={one.id}>
+              <a href={links.resources({ skill: one.id })}>
+                <b>{one.name}</b> <span>{count(number(one.id), "lesson")}</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </Section>
-      {finished.length > 0 && (
-        <Section title="Finished">
-          <ul>
-            {finished.map((one) => (
-              <Lesson key={one.id} of={one} skill />
-            ))}
-          </ul>
+      {paths.length > 0 && (
+        <Section title="Shared paths">
+          <Paths items={paths} chosen={path ?? own} />
         </Section>
       )}
     </>

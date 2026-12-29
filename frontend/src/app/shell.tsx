@@ -20,6 +20,7 @@ import {
   say,
   Sheet,
   Skeleton,
+  useMedia,
   usePhone,
 } from "../ui";
 import { linksFor, type ScreenName, useRoute } from "./routes";
@@ -47,6 +48,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { screen } = useRoute();
   const links = useLinks();
   const phone = usePhone();
+  // On a tablet the last two are in the menu, so that the name of the community can be read.
+  const narrow = useMedia("(width < 960px)");
   const part = PART[screen] ?? screen;
   const w = waiting.data;
   const number = w ? w.to_answer + w.to_confirm + w.to_decide : 0;
@@ -62,6 +65,12 @@ export function Shell({ children }: { children: ReactNode }) {
     name: "Progress",
     icon: "progress",
     href: links.progress,
+  };
+  const resources: Tab = {
+    screen: "resources",
+    name: "Resources",
+    icon: "resources",
+    href: links.resources(),
   };
   // Without a community there are no sessions and no connections yet.
   const sessions: Tab[] = space
@@ -90,21 +99,28 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         {!phone && (
           <Nav
-            tabs={[home, discover, ...sessions, ...connections, progress]}
+            tabs={[
+              home,
+              discover,
+              ...sessions,
+              resources,
+              ...(narrow ? [] : [...connections, progress]),
+            ]}
             part={part}
             className="app-tabs"
           />
         )}
         <div className="app-bar-end">
           <Bell />
-          {!phone && <MeMenu />}
+          {!phone && <MeMenu more={narrow} />}
         </div>
       </header>
       <main className={`app-page page-${screen}`} tabIndex={-1}>
         {children}
       </main>
       {phone && (
-        <Nav tabs={[home, discover, ...sessions, progress]} part={part} className="app-dock">
+        // Five at most, so that the words stay readable at 360 pixels. The others are in "Me".
+        <Nav tabs={[home, discover, ...sessions, resources]} part={part} className="app-dock">
           <MeSheet part={part} />
         </Nav>
       )}
@@ -199,15 +215,26 @@ function Bell() {
 }
 
 type Place = { label: string; icon: IconName; href: string; screen: ScreenName };
-function usePlaces(): Place[] {
+/** The pages behind my portrait. With `more`, also those that have no room in the bar. */
+function usePlaces(more = false): Place[] {
   const { space } = useSpaces();
   const links = useLinks();
   const inSpace: Place[] = space
     ? [{ label: "Profile", icon: "person", href: links.profile, screen: "profile" }]
     : [];
+  const outside: Place[] = [
+    { label: "Progress", icon: "progress", href: links.progress, screen: "progress" },
+  ];
+  if (space)
+    outside.push({
+      label: "Connections",
+      icon: "links",
+      href: links.connections,
+      screen: "connections",
+    });
   return [
+    ...(more ? outside : []),
     ...inSpace,
-    { label: "Resources", icon: "resources", href: links.resources(), screen: "resources" },
     space && !space.isPair
       ? { label: "Community", icon: "people", href: links.community(), screen: "community" }
       : { label: "Communities", icon: "people", href: links.communities, screen: "switcher" },
@@ -215,12 +242,12 @@ function usePlaces(): Place[] {
   ];
 }
 
-function MeMenu() {
+function MeMenu({ more }: { more: boolean }) {
   const { user } = useMe();
   const { signOut } = useSession();
   const { busy, error, run } = useAction();
   const items: MenuItem[] = [
-    ...usePlaces().map(({ label, icon, href }) => ({ label, icon, href })),
+    ...usePlaces(more).map(({ label, icon, href }) => ({ label, icon, href })),
     "line",
     { label: "Sign out", icon: "out", act: () => void run(signOut), disabled: busy },
   ];
@@ -248,15 +275,10 @@ function MeMenu() {
 /** On a phone: everything that does not fit in the bar. */
 function MeSheet({ part }: { part: string }) {
   const { user } = useMe();
-  const { space } = useSpaces();
   const { signOut } = useSession();
-  const links = useLinks();
   const [open, setOpen] = useState(false);
   const { busy, error, run } = useAction();
-  const more: Place[] = space
-    ? [{ label: "Connections", icon: "links", href: links.connections, screen: "connections" }]
-    : [];
-  const places = [...more, ...usePlaces()];
+  const places = usePlaces(true);
   return (
     <>
       <button

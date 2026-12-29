@@ -18,7 +18,7 @@ import {
   Portrait,
   Select,
 } from "../../ui";
-import { KIND, useFinding, useLearning, useMark, useMyLanguages } from "./facts";
+import { KIND, toDate, useFinding, useLearning, useMark, useMyLanguages } from "./facts";
 import { Lesson } from "./lesson";
 
 export function SkillLessons(props: { skill: SkillRef; all: Resource[]; path?: LearningPath }) {
@@ -57,6 +57,11 @@ export function SkillLessons(props: { skill: SkillRef; all: Resource[]; path?: L
   const wanted = language || mine[0];
   if (wanted) asked.set("language", wanted);
   const search = useData<{ search_url: string | null }>(`/resources?${asked}`).data?.search_url;
+  const videos = links.resources({
+    q: skill.name,
+    level: level == null ? "" : ["beginner", "beginner", "intermediate", "advanced"][level],
+    language: mine[0],
+  });
   const checked = here.map((one) => one.checked_on).sort()[0];
   return (
     <>
@@ -69,11 +74,16 @@ export function SkillLessons(props: { skill: SkillRef; all: Resource[]; path?: L
         <EmptyState
           title={`No lesson for ${skill.name} yet`}
           action={
-            search && (
-              <LinkButton look="main" href={search} outside>
-                Search on YouTube
+            <Buttons>
+              <LinkButton look="main" icon="find" href={videos}>
+                Find videos here
               </LinkButton>
-            )
+              {search && (
+                <LinkButton look="soft" href={search} outside>
+                  Search on YouTube
+                </LinkButton>
+              )}
+            </Buttons>
           }
         >
           Search on YouTube, or learn it with someone here. Nobody checked the search results.
@@ -169,9 +179,14 @@ export function SkillLessons(props: { skill: SkillRef; all: Resource[]; path?: L
           <div>
             <h2>Nothing fits?</h2>
             <p>Search on YouTube. Nobody checked these results.</p>
-            <LinkButton look="soft" href={search} outside>
-              Search on YouTube
-            </LinkButton>
+            <Buttons>
+              <LinkButton look="soft" icon="find" href={videos}>
+                Find videos here
+              </LinkButton>
+              <LinkButton look="soft" href={search} outside>
+                Search on YouTube
+              </LinkButton>
+            </Buttons>
           </div>
         )}
       </div>
@@ -183,11 +198,6 @@ export function SkillLessons(props: { skill: SkillRef; all: Resource[]; path?: L
       )}
     </>
   );
-}
-
-function toDate(text: string) {
-  const [year = 0, month = 1, date = 1] = text.split("-").map(Number);
-  return { year, month, date };
 }
 
 function Next({ of, level, aim }: { of: Resource; level?: number; aim?: number | null }) {
@@ -202,7 +212,7 @@ function Next({ of, level, aim }: { of: Resource; level?: number; aim?: number |
       </p>
       <h2>{of.title}</h2>
       <p>
-        {of.publisher}. {KIND[of.kind]} in {languageName(of.language)}.
+        {of.publisher}. {KIND[of.kind][0]} in {languageName(of.language)}.
       </p>
       <Buttons>
         <LinkButton look="butter" href={of.url} outside>

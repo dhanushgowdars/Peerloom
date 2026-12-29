@@ -3,17 +3,65 @@ import type { LearnerProfile, Resource } from "../../contracts";
 import { put } from "../../lib/api";
 import { useAction } from "../../lib/action";
 import { useData } from "../../lib/data";
+import { LEVELS } from "../../lib/names";
 import type { MySkill, SkillRef } from "../../types";
-import { say } from "../../ui";
+import { type IconName, say } from "../../ui";
 
-export const KIND: Record<Resource["kind"], string> = {
-  video: "Video",
-  playlist: "Video series",
-  course: "Course",
-  article: "Article",
-  reference: "Reference",
-  exercises: "Exercises",
+export const KIND: Record<Resource["kind"], [string, IconName]> = {
+  video: ["Video", "video"],
+  playlist: ["Playlist", "playlist"],
+  course: ["Course", "school"],
+  article: ["Article", "article"],
+  reference: ["Reference", "resources"],
+  exercises: ["Exercises", "exercises"],
 };
+
+/** "Basics to Working" */
+export function levelRange({ level_from, level_to }: Resource) {
+  const [from, to] = [LEVELS[level_from] ?? "", LEVELS[level_to] ?? ""];
+  return from === to ? from : `${from} to ${to}`;
+}
+
+/** "2026-12-29", as a day without a time. */
+export function toDate(text: string) {
+  const [year = 0, month = 1, date = 1] = text.split("-").map(Number);
+  return { year, month, date };
+}
+
+/** The language for lessons that I chose in my profile. */
+export const useLessonLanguage = () =>
+  useData<LearnerProfile>("/me/learner-profile").data?.resource_language ?? "";
+
+// Words that say what someone wants, and not what it is about.
+const PLAIN = new Set(
+  "a an and basics beginner beginners course for from how i in introduction learn learning lesson lessons my of on or the to tutorial tutorials video videos what with".split(" "),
+);
+const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}+#]+/gu) ?? [];
+
+/**
+ * The checked lessons that fit what someone searched for: by skill or by title, those in a
+ * language I read first.
+ */
+export function matching(items: Resource[], asked: string, languages: string[]): Resource[] {
+  const said = ` ${words(asked).join(" ")} `;
+  const wanted = words(asked).filter((word) => !PLAIN.has(word));
+  if (!wanted.length) return [];
+  const inTitle = (one: Resource) => {
+    const title = new Set(words(one.title));
+    return wanted.filter((word) => title.has(word)).length;
+  };
+  const order = [...languages, "en"];
+  const rank = (one: Resource) => (order.indexOf(one.language) + 1 || order.length + 1) - 1;
+  return items
+    .filter(
+      (one) =>
+        said.includes(` ${words(one.skill.name).join(" ")} `) || inTitle(one) === wanted.length,
+    )
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) || inTitle(b) - inTitle(a) || a.level_from - b.level_from,
+    );
+}
 
 /** The languages someone reads in, the one they chose for lessons first. */
 export function useMyLanguages(): string[] {

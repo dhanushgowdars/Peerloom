@@ -139,6 +139,8 @@ export class Person {
 
   /** On the profile, where the skills are. */
   async addsGoal(text: string, skill: string) {
+    // A message stays while the pointer is on it, and could lie over the button.
+    await this.page.mouse.move(0, 0);
     await this.press("Add a goal");
     const dialog = this.page.getByRole("dialog", { name: "Add a goal" });
     await dialog.getByLabel("What do you want to be able to do?").fill(text);
