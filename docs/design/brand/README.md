@@ -1,73 +1,68 @@
-# Brand and design system
+# Design system
 
-**Status:** provisional (D67). **Update when:** a colour, typeface, thread or rule changes. The values are in `frontend/src/styles/base.css`.
+**Status:** built, and waits for the owner to accept it (C38). It follows concept A, "Portraits" (D74). **Update when:** a colour, typeface or rule changes. The values are in [`tokens.css`](../../../frontend/src/styles/tokens.css), and `/kit/` shows every part in every state during development.
+
+The rejected system, "Warp and weft", is in the history of this file and on the branch `design/peerloom-frontend`.
 
 ## Idea
 
-On a loom, one set of threads runs down and another runs across. Peerloom has two sets as well: what people teach, and what people want. Where they cross, someone can help. Everything visual follows from that, and nothing is a picture of cloth.
+Learning together is about people. So people are large, facts sit beside them, and each page has one strong field of colour for the one thing to do now.
 
-**Character:** approachable, precise and calm. It states facts, and lets people decide.
-
-**Mark:** two threads over two, in saffron and petrol, crossing in turn. The name is set in Podkova beside it. Below 860 pixels the mark stands alone inside a space.
+**Mark:** two circles that overlap, one blue and one dark. **Character:** warm, direct and plain.
 
 ## Colour
 
-| Name | Value | Means | Contrast on the ground |
-| --- | --- | --- | --- |
-| Ground | `#edf1f0` | The page | |
-| Cloth | `#ffffff` | What to act on now | |
-| Ink | `#14213d` | Text, and the main button | 14.0 to 1 |
-| Soft ink | `#47536e` | Supporting text | 6.8 to 1 |
-| Saffron | `#ef9a2d` | Offered. Areas only, with ink on it, because it is too light for text or lines. | 2.0 to 1 |
-| Saffron ink | `#7a4300` | Text about what is offered | 7.0 to 1 |
-| Petrol | `#1f7287` | Wanted | 4.8 to 1 |
-| Madder | `#ab2546` | Something ends or is lost. Never decoration. | 6.0 to 1 |
+| Name | Value | Means |
+| --- | --- | --- |
+| Paper | `#ffffff` | The page |
+| Ink | `#191431` | Text, what you give, and where you are |
+| Cobalt | `#2f49f5` | What you can do, and what comes to you |
+| Butter | `#ffd84d` | Time that you share, and now |
+| Blossom | `#ffccd8` | Someone waits for you |
+| Mint | `#c0ebd3` | It is done |
+| Sky | `#cfdfff` | No meaning. A ground for people. |
+| Danger | `#96111d` | Something ends or is deleted |
 
-A colour never carries a meaning alone. The word is always there.
-
-## Threads
-
-| Thread | Means |
-| --- | --- |
-| Dotted | Suggested |
-| Dashed | Asked |
-| Solid | Agreed |
-| Woven from both colours | Took place |
-| Dash and dot, lighter | Waiting for people to say, or never settled |
-| Cut, in madder | Cancelled, declined or withdrawn |
-
-The shape differs, so they can be told apart without colour.
+A colour never carries a meaning alone. The word or a sign is always there. axe checks the contrast of text on every page.
 
 ## Type
 
-| Use | Typeface | Why |
-| --- | --- | --- |
-| Headings | Podkova | A sturdy slab with some warmth |
-| Everything else, and numbers | Atkinson Hyperlegible Next | Made by the Braille Institute so that similar letters and numbers stay distinct. Times and codes matter here. |
+Mona Sans for everything, bundled under the SIL Open Font License. Headings are wider and tighter, never in capitals. Text is 16 pixels, second lines are 14.5, and 13 is only for marks and the bar on phones.
 
-Both are bundled, under the SIL Open Font License. Body text is 16 pixels, and nothing that must be read is below 14, except the labels inside the drawn loom and the bar on a phone.
+## People
 
-## People and spaces
-
-Each has a woven swatch, worked out from its identifier. It helps recognition, and says nothing about the person. "Former member" has a dashed outline instead (D68).
+A person has one of 24 drawings that they choose, or initials (D82). Nothing is uploaded or suggested. Invented people get drawings by number. Two drawings show religious dress, and a number never hands those out.
 
 ## Layout
 
-- Rows with thin dividers. A white panel only for the one thing to act on.
-- Corners of 4 and 6 pixels. A shadow only for what floats above the page.
-- One main button in view. The first suggestion has it, and the others are quiet.
-- At 860 pixels the side navigation becomes a bar with four places and a menu.
-- Fields and buttons are at least 44 pixels high.
+- Space and type before boxes. No rows of equal cards, no gradients.
+- Corners grow with the size of a thing. Only what floats has a shadow.
+- Below 960 pixels the main columns stack. Below 720 there is one column and a floating bar.
+- Fields and buttons are at least 44 pixels high on phones.
+
+## Connections
+
+The graph groups people around the skill that joins them. Badges mark shared free time and what someone wants from you. Where someone stands has no meaning, and the page says so. **List** and **Table** hold the same facts.
 
 ## Motion
 
-- The loom on the first page is drawn once, in under a second. Nothing else moves without an action.
-- Presses, dialogs and messages move for 140 to 240 milliseconds, to show what changed.
-- With reduced motion, nothing moves and nothing is missing.
+Movement answers a press, in under 300 milliseconds. With reduced motion, nothing moves and nothing is missing.
 
 ## Words
 
-- Name the action: "Ask Ben to teach me Figma", and then "Request sent".
+- Name the action: "Ask Yara", and then "Request sent".
 - Levels are always "by their own account". A related skill is always labelled.
 - An empty place says what to do next. An error says what happened, and keeps what was typed.
-- Never a score, and never "unreliable" or "inactive".
+- Never a score, a percentage, or a word such as "unreliable".
+
+## Sources and licences
+
+| Used | For | Licence |
+| --- | --- | --- |
+| [Radix](https://www.radix-ui.com) parts, the base of shadcn/ui | Dialogs, menus, tabs, switches, tooltips | MIT |
+| [cmdk](https://github.com/pacocoursey/cmdk) | Long lists with search | MIT |
+| [React DayPicker](https://daypicker.dev) | Month calendar | MIT |
+| [Open Peeps](https://www.openpeeps.com) by Pablo Stanley | Portraits | CC0 |
+| [Mona Sans](https://github.com/github/mona-sans) | All text | OFL 1.1 |
+
+Written guidance from Anthropic's Frontend Design, Taste Skill, Impeccable and Emil Kowalski's skills was read and followed by hand. No code from React Bits or Origin UI is in the product. Exact versions are in [package.json](../../../frontend/package.json).

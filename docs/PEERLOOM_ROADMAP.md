@@ -9,7 +9,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | Direction approved | 28 December 2026, by the project owner |
 | Completed | Phases 0 to 3. Phase 4 is built, except for the owner's own walkthrough. |
 | Current phase | Phase 4, awaiting the owner's walkthrough and approval |
-| Also in progress | Phase 5, authorised provisionally on its own branch (D66). The owner rejected its first design (D71). The owner chose [concept A](design/v2/README.md) (D74). |
+| Also built | Phase 5 with [concept A](design/v2/README.md) (D74), and the whole [complete scope](COMPLETE_SCOPE.md). Both wait for the owner. |
 | Complete scope | The [complete scope](COMPLETE_SCOPE.md) was approved on 29 December 2026 (D75). Where it differs from this roadmap, it wins. |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
@@ -348,6 +348,8 @@ Phase 4 delivers a plain, working interface. Phase 5 delivers the design. Neithe
 | How it works | Ranking rules, benchmark results and limits |
 
 ### Signature idea: links are threads
+
+Ended by D71 and D74. The [design system](design/brand/README.md) describes what is built. The rest of this part is the original plan.
 
 | State | Thread |
 | --- | --- |

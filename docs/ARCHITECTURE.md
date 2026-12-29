@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** every backend module is built, in [`backend/`](../backend/README.md). A plain interface is in `frontend/`, and its design comes in Phase 5. **Update when:** a module, dependency or runtime component changes.
+**Status:** every backend module is built, in [`backend/`](../backend/README.md). The interface is in `frontend/`. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -60,7 +60,7 @@ These are working choices. Exact versions are chosen and pinned when a phase sta
 | Lint, format, types | Ruff, mypy | 1 |
 | Tests | See [testing strategy](TESTING_STRATEGY.md) | 1 onwards |
 | Interface | React, Vite, TypeScript | 4 |
-| Styling | Tailwind CSS, when the design is chosen | 5 |
+| Styling | Plain CSS with [tokens](../frontend/src/styles/tokens.css), and Radix parts | 5 |
 
 ## Changes from this design
 
@@ -76,7 +76,7 @@ Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
 
 ## The interface
 
-- `frontend/` is one React application without a router, state or component library. `src/api.ts` is the only file that talks to the API.
+- `frontend/` is one React application without a router or state library. `src/lib/api.ts` is the only file that talks to the API. Each page is its own file, loaded when it is opened.
 - The Docker image builds it, and the API sends it from the same address. No other server, cookie rule or cross-origin setting is needed.
 - It may load nothing from another site. The browser enforces this, and so do the tests.
 

@@ -1,6 +1,6 @@
 # Design
 
-Visual research, brand work, prototypes and approvals for [Phase 5](../FRONTEND_ROADMAP.md). The first design was rejected (D71). The [second round](v2/README.md) is the current work.
+Visual research, brand work, prototypes and approvals for [Phase 5](../FRONTEND_ROADMAP.md). The first design was rejected (D71). The owner chose concept A in the [second round](v2/README.md) (D74), and the [design system](brand/README.md) describes what was built.
 
 ## Structure
 
@@ -19,7 +19,8 @@ Created as each stage begins:
 
 | Date | Stage | What was approved | Commit |
 | --- | --- | --- | --- |
-| None yet | | | |
+| 29 December 2026 | 5a and 5b | Concept A, with the table and the week of B (D74) | `30e9974` |
+| Not yet | 5c | The finished screens (C38) | |
 
 ## Rules
 

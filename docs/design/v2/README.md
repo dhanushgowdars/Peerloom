@@ -1,6 +1,6 @@
 # Second design round: reference board and two concepts
 
-The owner rejected "Warp and weft" on 29 December 2026 (D71): basic, dated and not polished enough. This round starts again with a different visual direction. **The owner chose A on 29 December 2026, with the table and the week of B (D74).** The 22 screens in `frontend/src` keep the old look until the [complete scope](../../COMPLETE_SCOPE.md) is approved.
+The owner rejected "Warp and weft" on 29 December 2026 (D71): basic, dated and not polished enough. This round starts again with a different visual direction. **The owner chose A on 29 December 2026, with the table and the week of B (D74).** It is now [built](../brand/README.md) for every screen.
 
 - [Open the concepts](#open-the-concepts)
 - [Reference board](#reference-board)

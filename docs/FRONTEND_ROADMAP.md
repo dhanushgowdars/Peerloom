@@ -1,6 +1,6 @@
 # Frontend roadmap
 
-**Status:** all four stages were built, and the owner rejected the visual design (D71). Stages 5a and 5b are repeated in the [second round](design/v2/README.md), where the owner chose concept A (D74). Results: [evidence](evidence/phase-5/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
+**Status:** the first design was built and rejected (D71). The owner chose concept A in the [second round](design/v2/README.md) (D74). It is built for every page, and waits for the owner (C38). Results: [evidence](evidence/complete/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
 
 The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thread concept, graph behaviour and quality bar, and [Phase 5](PEERLOOM_ROADMAP.md#phase-5-premium-frontend) holds the acceptance criteria. This document sets out how the premium design work is done.
 
@@ -11,7 +11,7 @@ Phase 4 delivered a plain working interface with no visual design, so that desig
 | Ready | Where |
 | --- | --- |
 | A frozen API with an exact description | [Contract](API_CONTRACT.md) |
-| Code that handles tokens, repeats and refusals | `frontend/src/api.ts`, which can be kept |
+| Code that handles tokens, repeats and refusals | `frontend/src/lib/api.ts` |
 | Browser journeys that must keep passing | `frontend/tests/` |
 | Wording for reasons, gaps, states and permanent actions | The map, and the plain pages |
 | 81 kB of compressed code, of the 200 kB allowed by criterion 5.7 | Almost all of it is React |
