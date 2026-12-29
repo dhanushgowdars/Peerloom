@@ -9,7 +9,12 @@ import type { Ref, Request, Session, Suggestion } from "../../types";
 import { Button, LinkButton, Portrait, Refused, say } from "../../ui";
 import { askFor, isOver, othersIn } from "./facts";
 
-function Step(props: { who?: Ref; title: string; text: string; action: ReactNode }) {
+function Step(props: {
+  who?: Ref;
+  title: string;
+  text: string;
+  action: ReactNode;
+}) {
   return (
     <section className="home-guide" aria-label="Your next step in the demo">
       {props.who && <Portrait of={props.who} size="m" />}
@@ -22,7 +27,15 @@ function Step(props: { who?: Ref; title: string; text: string; action: ReactNode
   );
 }
 
-function LetAnswer({ what, id, name }: { what: string; id: string; name: string }) {
+function LetAnswer({
+  what,
+  id,
+  name,
+}: {
+  what: string;
+  id: string;
+  name: string;
+}) {
   const { busy, error, run } = useAction();
   return (
     <div>
@@ -32,7 +45,11 @@ function LetAnswer({ what, id, name }: { what: string; id: string; name: string 
         onClick={() =>
           void run(async () => {
             await post("/demo/answer", { what, id });
-            say(what === "session" ? `${name} confirmed it too.` : `${name} accepted.`);
+            say(
+              what === "session"
+                ? `${name} confirmed it too.`
+                : `${name} accepted.`,
+            );
           })
         }
       >
@@ -55,7 +72,8 @@ export function Guide(props: {
   const me = space.my_membership_id;
   if (!guest) return null;
   const half = props.past.find(
-    (one) => one.status === "confirmed" && isOver(one) && one.my_reflection?.happened,
+    (one) =>
+      one.status === "confirmed" && isOver(one) && one.my_reflection?.happened,
   );
   if (half) {
     const others = othersIn(half, me);
@@ -69,7 +87,9 @@ export function Guide(props: {
       />
     );
   }
-  const sent = props.requests.find((one) => one.status === "pending" && one.sender.id === me);
+  const sent = props.requests.find(
+    (one) => one.status === "pending" && one.sender.id === me,
+  );
   if (sent) {
     const name = firstName(sent.recipient.display_name);
     return (
@@ -88,7 +108,12 @@ export function Guide(props: {
     );
   }
   const { best } = props;
-  if (!best || props.coming.some((one) => othersIn(one, me).some((p) => p.id === best.person.id)))
+  if (
+    !best ||
+    props.coming.some((one) =>
+      othersIn(one, me).some((p) => p.id === best.person.id),
+    )
+  )
     return null;
   const name = firstName(best.person.display_name);
   return (

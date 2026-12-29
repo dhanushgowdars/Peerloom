@@ -3,12 +3,20 @@ import { useMe } from "../../app/session";
 import { useLinks } from "../../app/space";
 import { firstName } from "../../lib/names";
 import type { Suggestion } from "../../types";
-import { Exchange, fitTitle, LinkButton, Portrait, Reasons, When } from "../../ui";
+import {
+  Exchange,
+  fitTitle,
+  LinkButton,
+  Portrait,
+  Reasons,
+  When,
+} from "../../ui";
 import { askFor, nextShared, swapSkill } from "./facts";
 
 /** One fact that helps to choose, in the order in which it helps. */
 function fact(one: Suggestion) {
-  const has = (code: string) => one.reasons.find((reason) => reason.code === code);
+  const has = (code: string) =>
+    one.reasons.find((reason) => reason.code === code);
   const swap = swapSkill(one);
   if (has("shared_time")) return "Free when you are";
   if (swap) return `Wants ${swap.name}`;
@@ -71,23 +79,30 @@ export function People({ items, zone }: { items: Suggestion[]; zone: string }) {
   return (
     <div className={`home-people has-${Math.min(rest.length, 4)}`}>
       <Fit one={first} zone={zone} />
-      {rest.length > 0 && <ul>
-        {rest.slice(0, 4).map((one) => (
-          <li key={one.person.id}>
-            <a href={links.person(one.person.id)}>
-              <Portrait of={one.person} size="fill" />
-              <b>{firstName(one.person.display_name)}</b>
-              <span>
-                {one.relationship === "together" ? "Learns" : "Teaches"} {one.taught.name}
-                {one.relationship === "together" && " too"}
-              </span>
-              <small>{fact(one)}</small>
-            </a>
-          </li>
-        ))}
-      </ul>}
+      {rest.length > 0 && (
+        <ul>
+          {rest.slice(0, 4).map((one) => (
+            <li key={one.person.id}>
+              <a href={links.person(one.person.id)}>
+                <Portrait of={one.person} size="fill" />
+                <b>{firstName(one.person.display_name)}</b>
+                <span>
+                  {one.relationship === "together" ? "Learns" : "Teaches"}{" "}
+                  {one.taught.name}
+                  {one.relationship === "together" && " too"}
+                </span>
+                <small>{fact(one)}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {rest.length === 0 && (
-        <Reasons reasons={first.reasons} warnings={first.warnings} name={first.person.display_name} />
+        <Reasons
+          reasons={first.reasons}
+          warnings={first.warnings}
+          name={first.person.display_name}
+        />
       )}
     </div>
   );

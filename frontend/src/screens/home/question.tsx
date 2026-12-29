@@ -16,7 +16,13 @@ export type Question =
   | { is: "confirm" | "keep"; key: string; session: Session }
   | { is: "contact"; key: string; contact: Contact };
 
-type Answer = { label: string; path: string; body?: unknown; said: string; then?: (a: never) => void };
+type Answer = {
+  label: string;
+  path: string;
+  body?: unknown;
+  said: string;
+  then?: (a: never) => void;
+};
 
 function Ask(props: {
   title: string;
@@ -66,7 +72,13 @@ function Ask(props: {
   );
 }
 
-export function QuestionField({ ask, answered }: { ask: Question; answered: () => void }) {
+export function QuestionField({
+  ask,
+  answered,
+}: {
+  ask: Question;
+  answered: () => void;
+}) {
   const space = useSpace();
   const links = useLinks();
   const { user } = useMe();
@@ -102,16 +114,24 @@ export function QuestionField({ ask, answered }: { ask: Question; answered: () =
               ? "Accepted. Both sessions are booked."
               : "Accepted. The session is booked.",
           },
-          { label: "Decline", path: `${path}/decline`, said: `Declined. ${name} is told.` },
+          {
+            label: "Decline",
+            path: `${path}/decline`,
+            said: `Declined. ${name} is told.`,
+          },
         ]}
-        more={{ label: "Suggest another time", href: links.sessions({ show: "requests" }) }}
+        more={{
+          label: "Suggest another time",
+          href: links.sessions({ show: "requests" }),
+        }}
       >
         {message && <blockquote>{message}</blockquote>}
         {ask.halves.map((half) => (
           <p key={half.id} className="home-ask-when">
             {one.swap_id && (
               <span>
-                {half.teacher_id === me ? "You teach" : "You learn"} {half.skill.name}
+                {half.teacher_id === me ? "You teach" : "You learn"}{" "}
+                {half.skill.name}
               </span>
             )}
             <When from={half.starts_at} to={half.ends_at} zone={zone} />
@@ -141,7 +161,8 @@ export function QuestionField({ ask, answered }: { ask: Question; answered: () =
             label: "Accept",
             path: `/contacts/${contact.id}/accept`,
             said: `Accepted. This page is only for you and ${name}.`,
-            then: (made: Contact) => made.space_id && go(linksFor(made.space_id).home),
+            then: (made: Contact) =>
+              made.space_id && go(linksFor(made.space_id).home),
           },
           {
             label: "Decline",
@@ -153,12 +174,15 @@ export function QuestionField({ ask, answered }: { ask: Question; answered: () =
         more={
           person.id === contact.id
             ? undefined
-            : { label: `Look at what ${name} shows`, href: links.found(person.id) }
+            : {
+                label: `Look at what ${name} shows`,
+                href: links.found(person.id),
+              }
         }
       >
         <p>
-          {name} is not in your communities. If you accept, the two of you get a private place to
-          agree a time.
+          {name} is not in your communities. If you accept, the two of you get a
+          private place to agree a time.
         </p>
         <p className="home-ask-when">
           Open until <When from={contact.expires_at} zone={zone} />
@@ -178,9 +202,16 @@ export function QuestionField({ ask, answered }: { ask: Question; answered: () =
         who={others[0]}
         answered={answered}
         answers={[
-          { label: "Keep it", path: `${path}/keep`, said: "Kept. The session stays as you agreed it." },
+          {
+            label: "Keep it",
+            path: `${path}/keep`,
+            said: "Kept. The session stays as you agreed it.",
+          },
         ]}
-        more={{ label: "Look at it, or cancel it", href: links.session(session.id) }}
+        more={{
+          label: "Look at it, or cancel it",
+          href: links.session(session.id),
+        }}
       >
         <p>The other half of this swap was cancelled.</p>
         <p className="home-ask-when">
@@ -208,7 +239,9 @@ export function QuestionField({ ask, answered }: { ask: Question; answered: () =
         },
       ]}
       more={{
-        label: session.i_teach ? "Answer with a note" : "Answer with a note or a new level",
+        label: session.i_teach
+          ? "Answer with a note"
+          : "Answer with a note or a new level",
         href: links.session(session.id),
       }}
     >

@@ -2,7 +2,8 @@
 import type { Session, Slot, Suggestion } from "../../types";
 import { addDays, moment, read, toMinutes } from "../../lib/time";
 
-export const isOver = (session: Session) => new Date(session.ends_at).getTime() <= Date.now();
+export const isOver = (session: Session) =>
+  new Date(session.ends_at).getTime() <= Date.now();
 
 /** Everyone in a session except me. In a pair of learners the host stands as `teacher`. */
 export const othersIn = (session: Session, me: string) =>
@@ -28,8 +29,11 @@ export function upcoming(slots: Slot[], zone: string, days: number) {
 
 /** When two people are next both free. The server says the days, in the zone of the answer. */
 export function nextShared(one: Suggestion, zone: string) {
-  const times = one.reasons.find((reason) => reason.code === "shared_time")?.times ?? [];
-  return upcoming(times, zone, 7).find((time) => time.from.getTime() > Date.now());
+  const times =
+    one.reasons.find((reason) => reason.code === "shared_time")?.times ?? [];
+  return upcoming(times, zone, 7).find(
+    (time) => time.from.getTime() > Date.now(),
+  );
 }
 
 export const swapSkill = (one: Suggestion) =>
@@ -38,5 +42,10 @@ export const swapSkill = (one: Suggestion) =>
 /** What the page for agreeing a time should open with. */
 export const askFor = (one: Suggestion) => ({
   skill: one.taught.id,
-  kind: one.relationship === "together" ? "together" : one.exchange ? "swap" : "learn",
+  kind:
+    one.relationship === "together"
+      ? "together"
+      : one.exchange
+        ? "swap"
+        : "learn",
 });

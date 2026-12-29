@@ -5,7 +5,15 @@ import type { Contact, Progress } from "../../contracts";
 import { useAll, useData } from "../../lib/data";
 import { count, firstName } from "../../lib/names";
 import { addDays, dayKey, dayName, read } from "../../lib/time";
-import type { Goal, MySkill, Request, Session, Suggestions, Waiting, Week } from "../../types";
+import type {
+  Goal,
+  MySkill,
+  Request,
+  Session,
+  Suggestions,
+  Waiting,
+  Week,
+} from "../../types";
 import {
   EmptyState,
   ErrorState,
@@ -44,12 +52,20 @@ export default function Home() {
         <Hello space={space} fresh={false} />
         <ErrorState
           error={failed.error}
-          retry={() => Promise.all(needed.map((one) => one.error && one.reload()))}
+          retry={() =>
+            Promise.all(needed.map((one) => one.error && one.reload()))
+          }
         />
       </>
     );
   // The suggestions decide what stands at the top, so the page waits for them once.
-  if (!asked || !coming.data || !past.data || !skills.data || suggestions.loading)
+  if (
+    !asked ||
+    !coming.data ||
+    !past.data ||
+    !skills.data ||
+    suggestions.loading
+  )
     return (
       <>
         <Hello space={space} fresh={false} />
@@ -81,7 +97,8 @@ type Known = {
 function questions(known: Known, contacts: Contact[]): Question[] {
   const { space, requests, coming, past } = known;
   const mine = requests.filter(
-    (one) => one.status === "pending" && one.recipient.id === space.my_membership_id,
+    (one) =>
+      one.status === "pending" && one.recipient.id === space.my_membership_id,
   );
   const groups = new Map<string, Request[]>();
   for (const one of mine) {
@@ -89,9 +106,16 @@ function questions(known: Known, contacts: Contact[]): Question[] {
     groups.set(key, [...(groups.get(key) ?? []), one]);
   }
   return [
-    ...[...groups].map(([key, halves]) => ({ is: "request" as const, key, halves })),
+    ...[...groups].map(([key, halves]) => ({
+      is: "request" as const,
+      key,
+      halves,
+    })),
     ...past
-      .filter((one) => one.status === "confirmed" && isOver(one) && !one.my_reflection)
+      .filter(
+        (one) =>
+          one.status === "confirmed" && isOver(one) && !one.my_reflection,
+      )
       .map((session) => ({ is: "confirm" as const, key: session.id, session })),
     ...coming
       .filter((one) => one.other_half?.decision_needed)
@@ -132,9 +156,18 @@ function Loaded(known: Known) {
 
   const planned = usePlanned(coming, requests);
   const end = dayKey(addDays(read(new Date(), user.time_zone), 7));
-  const soon = planned.filter((one) => dayKey(read(one.from, user.time_zone)) < end);
+  const soon = planned.filter(
+    (one) => dayKey(read(one.from, user.time_zone)) < end,
+  );
   const people = !space.ended && !fresh && (
-    <Who key="people" space={space} found={found} others={others} zone={zone} top={!next && !ask} />
+    <Who
+      key="people"
+      space={space}
+      found={found}
+      others={others}
+      zone={zone}
+      top={!next && !ask}
+    />
   );
   const ahead = (
     <Section
@@ -142,7 +175,9 @@ function Loaded(known: Known) {
       title="The next seven days"
       aside={
         !space.ended &&
-        Boolean(week.data?.slots.length) && <a href={links.profile}>Change my free time</a>
+        Boolean(week.data?.slots.length) && (
+          <a href={links.profile}>Change my free time</a>
+        )
       }
     >
       {soon.length || week.data?.slots.length || space.ended || !week.data ? (
@@ -160,7 +195,9 @@ function Loaded(known: Known) {
           With your free time, you see here when you and others could meet.
         </EmptyState>
       )}
-      {week.error && <ErrorState error={week.error} retry={week.reload} small />}
+      {week.error && (
+        <ErrorState error={week.error} retry={week.reload} small />
+      )}
       <Later planned={planned.filter((one) => !soon.includes(one))} />
     </Section>
   );
@@ -169,7 +206,12 @@ function Loaded(known: Known) {
     <>
       <Hello space={space} fresh={fresh} />
       {!space.ended && (
-        <Guide requests={requests} coming={coming} past={past} best={next || ask ? best : undefined} />
+        <Guide
+          requests={requests}
+          coming={coming}
+          past={past}
+          best={next || ask ? best : undefined}
+        />
       )}
       <div
         ref={today}
@@ -178,13 +220,19 @@ function Loaded(known: Known) {
       >
         {lead}
         {ask && (
-          <QuestionField key={ask.key} ask={ask} answered={() => today.current?.focus()} />
+          <QuestionField
+            key={ask.key}
+            ask={ask}
+            answered={() => today.current?.focus()}
+          />
         )}
       </div>
       <AlsoWaiting shown={ask?.is} />
       {phone && <Streak />}
       {busy ? [ahead, people] : [people, !fresh && ahead]}
-      {!fresh && !space.ended && <Learning space={space} skills={skills} week={week.data} />}
+      {!fresh && !space.ended && (
+        <Learning space={space} skills={skills} week={week.data} />
+      )}
     </>
   );
 }
@@ -193,7 +241,12 @@ function Hello({ space, fresh }: { space: Place; fresh: boolean }) {
   const { user } = useMe();
   const phone = usePhone();
   const now = read(new Date(), user.time_zone);
-  const part = now.minutes < 720 ? "morning" : now.minutes < 1080 ? "afternoon" : "evening";
+  const part =
+    now.minutes < 720
+      ? "morning"
+      : now.minutes < 1080
+        ? "afternoon"
+        : "evening";
   return (
     <header className="home-hello">
       <div>
@@ -218,7 +271,9 @@ function Streak() {
   const active = new Set(data.days.map((one) => one.day));
   const days = Array.from({ length: 7 }, (_, i) => {
     const day = addDays({ year, month, date }, i - 6);
-    const key = [day.year, day.month, day.date].map((n) => String(n).padStart(2, "0")).join("-");
+    const key = [day.year, day.month, day.date]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("-");
     return { day: key, active: active.has(key) };
   });
   return (
@@ -226,7 +281,11 @@ function Streak() {
       <a href={links.progress}>
         {data.streak.current > 1
           ? `${data.streak.current} days in a row`
-          : count(days.filter((one) => one.active).length, "day of learning", "days of learning")}
+          : count(
+              days.filter((one) => one.active).length,
+              "day of learning",
+              "days of learning",
+            )}
       </a>
       <StreakDots days={days} label="The last seven days" />
     </div>
@@ -238,13 +297,30 @@ function AlsoWaiting({ shown }: { shown?: Question["is"] }) {
   const links = useLinks();
   const { space, waiting } = useSpaces();
   const w: Waiting | undefined = waiting.data;
-  if (waiting.error && !w) return <ErrorState error={waiting.error} retry={waiting.reload} small />;
+  if (waiting.error && !w)
+    return <ErrorState error={waiting.error} retry={waiting.reload} small />;
   if (!w || space?.ended) return null;
-  const minus = (number: number, is: Question["is"]) => number - (shown === is ? 1 : 0);
+  const minus = (number: number, is: Question["is"]) =>
+    number - (shown === is ? 1 : 0);
   const more = [
-    [minus(w.to_answer, "request"), "request to answer", "requests to answer", { show: "requests" }],
-    [minus(w.to_confirm, "confirm"), "session to confirm", "sessions to confirm", {}],
-    [minus(w.to_decide, "keep"), "session to keep or cancel", "sessions to keep or cancel", {}],
+    [
+      minus(w.to_answer, "request"),
+      "request to answer",
+      "requests to answer",
+      { show: "requests" },
+    ],
+    [
+      minus(w.to_confirm, "confirm"),
+      "session to confirm",
+      "sessions to confirm",
+      {},
+    ],
+    [
+      minus(w.to_decide, "keep"),
+      "session to keep or cancel",
+      "sessions to keep or cancel",
+      {},
+    ],
     [
       w.cancelled_on_you,
       "coming session cancelled by someone else",
@@ -304,7 +380,10 @@ function Who(props: {
                   : "Nobody can be suggested yet"
               }
               action={
-                <LinkButton look="soft" href={gaps.length ? links.discover() : links.profile}>
+                <LinkButton
+                  look="soft"
+                  href={gaps.length ? links.discover() : links.profile}
+                >
                   {gaps.length ? "See why" : "Add a skill you want to learn"}
                 </LinkButton>
               }
@@ -316,8 +395,8 @@ function Who(props: {
       </Show>
       {hidden > 0 && (
         <p className="home-hidden soft">
-          {count(hidden, "person is", "people are")} not shown, because you asked for a language in
-          common.
+          {count(hidden, "person is", "people are")} not shown, because you
+          asked for a language in common.
         </p>
       )}
     </Section>
@@ -325,22 +404,42 @@ function Who(props: {
 }
 
 /** Where I am with what I learn, and what would still make suggestions better. */
-function Learning({ space, skills, week }: { space: Place; skills: MySkill[]; week?: Week }) {
+function Learning({
+  space,
+  skills,
+  week,
+}: {
+  space: Place;
+  skills: MySkill[];
+  week?: Week;
+}) {
   const links = useLinks();
   const goals = useData<{ items: Goal[] }>(`${space.api}/me/goals`);
   const learn = skills.filter((held) => held.direction === "learn");
-  const active = goals.data?.items.filter((one) => one.status === "active") ?? [];
+  const active =
+    goals.data?.items.filter((one) => one.status === "active") ?? [];
   const missing = [
-    !learn.length && ["Add a skill you want to learn", "Then people can be suggested to you."],
+    !learn.length && [
+      "Add a skill you want to learn",
+      "Then people can be suggested to you.",
+    ],
     !skills.some((held) => held.direction === "teach") && [
       "Add a skill you can teach",
       "Then others can find you, and a swap is possible.",
     ],
-    week && !week.slots.length && ["Mark your free time", "Then you see when you could both meet."],
-    goals.data && !active.length && ["Write down a goal", "Only you can read it."],
+    week &&
+      !week.slots.length && [
+        "Mark your free time",
+        "Then you see when you could both meet.",
+      ],
+    goals.data &&
+      !active.length && ["Write down a goal", "Only you can read it."],
   ].filter((one) => one !== false && one !== undefined) as [string, string][];
   return (
-    <Section title="What you are learning" aside={<a href={links.profile}>Change it</a>}>
+    <Section
+      title="What you are learning"
+      aside={<a href={links.profile}>Change it</a>}
+    >
       {learn.length > 0 && (
         <ul className="home-learning">
           {learn.map((held) => {
@@ -351,7 +450,8 @@ function Learning({ space, skills, week }: { space: Place; skills: MySkill[]; we
                   <h3>{held.skill.name}</h3>
                   {goal && <p className="soft">{goal.text}</p>}
                   <a href={links.resources({ skill: held.skill.id })}>
-                    See lessons<span className="unseen"> for {held.skill.name}</span>
+                    See lessons
+                    <span className="unseen"> for {held.skill.name}</span>
                   </a>
                 </div>
                 <LevelPath
