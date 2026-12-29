@@ -2,14 +2,15 @@
 
 Start here when resuming work. This page describes the present only. Rewrite it at the end of every phase, or whenever work pauses.
 
-**Last updated:** 28 December 2026
+**Last updated:** 29 December 2026
 
 ## Where things stand
 
 - **Phases 0 to 3 are complete** and merged.
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
-- **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner has not approved it.
+- **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner rejected how it looks (D71). Its behaviour and tests are kept.
+- **Two new design concepts wait for the owner's choice** on `design/peerloom-v2`, which builds on that branch. See the [second round](design/v2/README.md). No other screen is restyled until then (D72).
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
@@ -35,7 +36,7 @@ Someone can register in a browser and go all the way to a completed session, wit
    git push origin m3-sessions
    ```
 
-5. The owner looks at [the design](DEMO.md#for-the-owner-accept-or-change-the-design), and approves it or lists changes. Its pull request then moves to `main`.
+5. The owner opens [both concepts](design/v2/README.md#open-the-concepts) and chooses A or B, or asks for changes. The [remaining plan](design/v2/README.md#after-the-choice) starts after that.
 
 ## Read in this order
 
@@ -68,6 +69,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Phase 3 | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
 | Phase 4 code | `fd4db29`, branch `phase-4-backend-completion` |
 | Phase 5 code | `1617628`, branch `design/peerloom-frontend` |
+| Design concepts | `4038ec1`, branch `design/peerloom-v2` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know

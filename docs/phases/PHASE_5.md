@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Built and verified. **Provisional** until the owner accepts Phase 4 and approves this frontend. |
+| Status | Built and verified, but **the owner rejected the visual design** on 29 December 2026 (D71). A [second round](../design/v2/README.md) waits for a choice. |
 | Authorised | 28 December 2026, by the owner in the development session, ahead of the Phase 4 walkthrough |
 | Branch and pull request | `design/peerloom-frontend`, which builds on pull request 5 |
 | Starting commit | `272241b3552246dd0ff257e7c3f7e68f47c2a80f`, the head of pull request 5. All seven of its CI jobs passed. |
@@ -92,13 +92,23 @@ The owner also asked for these in this phase:
 | Backend tests, benchmark, API description and backup unchanged | Passed. CI repeats the backup and restore. |
 | No button without a function, and no invented numbers, people or claims presented as real | Checked by reading every page. Each button calls the real API. |
 
+### Corrective milestone 5R
+
+The results above are about behaviour, access and speed. They did not make the design acceptable. The owner asked for a different direction, on the branch `design/peerloom-v2`:
+
+- [x] Real products looked at, and a [reference board](../design/v2/README.md#reference-board) written
+- [x] Two different concepts, four working pages each
+- [x] [Critique and corrections](../design/v2/README.md#critique-and-corrections) from pictures at three sizes
+- [ ] The owner chooses a concept
+- [ ] The chosen concept is built on all 22 screens, and every criterion is checked again
+
 ## 7. Close-out
 
 - [x] Evidence, screenshots and the table of features saved
 - [x] Decision log, frontend roadmap, interface map and handoff updated
 - [x] Draft pull request opened, on top of pull request 5
 - [ ] The owner completes the [walkthrough](../OWNER_WALKTHROUGH.md) for 4.5 and 4.6, and merges pull request 5
-- [ ] The owner approves or changes [the design](../DEMO.md#for-the-owner-accept-or-change-the-design)
+- [x] The owner looked at [the design](../DEMO.md#for-the-owner-accept-or-change-the-design), and rejected it (D71)
 - [ ] The owner merges
 
 **Differences from the plan:** the first four frontend commits do not build one by one, because files arrived in several commits. From `9aa0158` onwards every commit builds.

@@ -65,6 +65,9 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D68 | 2026-12-28 | Members are shown with a woven swatch, worked out from their identifier | Working | There are no profile pictures, by decision. A swatch helps people recognise each other, and reveals nothing. "Former member" has none. |
 | D69 | 2026-12-28 | Fonts are bundled with the interface, and no component, icon or animation library is added | Working | The demonstration must work without a network. Icons are 33 drawings copied from Lucide under its ISC licence. |
 | D70 | 2026-12-28 | The browser remembers only that someone has signed in before, as one word without a name | Working | A new visitor sees the first page at once, and someone who returns does not see it flash. It is removed at sign-out. |
+| D71 | 2026-12-29 | "Warp and weft" is rejected, with its serif type, checked swatches and woven strips. This ends D67 and D68. | Approved | The owner looked at it and found it basic and dated. The code stays on `design/peerloom-frontend`, because its behaviour and tests are kept. |
+| D72 | 2026-12-29 | Two new concepts of four pages each are built, and no other screen is restyled until the owner chooses one | Approved | The [second round](design/v2/README.md) has the reference board and the comparison. Passing tests do not count as visual acceptance. |
+| D73 | 2026-12-29 | The concepts may use small, maintained component packages. This replaces that part of D69. Fonts stay bundled. | Provisional | The owner asked for professional components. Each is pinned, has a licence that allows it, and ran no install script. Only the chosen concept's packages stay. |
 
 ## Template for larger decisions
 

@@ -1,6 +1,6 @@
 # Design
 
-Visual research, brand work, prototypes and approvals for [Phase 5](../FRONTEND_ROADMAP.md). Empty until that phase is authorised.
+Visual research, brand work, prototypes and approvals for [Phase 5](../FRONTEND_ROADMAP.md). The first design was rejected (D71). The [second round](v2/README.md) is the current work.
 
 ## Structure
 
@@ -12,6 +12,7 @@ Created as each stage begins:
 | `brand/` | 5a | Character, name and logo treatment, type and colour |
 | `directions/` | 5a | Three directions, and the owner's choice |
 | `prototypes/` | 5b | Isolated prototypes, how to open them, and what was learned |
+| `v2/` | 5a and 5b again | Reference board, two working concepts, comparison and critique |
 | `approved/` | 5c | Final tokens, components and page designs |
 
 ## Approvals
