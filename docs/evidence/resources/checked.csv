@@ -1,0 +1,77 @@
+url,status,page_title,provider,language,checked_on,result
+https://cs50.harvard.edu/python/,200,CS50's Introduction to Programming with Python,Harvard CS50,en,2026-12-29,ok
+https://www.youtube.com/watch?v=rfscVS0vtbw,200,Learn Python - Full Course for Beginners [Tutorial],freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU,200,Python Tutorials,Corey Schafer,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9agICnT8t4iYVSZ3eykIAOME,200,Python Tutorials For Absolute Beginners In Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLNdFk2_brsRdgQXLIlKBXQDeRf3qvXVU_,200,"Curso de PYTHON Desde Cero [Fundamentos, Frontend, Backend, IA, Testing...]",MoureDev by Brais Moure,es,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLMS9Cy4Enq5JmIZtKE5OHJCI3jZfpASbR,200,APPRENDRE LE PYTHON,Graven - Développement,fr,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLNmsVeXQZj7q0ao69AIogD94oBgp3E9Zs,200,Python Tutorials Deutsch,The Morpheus Tutorials,de,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs,200,Mastering Python - تعلم بايثون,Elzero Web School,ar,2026-12-29,ok
+https://www.youtube.com/watch?v=m35TIm0kBdg,200,Curso Fundamentos em Python para Iniciantes | + 6 horas de tutorial,freeCodeCamp em Português,pt,2026-12-29,ok
+https://docs.python.org/3/tutorial/introduction.html,200,3. An Informal Introduction to Python — Python 3.15.3 documentation,Python documentation,en,2026-12-29,ok
+https://docs.python.org/3/tutorial/controlflow.html,200,4. More Control Flow Tools — Python 3.15.3 documentation,Python documentation,en,2026-12-29,ok
+https://exercism.org/tracks/python,200,Python on Exercism,Exercism,en,2026-12-29,ok
+https://docs.python.org/ja/3/tutorial/,200,Python チュートリアル — Python 3.15.3 ドキュメント,Python documentation,ja,2026-12-29,ok
+https://docs.python.org/3/howto/descriptor.html,200,Descriptor guide — Python 3.15.3 documentation,Python documentation,en,2026-12-29,ok
+https://javascript.info/,200,The Modern JavaScript Tutorial,javascript.info,en,2026-12-29,ok
+https://www.youtube.com/watch?v=PkZNo7MFNFg,200,Learn JavaScript - Full Course for Beginners,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9ahR1blWXxgSlL4y9iQBnLpR,200,JavaScript Tutorials for Beginners in Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://www.youtube.com/watch?v=ivdTnPl1ND0,200,Aprende JavaScript - Curso Completo desde Cero,freeCodeCamp Español,es,2026-12-29,ok
+https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Introduction,200,Introduction - JavaScript | MDN,MDN,fr,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures,200,Closures - JavaScript | MDN,MDN,en,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model,200,JavaScript execution model - JavaScript | MDN,MDN,en,2026-12-29,ok
+https://www.youtube.com/watch?v=A74TOX803D0,200,Java Programming for Beginners – Full Course,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9agS67Uits0UnJyrYiXhDS6q,200,Java Tutorials For Beginners In Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLO-P6W97sI0Q-o0oZy8NeUgi0s5WKK8IV,200,Java Programmieren lernen - Vom BEGINNER zum JAVA Programmierer (Ganzer Kurs),Jonas Keil,de,2026-12-29,ok
+https://dev.java/learn/api/collections-and-streams/collections-framework/intro/,200,Storing Data Using the Collections Framework - Dev.java,dev.java,en,2026-12-29,ok
+https://dev.java/learn/api/virtual-threads/,200,Virtual Threads - Dev.java,dev.java,en,2026-12-29,ok
+https://www.learncpp.com/,200,Learn C++ – Skill up with our free tutorials,learncpp.com,en,2026-12-29,ok
+https://www.youtube.com/watch?v=vLnPwxZdW4Y,200,C++ Tutorial for Beginners - Full Course,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9agpFUAlPFe_VNSlXW5uE0YL,200,C++ Tutorials In Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines,200,C++ Core Guidelines,Standard C++ Foundation,en,2026-12-29,ok
+https://sqlbolt.com/,200,SQLBolt - Learn SQL - Introduction to SQL,SQLBolt,en,2026-12-29,ok
+https://www.youtube.com/watch?v=HXV3zeQKqGY,200,SQL Tutorial - Full Database Course for Beginners,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/watch?v=yE6tIle64tU,200,SQL Full Course in Hindi (2027) | Complete MySQL Tutorial for Beginners in 1 Video + Free Notes,CodeWithHarry,hi,2026-12-29,ok
+https://www.postgresql.org/docs/current/tutorial-window.html,200,PostgreSQL: Documentation: 19: 3.5. Window Functions,PostgreSQL documentation,en,2026-12-29,ok
+https://use-the-index-luke.com/,200,"SQL Indexing and Tuning e-Book for developers: Use The Index, Luke covers Oracle, MySQL, PostgreSQL, SQL Server, ...","Use The Index, Luke",en,2026-12-29,ok
+https://git-scm.com/book/en/v2,200,Git,git-scm.com,en,2026-12-29,ok
+https://www.youtube.com/watch?v=RGOj5yH7evk,200,Git and GitHub for Beginners - Crash Course,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/watch?v=AB3J8ufDYHQ,200,Complete Git and GitHub Tutorial for Beginners in Hindi (2027) | Full Course,CodeWithHarry,hi,2026-12-29,ok
+https://www.youtube.com/watch?v=3GymExBkKjE,200,Curso COMPLETO de GIT y GITHUB desde CERO para PRINCIPIANTES,MoureDev by Brais Moure,es,2026-12-29,ok
+https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging,200,Git - Basic Branching and Merging,git-scm.com,en,2026-12-29,ok
+https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain,200,Git - Plumbing and Porcelain,git-scm.com,en,2026-12-29,ok
+https://react.dev/learn,200,Quick Start – React,react.dev,en,2026-12-29,ok
+https://es.react.dev/learn,200,Inicio rápido – React,es.react.dev,es,2026-12-29,ok
+https://www.youtube.com/watch?v=bMknfKXIFA8,200,React Course - Beginner's Tutorial for React JavaScript Library [2022],freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9agx66oZnT6IyhcMIbUMNMdt,200,React Js Tutorials in Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://react.dev/learn/thinking-in-react,200,Thinking in React – React,react.dev,en,2026-12-29,ok
+https://react.dev/learn/escape-hatches,200,Escape Hatches – React,react.dev,en,2026-12-29,ok
+https://cs50.harvard.edu/x/weeks/3/,200,Week 3 Algorithms - CS50x 2026,Harvard CS50,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLu0W_9lII9ahIappRPN0MCAgtOu3lQjQi,200,Data Structures and Algorithms Course in Hindi,CodeWithHarry,hi,2026-12-29,ok
+https://algs4.cs.princeton.edu/home/,200,"Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne",Sedgewick and Wayne,en,2026-12-29,ok
+https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/,200,Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare,MIT OpenCourseWare,en,2026-12-29,ok
+https://www.youtube.com/watch?v=RBSGKlAvoiM,200,Data Structures Easy to Advanced Course - Full Tutorial from a Google Engineer,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9,200,Statistics Fundamentals,StatQuest with Josh Starmer,en,2026-12-29,ok
+https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/,200,Introduction to Probability and Statistics | Mathematics | MIT OpenCourseWare,MIT OpenCourseWare,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF,200,Machine Learning,StatQuest with Josh Starmer,en,2026-12-29,ok
+https://scikit-learn.org/stable/getting_started.html,200,Getting Started — scikit-learn 1.10.0 documentation,scikit-learn,en,2026-12-29,ok
+https://scikit-learn.org/stable/modules/cross_validation.html,200,3.1. Cross-validation: evaluating estimator performance — scikit-learn 1.10.0 documentation,scikit-learn,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab,200,Essence of linear algebra,3Blue1Brown,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLxGL0qHs2IM17UuL916P_ZKFbqg_CTUPq,200,लीनियर अलजेब्रा का सार,3Blue1Brown हिंदी,hi,2026-12-29,ok
+https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/,200,Linear Algebra | Mathematics | MIT OpenCourseWare,MIT OpenCourseWare,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PL-osiE80TeTsWmV9i9c58mdDCSskIFdDS,200,Pandas Tutorials,Corey Schafer,en,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics,200,CSS styling basics - Learn web development | MDN,MDN,en,2026-12-29,ok
+https://www.youtube.com/watch?v=OXGznpKZ_sA,200,CSS Tutorial – Full Course for Beginners,freeCodeCamp.org,en,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout,200,CSS layout - Learn web development | MDN,MDN,en,2026-12-29,ok
+https://www.youtube.com/watch?v=WXsD0ZgxjRw,200,APIs for Beginners - How to use an API (Full Course / Tutorial),freeCodeCamp.org,en,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview,200,Overview of HTTP - HTTP | MDN,MDN,en,2026-12-29,ok
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing,200,Testing - Learn web development | MDN,MDN,en,2026-12-29,ok
+https://javascript.info/testing-mocha,200,Automated testing with Mocha,javascript.info,en,2026-12-29,ok
+https://www.youtube.com/watch?v=ztHopE5Wnpc,200,Database Design Course - Learn how to design and plan a database for beginners,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLxCzCOWd7aiFAN6I8CuViBuCdJgiOkT2Y,200,DBMS (Database Management system) Complete Playlist,Gate Smashers,hi,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLxCzCOWd7aiGz9donHRrE9I3Mwn6XdP8p,200,Operating System (Complete Playlist),Gate Smashers,hi,2026-12-29,ok
+https://www.youtube.com/watch?v=fQbBPa0ADvs,200,Computer Networking Fundamentals Course,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/playlist?list=PLhQjrBD2T383Cqo5I1oRrbC1EKRAKGKUE,200,CS50's Introduction to Cybersecurity,CS50,en,2026-12-29,ok
+https://owasp.org/www-project-top-ten/,200,OWASP Foundation,OWASP,en,2026-12-29,ok
+https://www.youtube.com/watch?v=fqMOX6JJhGo,200,Docker Tutorial for Beginners - A Full DevOps Course on How to Run Applications in Containers,freeCodeCamp.org,en,2026-12-29,ok
+https://www.youtube.com/watch?v=sWbUDq4S6Y8,200,Introduction to Linux – Full Course for Beginners,freeCodeCamp.org,en,2026-12-29,ok

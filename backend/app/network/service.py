@@ -307,3 +307,24 @@ def view(session: Session, user: Account, public_id: uuid.UUID) -> PublicPerson:
     profile = find_public(session, user, public_id)
     facts = read_shown(session, {profile.user_id}).get(profile.user_id, Facts())
     return PublicPerson(profile, list_skills(session, profile.user_id), facts)
+
+
+# --- For activity (read only) -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ContactFacts:
+    sender_id: uuid.UUID  # Users
+    recipient_id: uuid.UUID
+    skill_id: uuid.UUID
+
+
+def contact_facts(session: Session, id_: uuid.UUID) -> ContactFacts:
+    row = session.get_one(Contact, id_)
+    return ContactFacts(row.sender_id, row.recipient_id, row.skill_id)
+
+
+def public_names(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[uuid.UUID, str]]:
+    """The public id and public name of those who are in search. Never an account name."""
+    query = select(DiscoveryProfile).where(DiscoveryProfile.user_id.in_(ids))
+    return {row.user_id: (row.public_id, row.public_name) for row in session.scalars(query)}
