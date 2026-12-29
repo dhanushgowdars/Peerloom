@@ -8,26 +8,27 @@ from typing import Any, Literal
 from sqlalchemy import (
     ColumnElement,
     Select,
-    String,
     and_,
     case,
-    cast,
     func,
     literal,
     or_,
     select,
     true,
+    union_all,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Session
 
-from app.network.facts import Facts, read_shown, shown
+from app.network.facts import Facts, any_of, read_shown, shown
 from app.network.matching import Someone, usual_week, zones_near
 from app.network.models import DiscoveryProfile, DiscoverySkill
 from engine.model import Member
 
 MOST = 1000
 MOST_FOR_A_SKILL = 200
+# Without a filter, language and level are compared for this many people for each skill. They
+# are different for each viewer. With a filter, everyone inside it is compared.
+COMPARED = 1000
 
 Scope = Literal["worldwide", "country", "city", "institution", "department"]
 Kind = Literal["mentor", "together", "can_help"]
@@ -79,72 +80,91 @@ def _fits(search: Search, skill: uuid.UUID, kind: Kind) -> tuple[ColumnElement[b
     return rule, func.abs(row.level - mine)
 
 
-def _choose(
-    session: Session, search: Search, skill: uuid.UUID, kind: Kind, limit: int
-) -> tuple[list[uuid.UUID], bool]:
-    """People for one skill, and whether there were more. Half is kept for near time zones."""
+def _query(
+    search: Search, wanted: list[tuple[uuid.UUID, Kind]], limits: list[int]
+) -> Select[int, uuid.UUID, int]:
+    """For each wanted skill and kind: the people chosen, and how many there were.
+
+    One query for everything, because reading 50,000 people once takes longer than the rest.
+    """
     row, theirs = DiscoverySkill, shown.c
-    rule, level = _fits(search, skill, kind)
     people = search.people.subquery("people")
+    # Fixed for one viewer but different between viewers, so nobody is always left out.
+    seed = search.me.member.id.int >> 65
+    parts = []
+    for number, (skill, kind) in enumerate(wanted):
+        rule, level = _fits(search, skill, kind)
+        parts.append(
+            select(
+                row.user_id,
+                literal(number).label("number"),
+                level.label("level"),
+            ).where(row.skill_id == skill, rule, row.user_id != search.user_id)
+        )
+    able = union_all(*parts).subquery("able")
+    chance = func.uuid_hash_extended(able.c.user_id, seed)
+    turn = func.row_number().over(partition_by=able.c.number, order_by=chance)
+    fair = (
+        select(able, people.c.time_zone, chance.label("chance"), turn.label("turn"))
+        .join(people, people.c.id == able.c.user_id)
+        .subquery("fair")
+    )
+
     # A time zone gives away a place, so it counts only for people who show one.
     near = and_(
         or_(theirs.country_code.is_not(None), theirs.city.is_not(None)),
-        people.c.time_zone
-        == func.any(
-            cast(list(zones_near(search.me.time_zone, _hour(search.moment))), ARRAY(String))
-        ),
+        fair.c.time_zone.in_(zones_near(search.me.time_zone, _hour(search.moment))),
     )
     mine = sorted(search.me.facts.languages)
     common = or_(*(theirs.languages.contains([{"code": code}]) for code in mine), literal(False))
     language = case((common, 0), (theirs.languages.is_(None), 1), else_=2)
     if not mine:
         language = case((true(), 1))
-    # Fixed for one viewer but different between viewers, so nobody is always left out.
-    seed = search.me.member.id.int >> 65
-    chance = func.hashtextextended(cast(row.user_id, String), seed)
+    inside = _inside(search)
     fits = (
-        select(
-            row.user_id,
-            func.coalesce(near, False).label("near"),
-            language.label("language"),
-            level.label("level"),
-            chance.label("chance"),
-        )
-        .join(shown, theirs.user_id == row.user_id)
-        .join(people, people.c.id == row.user_id)
-        .where(row.skill_id == skill, rule, row.user_id != search.user_id, *_inside(search))
+        select(fair, near.label("near"), language.label("language"))
+        .join(shown, theirs.user_id == fair.c.user_id)
+        .where(*inside)
     )
+    if not inside:
+        fits = fits.where(fair.c.turn <= COMPARED)
     if search.hidden:
-        fits = fits.where(row.user_id.not_in(search.hidden))
-    found = fits.subquery("fits")
-    order = (found.c.language, found.c.level, found.c.chance)
-    place = func.row_number().over(partition_by=found.c.near, order_by=order)
-    ranked = select(found, place.label("place")).subquery("ranked")
-    first = case((and_(ranked.c.near, ranked.c.place <= limit // 2), 0), else_=1)
-    query = select(ranked.c.user_id).order_by(
-        first, ranked.c.language, ranked.c.level, ranked.c.chance
+        fits = fits.where(fair.c.user_id.not_in(search.hidden))
+    fit = fits.subquery("fit")
+    best = (fit.c.language, fit.c.level, fit.c.chance)
+    place = func.row_number().over(partition_by=(fit.c.number, fit.c.near), order_by=best)
+    placed = select(fit, place.label("place")).subquery("placed")
+    limit = case({number: most for number, most in enumerate(limits)}, value=placed.c.number)
+    # Half is kept for people whose time zone is near.
+    first = case((and_(placed.c.near, placed.c.place * 2 <= limit), 0), else_=1)
+    order = (first, placed.c.language, placed.c.level, placed.c.chance)
+    final = select(
+        placed.c.number,
+        placed.c.user_id,
+        func.row_number().over(partition_by=placed.c.number, order_by=order).label("place"),
+        func.count().over(partition_by=placed.c.number).label("total"),
+        limit.label("most"),
+    ).subquery("final")
+    return select(final.c.number, final.c.user_id, final.c.total).where(
+        final.c.place <= final.c.most
     )
-    ids = list(session.scalars(query.limit(limit + 1)))
-    return ids[:limit], len(ids) > limit
 
 
 def choose(
     session: Session, search: Search, wanted: list[tuple[uuid.UUID, list[Kind]]]
 ) -> tuple[dict[uuid.UUID, Someone], bool]:
     """Everyone the engine should look at, by public id, and whether anyone was left out."""
-    chosen: set[uuid.UUID] = set()
-    limited = False
-    for skill, kinds in wanted:
-        most = min(MOST_FOR_A_SKILL, MOST // len(wanted)) // len(kinds)
-        for kind in kinds:
-            ids, more = _choose(session, search, skill, kind, most)
-            chosen.update(ids)
-            limited = limited or more
+    groups = [(skill, kind) for skill, kinds in wanted for kind in kinds]
+    limits = [
+        min(MOST_FOR_A_SKILL, MOST // len(wanted)) // len(kinds)
+        for _, kinds in wanted
+        for _ in kinds
+    ]
+    rows = session.execute(_query(search, groups, limits)).all()
+    limited = any(total > limits[number] for number, _, total in rows)
     monday = monday_of(search.moment)
-    return {
-        someone.member.id: someone
-        for someone in _read(session, search.people, chosen, monday).values()
-    }, limited
+    found = _read(session, search.people, {row.user_id for row in rows}, monday)
+    return {someone.member.id: someone for someone in found.values()}, limited
 
 
 def _hour(moment: datetime) -> datetime:
@@ -167,7 +187,7 @@ def _read(
         select(
             row.user_id, row.skill_id, row.direction, row.level, row.target_level,
             row.study_together,
-        ).where(row.user_id.in_(ids))
+        ).where(row.user_id == any_of(ids))
     ):  # fmt: skip
         skills.setdefault(item.user_id, []).append(item)
     account = people.subquery("people")
@@ -178,7 +198,9 @@ def _read(
     facts = read_shown(session, ids)
     return {
         id_: describe(public_id, skills.get(id_, []), facts[id_], usual, zone, monday)
-        for id_, public_id, usual, zone in session.execute(query.where(profile.user_id.in_(ids)))
+        for id_, public_id, usual, zone in session.execute(
+            query.where(profile.user_id == any_of(ids))
+        )
         if id_ in facts
     }
 

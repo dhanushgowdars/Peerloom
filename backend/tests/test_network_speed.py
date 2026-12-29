@@ -97,4 +97,5 @@ def test_searching_among_fifty_thousand_people(app: FastAPI, tokens: list[str]) 
     for name, taken in times.items():
         taken.sort()
         print(f"{name}: median {taken[30] * 1000:.0f} ms, 95% {taken[56] * 1000:.0f} ms")
+    for name, taken in times.items():
         assert taken[56] < 0.3, name

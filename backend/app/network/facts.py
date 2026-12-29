@@ -8,8 +8,8 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import String, Uuid, select, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import String, Uuid, func, literal, select, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Session
 
 _COLUMNS = {
@@ -67,8 +67,13 @@ def _facts(row: Any) -> Facts:
     )
 
 
+def any_of(ids: set[uuid.UUID]) -> Any:
+    """`column == any_of(ids)`. One value to send, where `in_` would send up to a thousand."""
+    return func.any(literal(sorted(ids), ARRAY(Uuid)))
+
+
 def read_shown(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, Facts]:
-    rows = session.execute(select(shown).where(shown.c.user_id.in_(ids)))
+    rows = session.execute(select(shown).where(shown.c.user_id == any_of(ids)))
     return {row.user_id: _facts(row) for row in rows}
 
 
