@@ -154,25 +154,25 @@ def facts_of(
     `myself` is the person asking, for whom their own hidden facts still count.
     """
     p = LearnerProfile
-    rows = session.execute(
-        select(p, Institution.name)
+    rows = session.execute(  # Columns, not whole objects, because a space can have 500 people
+        select(
+            p.user_id, p.institution_id, Institution.name, p.department, p.semester,
+            p.country_code, p.city, p.languages, p.interests, p.meeting_preference,
+        )
         .outerjoin(Institution, Institution.id == p.institution_id)
         .where(p.user_id.in_(list(user_ids)), p.show_in_communities | (p.user_id == myself))
-    )
+    )  # fmt: skip
     found = {
-        row.user_id: Facts(
-            institution_id=row.institution_id,
-            institution=name,
-            department=row.department,
-            semester=row.semester,
-            country_code=row.country_code,
-            city=row.city,
-            languages={spoken["code"]: spoken["comfort"] for spoken in row.languages},
-            interests=tuple(row.interests),
-            meeting_preference=row.meeting_preference,
+        user_id: Facts(
+            institution_id, institution, department, semester, country, city,
+            {spoken["code"]: spoken["comfort"] for spoken in languages},
+            tuple(interests), meeting,
         )
-        for row, name in rows
-    }
+        for (
+            user_id, institution_id, institution, department, semester, country, city,
+            languages, interests, meeting,
+        ) in rows
+    }  # fmt: skip
     return {id_: facts for id_, facts in found.items() if facts != Facts()}
 
 

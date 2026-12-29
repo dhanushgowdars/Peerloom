@@ -3,14 +3,25 @@
 import re
 import uuid
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.about.lists import LANGUAGES
-from app.models import Block, Institution, LearnerProfile, MemberSkill, SkillLink, User
+from app.models import (
+    Block,
+    Event,
+    Institution,
+    LearnerProfile,
+    Membership,
+    MemberSkill,
+    Sandbox,
+    SkillLink,
+    User,
+)
 from seeds.institutions import INSTITUTIONS
 from seeds.skills import LINKS, MORE_LINKS, MORE_SKILLS, SKILLS
 from tests.booking import offers, ok, wants
@@ -244,3 +255,23 @@ def test_deleting_an_account_removes_the_profile(world: World, db: Session) -> N
     assert db.scalar(select(func.count()).select_from(LearnerProfile)) == 0
     assert db.scalar(select(func.count()).select_from(MemberSkill)) == 0
     assert db.scalar(select(func.count()).select_from(User).where(User.portrait.is_not(None))) == 0
+
+
+def test_saving_a_profile_is_an_event_except_for_a_guest(world: World, db: Session) -> None:
+    ok(world.member.put(MINE, FULL))
+    ok(world.member.put(MINE, FULL))  # Nothing changed
+    events = select(func.count()).select_from(Event).where(Event.type == "profile.updated")
+    assert db.scalar(events) == 1
+
+    copy = Sandbox(
+        scenario="test", variant=1, profile={}, expires_at=datetime(2100, 1, 1, tzinfo=UTC)
+    )
+    db.add(copy)
+    db.flush()
+    guest = db.scalars(select(User).where(User.display_name == "Olu")).one()
+    db.execute(delete(Membership).where(Membership.user_id == guest.id))
+    guest.sandbox_id = copy.id
+    db.commit()
+    ok(world.organiser.put(MINE, FULL))
+    assert db.scalar(events) == 1  # It has no space, so it could never be deleted with the guest.
+    assert ok(world.organiser.get(MINE)) == {**FULL, "institution": None}

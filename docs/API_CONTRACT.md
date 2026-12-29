@@ -158,6 +158,30 @@ complete, and a test compares it with the source.
 | 422 | `invalid_day` | A learning log is for today or yesterday only |
 | 422 | `unknown_resource` | Not on the list of resources. Read the list again. |
 
+### Profiles, languages and learning together
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 409 | `not_together` | They are not both learning this skill with learning together switched on. Also the answer when one of them blocked the other. |
+| 422 | `unknown_institution` | Not on the list. Search again, or add it. |
+| 422 | `link_not_allowed` | In a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams |
+
+Existing codes are used in these new places:
+
+- `week_full` also means that one of the two already has three sessions of learning together in seven days.
+- `not_offered` is also the answer when one person blocked the other, including for something that was already waiting.
+- `sample_account` is also the answer when a demo account adds an institution.
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /lists` | Fixed choices for a profile | Anyone |
+| `GET`, `PUT /me/learner-profile` | Own studies, languages and portrait. `PUT` replaces all of it. | Signed in |
+| `GET /institutions?query=`, `POST /institutions` | Find at most ten, or add one. Adding a known one returns it. | Signed in |
+| `GET …/members/{id}` | Now has `about`, which is null when the person hides it or entered nothing | Member |
+| `GET …/suggestions?relationship=` | `any`, `mentor`, `together` or `exchange`. Without it, the answer is that of version 1, `exchange` is always false and `hidden_by_language` is 0. | Member |
+| `POST …/requests` with `kind: together` | `teacher_id` is the person who was asked. They only host: `i_teach` is false for both, both may give `new_level`, and there is one seat. | Member |
+| `GET …/sessions/{id}/replacements` | Each result now has a `relationship`, which is the `kind` to ask for | Affected person |
+
 ## The committed description
 
 [api/openapi.json](api/openapi.json) is the exact description of every request and answer. A

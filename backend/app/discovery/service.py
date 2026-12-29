@@ -4,6 +4,7 @@ import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from functools import cached_property
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -52,7 +53,7 @@ class Snapshot:
     slots: dict[uuid.UUID, list[tuple[int, int, int, str]]]
     about: dict[uuid.UUID, About]  # Only filled in when partners are wanted
 
-    @property
+    @cached_property
     def hash(self) -> bytes:
         people = [
             (
@@ -64,7 +65,7 @@ class Snapshot:
         related = sorted((a, sorted(b)) for a, b in self.space.related.items())
         return hashlib.sha256(repr((people, related)).encode()).digest()
 
-    @property
+    @cached_property
     def full_hash(self) -> bytes:
         """Also covers what is only used for learning together."""
         facts = [
@@ -299,13 +300,15 @@ def _remember(session: Session, me: Membership, snapshot: Snapshot, shown: list[
         if {me.id, s.member_id} <= here
     ]
     if rows:
-        query = insert(r).values(rows)
+        # One short statement for every row. A single long one takes much longer to build.
+        query = insert(r)
         columns = ("taught_skill_id", "reasons", "rule_version", "input_hash")
         session.execute(
             query.on_conflict_do_update(
                 index_elements=["membership_id", "suggested_id", "wanted_skill_id", "kind"],
                 set_={c: query.excluded[c] for c in columns} | {"created_at": func.now()},
-            )
+            ),
+            rows,
         )
 
 
