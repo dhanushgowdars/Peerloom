@@ -14,7 +14,10 @@
     height: 104px;
   }
   .ui-exchange figcaption {
+    max-width: 150px; /* a very long name breaks */
     font-weight: 650;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
   .ui-lines {
     display: grid;

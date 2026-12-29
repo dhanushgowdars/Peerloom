@@ -205,3 +205,13 @@ Tests use quick password hashing, except for one that checks the real strength.
 ## Reporting results
 
 Results go in the [evidence folder](evidence/README.md). Report passed, failed and not run separately. A test that was not run is never described as passing. Flaky tests are treated as failures until the cause is known.
+
+## Found by CI in the release documents
+
+The pull request that only changed documents failed in the browser job, with two tests that had passed before. Both had to do with timing, and one of them hid a real fault:
+
+- **A very long word pushed pages sideways.** A goal of 264 letters without a space made Find people wider than a phone. The test usually looked before the reasons had been loaded, so it passed. It now waits for them, and also opens Home, Progress, Resources, a person's page and the page to ask someone. With the old styles it fails, and the same fault was found in all of those places and corrected. Ten pages at two sizes look the same as before with ordinary names.
+- **Contrast was measured while a panel faded in.** Its text is paler for a moment. The check now waits until the panel is there.
+- **A key was pressed before the focus had moved.** This showed only when the tests were repeated here. The test now also requires the focus on "Week" before it presses Enter.
+
+No expectation was removed. All 108 browser runs passed afterwards.

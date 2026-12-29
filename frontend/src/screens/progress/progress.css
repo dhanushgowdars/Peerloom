@@ -367,6 +367,7 @@
 }
 .progress-board > div:first-child {
   display: grid;
+  overflow-wrap: anywhere;
   gap: 14px;
   justify-items: start;
 }

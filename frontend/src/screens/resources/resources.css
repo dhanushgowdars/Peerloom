@@ -101,6 +101,10 @@
   line-height: 1.35;
   text-decoration: none;
 }
+.resources-ideas li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .resources-ideas a:hover {
   background: var(--well);
 }

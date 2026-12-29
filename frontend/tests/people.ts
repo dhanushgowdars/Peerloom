@@ -265,6 +265,20 @@ export class Person {
   }
 }
 
+/** Wait for what fades in. Until then its text is paler than anyone will read. */
+export async function settled(page: Page) {
+  await page.evaluate(async () => {
+    // Two frames first, because what was just added may not have begun to appear yet.
+    for (let n = 0; n < 2; n++) await new Promise(requestAnimationFrame);
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((one) => one.effect?.getComputedTiming().iterations !== Infinity)
+        .map((one) => one.finished),
+    );
+  });
+}
+
 /** Everything fits the width of the screen (criterion 5.2). */
 export async function noSidewaysScrolling(page: Page) {
   // After two frames, because the page may have just been made narrower and not drawn yet.

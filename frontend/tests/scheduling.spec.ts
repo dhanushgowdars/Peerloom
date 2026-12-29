@@ -2,7 +2,7 @@
 // With PEERLOOM_PICTURES=<folder>, every screen that is checked is also saved there.
 import AxeBuilder from "@axe-core/playwright";
 import type { Browser, Locator, Page } from "@playwright/test";
-import { expect, newBrowser, noSidewaysScrolling, PASSWORD, test as base } from "./people";
+import { expect, newBrowser, noSidewaysScrolling, PASSWORD, settled, test as base } from "./people";
 
 const ZONE = "Asia/Kolkata";
 type Answer = Record<string, any>;
@@ -150,9 +150,7 @@ async function fine(page: Page, where: string, sizes = [1366, 390, 360]) {
   for (const width of sizes) {
     await page.setViewportSize({ width, height: width > 720 ? 768 : 844 });
     await expect(page.locator(".ui-skeleton")).toHaveCount(0);
-    await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((one) => one.finished.catch(() => {}))),
-    );
+    await settled(page);
     // The navigation changes its form a moment after the width.
     await expect(() => noSidewaysScrolling(page)).toPass({ timeout: 3000 });
     const folder = process.env.PEERLOOM_PICTURES;
@@ -430,6 +428,8 @@ test("asking with the keyboard alone", async ({ people }) => {
   };
   await reach("Month", "radio");
   await page.keyboard.press("ArrowRight");
+  // The focus moves a moment after the key.
+  await expect(page.getByRole("radio", { name: "Week", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator(".pick-week")).toBeVisible();
   const block = page.locator(".pick-week button[aria-pressed=false]").first();

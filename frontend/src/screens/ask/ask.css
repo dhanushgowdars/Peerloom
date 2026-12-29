@@ -12,6 +12,7 @@
 .ask-who {
   display: grid;
   gap: 16px;
+  overflow-wrap: anywhere;
 }
 .ask-who .ui-portrait {
   height: clamp(180px, 26vh, 250px);

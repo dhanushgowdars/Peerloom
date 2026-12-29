@@ -2,7 +2,7 @@
 // phone, with the rules for content that the real server sends.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { noSidewaysScrolling } from "./people";
+import { noSidewaysScrolling, settled } from "./people";
 
 const faults: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -17,6 +17,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(faults).toEqual([]));
 
 async function noSeriousFault(page: Page) {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const serious = violations.filter((one) => ["serious", "critical"].includes(one.impact ?? ""));
   expect(serious.map((one) => `${one.id}: ${one.nodes.map((node) => node.html)}`)).toEqual([]);
