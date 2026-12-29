@@ -275,7 +275,7 @@ def make_profile(scenario: ScenarioCode, variant: int, time_zone: str) -> GuestP
         variant=variant,
         name=s.names[turn % len(s.names)],
         # Only a number that moves on. It has nothing to do with the name.
-        portrait=f"peeps-{DRAWINGS[(variant * 5 + place) % len(DRAWINGS)]:02}",
+        portrait=f"peeps-{DRAWINGS[(variant * 3 + place) % len(DRAWINGS)]:02}",
         time_zone=zone,
         about=GuestAbout(
             department=s.department,

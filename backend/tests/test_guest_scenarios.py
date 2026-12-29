@@ -48,6 +48,13 @@ def fixed_clock(clock: Clock) -> None:
 # --- The profiles -----------------------------------------------------------------------
 
 
+def test_the_guest_page_shows_six_different_people() -> None:
+    # frontend/src/screens/guest/index.tsx begins with variants 0, 2, 4, 6, 8 and 10
+    shown = [make_profile(code, 2 * n, ZONE) for n, code in enumerate(CODES)]
+    assert len({p.portrait for p in shown}) == 6
+    assert len({p.name for p in shown}) == 6
+
+
 @pytest.mark.parametrize("code", CODES)
 def test_profiles_can_be_repeated_and_differ(code: Any) -> None:
     made = [make_profile(code, n, ZONE) for n in range(12)]
