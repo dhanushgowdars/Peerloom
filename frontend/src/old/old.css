@@ -66,7 +66,7 @@
   background: var(--ground);
   color: var(--ink);
   font: 400 var(--t-body) / 1.5 var(--text);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 ::selection {
   background: var(--offer);
@@ -163,7 +163,7 @@ main {
   overflow-wrap: anywhere;
 }
 main :is(.tag, label, th) {
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .unseen {
   position: absolute;

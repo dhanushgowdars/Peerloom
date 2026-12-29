@@ -75,6 +75,7 @@ for (const width of [1280, 360])
     await expect(page.getByRole("menuitem", { name: "Profile" })).toBeFocused();
     await noSeriousFault(page);
     await page.keyboard.press("End");
+    await expect(page.getByRole("menuitem", { name: "Block Ben" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByText("Blocked.")).toBeVisible();
 
