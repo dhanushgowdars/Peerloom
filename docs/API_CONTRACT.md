@@ -151,6 +151,13 @@ complete, and a test compares it with the source.
 | 503 | `unavailable`, `sample_not_loaded` | The database cannot be reached, or there is no sample space |
 | other | `http_error` | For example 405 for a method that does not exist |
 
+### Resources and activity
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 422 | `invalid_day` | A learning log is for today or yesterday only |
+| 422 | `unknown_resource` | Not on the list of resources. Read the list again. |
+
 ## The committed description
 
 [api/openapi.json](api/openapi.json) is the exact description of every request and answer. A

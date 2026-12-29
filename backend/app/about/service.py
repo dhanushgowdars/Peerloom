@@ -179,3 +179,10 @@ def facts_of(
 def wants_only_shared_language(session: Session, user_id: uuid.UUID) -> bool:
     query = select(LearnerProfile.only_shared_language).where(LearnerProfile.user_id == user_id)
     return bool(session.scalar(query))
+
+
+def has_languages(session: Session, user_id: uuid.UUID) -> bool:
+    query = select(LearnerProfile.user_id).where(
+        LearnerProfile.user_id == user_id, func.jsonb_array_length(LearnerProfile.languages) > 0
+    )
+    return session.scalar(query) is not None

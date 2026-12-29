@@ -814,3 +814,86 @@ def session_connections(session: Session, me: Membership) -> set[Connection]:
         elif me.id in learners:
             found.add(Connection(row.teacher_id, row.skill_id, row.status, False, row.kind))
     return found
+
+
+# --- For activity (read only, without asking who looks) ---------------------------------
+
+
+@dataclass(frozen=True)
+class Facts:
+    """One session, for XP and notices. Nothing anyone wrote."""
+
+    id: uuid.UUID
+    space_id: uuid.UUID
+    skill_id: uuid.UUID
+    kind: str
+    status: str
+    starts_at: datetime
+    swap_id: uuid.UUID | None
+    teacher_id: uuid.UUID
+    learners: list[uuid.UUID]  # With an active seat
+    released: list[uuid.UUID]  # Lost their seat when the session was cancelled
+    confirmed: set[uuid.UUID]  # Said that it took place
+
+
+def facts_of(session: Session, id_: uuid.UUID) -> Facts:
+    row = session.get_one(LearningSession, id_)
+    seats = session.execute(
+        select(Seat.learner_id, Seat.status)
+        .where(Seat.session_id == id_)
+        .order_by(Seat.created_at, Seat.id)
+    ).all()
+    confirmed = session.scalars(
+        select(Reflection.author_id).where(Reflection.session_id == id_, Reflection.happened)
+    )
+    return Facts(
+        id=row.id,
+        space_id=row.space_id,
+        skill_id=row.skill_id,
+        kind=row.kind,
+        status=row.status,
+        starts_at=row.starts_at,
+        swap_id=row.swap_id,
+        teacher_id=row.teacher_id,
+        learners=[member for member, status in seats if status == "active"],
+        released=[member for member, status in seats if status == "released"],
+        confirmed=set(confirmed),
+    )
+
+
+def halves_of(session: Session, swap_id: uuid.UUID) -> list[Facts]:
+    query = select(LearningSession.id).where(LearningSession.swap_id == swap_id)
+    return [facts_of(session, id_) for id_ in session.scalars(query.order_by(LearningSession.id))]
+
+
+@dataclass(frozen=True)
+class Asked:
+    sender_id: uuid.UUID
+    recipient_id: uuid.UUID
+    skill_id: uuid.UUID
+    second_half: bool  # Of a swap, which is one thing to the people in it
+
+
+def request_facts(session: Session, id_: uuid.UUID) -> Asked:
+    row = session.get_one(SessionRequest, id_)
+    second = session.scalar(select(Swap.id).where(Swap.second_request_id == id_))
+    return Asked(row.sender_id, row.recipient_id, row.skill_id, second is not None)
+
+
+def second_request_of(session: Session, swap_id: uuid.UUID) -> uuid.UUID:
+    return session.get_one(Swap, swap_id).second_request_id
+
+
+def unanswered(session: Session, member_ids: list[uuid.UUID]) -> list[Facts]:
+    """Sessions that are over and still wait for one of these people to answer."""
+    s, now = LearningSession, clock.now()
+    seat = select(Seat.session_id).where(Seat.learner_id.in_(member_ids), Seat.status == "active")
+    answered = select(Reflection.session_id).where(Reflection.author_id.in_(member_ids))
+    query = (
+        select(s.id)
+        .where(or_(s.teacher_id.in_(member_ids), s.id.in_(seat)), s.id.not_in(answered))
+        .where(s.status == "confirmed", s.ends_at <= now, s.ends_at > now - TIME_TO_ANSWER)
+        .order_by(s.ends_at.desc(), s.id)
+        .limit(20)
+    )
+    return [facts_of(session, id_) for id_ in session.scalars(query)]
