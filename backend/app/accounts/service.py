@@ -266,7 +266,7 @@ def lock_users(session: Session, ids: set[uuid.UUID]) -> None:
     session.execute(query.with_for_update(key_share=True)).all()
 
 
-def reachable(viewer: User) -> Select[tuple[uuid.UUID, str]]:
+def reachable(viewer: User) -> Select[uuid.UUID, str]:
     """The id and time zone of every account that could ever be shown to this one.
 
     A guest's copy, the shared sample and real people never see each other.
@@ -279,15 +279,19 @@ def reachable(viewer: User) -> Select[tuple[uuid.UUID, str]]:
     return query.where(User.sandbox_id.is_(None), User.is_sample == viewer.is_sample)
 
 
-def lock_accounts(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, User]:
-    """Lock the usable accounts among these, in order, and read them again."""
+def lock_accounts(
+    session: Session, ids: set[uuid.UUID], *, also_suspended: bool = False
+) -> dict[uuid.UUID, User]:
+    """Lock the accounts among these that exist, in order, and read them again."""
     query = (
         select(User)
-        .where(User.id.in_(ids), User.deleted_at.is_(None), User.suspended_at.is_(None))
+        .where(User.id.in_(ids), User.deleted_at.is_(None))
         .order_by(User.id)
         .with_for_update(key_share=True)
         .execution_options(populate_existing=True)
     )
+    if not also_suspended:
+        query = query.where(User.suspended_at.is_(None))
     return {user.id: user for user in session.scalars(query)}
 
 
@@ -357,6 +361,16 @@ def rename_pairs(session: Session, user: User) -> None:
         if any(status == "active" for _, status in people):  # Otherwise it is already closed.
             name = _pair_name([name for name, _ in people])
             session.execute(update(Space).where(Space.id == mine.space_id).values(name=name))
+
+
+def find_membership_id(
+    session: Session, user_id: uuid.UUID, space_id: uuid.UUID
+) -> uuid.UUID | None:
+    """Of a present or former member."""
+    query = select(Membership.id).where(
+        Membership.user_id == user_id, Membership.space_id == space_id
+    )
+    return session.scalar(query)
 
 
 def find_person(session: Session, me: Membership, membership_id: uuid.UUID) -> Membership:

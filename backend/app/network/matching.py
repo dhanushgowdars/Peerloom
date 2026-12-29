@@ -117,7 +117,8 @@ def _language(me: Someone, other: Someone) -> tuple[int, Note]:
 
 def _common(me: Someone, other: Someone, monday: date) -> tuple[list[Note], list[Note]]:
     """Reasons and warnings about language and time, for every kind of partner."""
-    reasons, warnings = [], []
+    reasons: list[Note] = []
+    warnings: list[Note] = []
     _, language = _language(me, other)
     (reasons if language.code == "shared_language" else warnings).append(language)
     # My own usual times, never when exactly the other person is free

@@ -37,15 +37,13 @@ def _usual_times(value: list[str]) -> list[str]:
 
 
 class Show(Input):
-    """Every field is hidden until it is switched on."""
+    """Which facts about yourself other people in discovery can see."""
 
-    model_config = {"extra": "forbid", "from_attributes": True}
-
-    languages: bool = False
-    country: bool = False
-    city: bool = False
-    institution: bool = False
-    department: bool = False
+    languages: bool
+    country: bool
+    city: bool
+    institution: bool
+    department: bool
 
 
 class PublishedSkillIn(Input):
@@ -69,8 +67,8 @@ class PublishedSkillIn(Input):
 
 class DiscoveryIn(Input):
     public_name: Annotated[Name, AfterValidator(_no_contact_details)]
-    show: Show = Show()
-    usual_times: Annotated[list[str], Field(max_length=28), AfterValidator(_usual_times)] = []
+    show: Show
+    usual_times: Annotated[list[str], Field(max_length=28), AfterValidator(_usual_times)]
     skills: Annotated[list[PublishedSkillIn], Field(min_length=1, max_length=20)]
 
     @model_validator(mode="after")

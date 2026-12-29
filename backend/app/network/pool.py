@@ -38,10 +38,10 @@ class Search:
     """What the database needs to know. `people` are the accounts this person could ever see."""
 
     user_id: uuid.UUID
-    people: Select[tuple[uuid.UUID, str]]
+    people: Select[uuid.UUID, str]
     hidden: frozenset[uuid.UUID]
     me: Someone
-    facts: Facts  # What I show, which is all that a scope may use
+    shown: Facts  # What I show, which is all that a scope may use
     scope: Scope
     language: str | None
     moment: datetime
@@ -49,7 +49,7 @@ class Search:
 
 def _inside(search: Search) -> list[ColumnElement[bool]]:
     """The scope and language, compared only with what the other person shows."""
-    mine, theirs = search.facts, shown.c
+    mine, theirs = search.shown, shown.c
     found: list[ColumnElement[bool]] = []
     if search.scope == "country":
         found.append(theirs.country_code == mine.country_code)
@@ -90,7 +90,9 @@ def _choose(
     near = and_(
         or_(theirs.country_code.is_not(None), theirs.city.is_not(None)),
         people.c.time_zone
-        == func.any(cast(list(zones_near(search.me.time_zone, search.moment)), ARRAY(String))),
+        == func.any(
+            cast(list(zones_near(search.me.time_zone, _hour(search.moment))), ARRAY(String))
+        ),
     )
     mine = sorted(search.me.facts.languages)
     common = or_(*(theirs.languages.contains([{"code": code}]) for code in mine), literal(False))
@@ -145,12 +147,16 @@ def choose(
     }, limited
 
 
+def _hour(moment: datetime) -> datetime:
+    return moment.replace(minute=0, second=0, microsecond=0)  # So that it can be remembered
+
+
 def monday_of(moment: datetime) -> date:
     return date.fromisocalendar(*moment.isocalendar()[:2], 1)
 
 
 def _read(
-    session: Session, people: Select[tuple[uuid.UUID, str]], ids: set[uuid.UUID], monday: date
+    session: Session, people: Select[uuid.UUID, str], ids: set[uuid.UUID], monday: date
 ) -> dict[uuid.UUID, Someone]:
     """What a search may use about these people, by account."""
     if not ids:

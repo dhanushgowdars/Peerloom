@@ -4,6 +4,7 @@ import argparse
 import getpass
 import json
 import sys
+import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -19,6 +20,8 @@ from app.accounts.schemas import Password
 from app.db import make_engine, make_session_factory
 from app.errors import Problem
 from app.main import create_app
+from app.network import safety
+from app.network import service as network
 from app.readiness import check_database
 from app.settings import Settings, get_settings
 from seeds.sample import load_sample
@@ -83,6 +86,48 @@ def check(settings: Settings) -> tuple[bool, str]:
     return ready, "\n".join(lines)
 
 
+def list_reports(settings: Settings) -> str:
+    """Show the reports that wait for you, and delete resolved ones after 90 days."""
+    with transaction(settings) as session:
+        safety.forget_old_reports(session)
+        rows = safety.list_reports(session)
+        people = {id_ for row in rows for id_ in (row.reporter_id, row.reported_id) if id_}
+        emails = accounts.emails_of(session, people)
+        blocks = []
+        for row in rows:
+            reporter = emails[row.reporter_id] if row.reporter_id else "a deleted account"
+            blocks.append(
+                f"{row.id}  {row.created_at:%Y-%m-%d %H:%M} UTC  {row.reason}\n"
+                f"About: {emails[row.reported_id]}\nFrom: {reporter}\n"
+                f"Detail: {row.detail or '-'}\n"
+                f"{json.dumps(row.evidence, indent=2, ensure_ascii=False)}"
+            )
+    return "\n\n".join(blocks) or "No reports are waiting."
+
+
+def resolve_report(settings: Settings, report_id: uuid.UUID) -> str:
+    """Mark a report as handled. It is deleted 90 days later."""
+    with transaction(settings) as session:
+        safety.forget_old_reports(session)
+        safety.resolve_report(session, report_id)
+    return "The report is resolved."
+
+
+def suspend(settings: Settings, email: str) -> str:
+    """Stop an account from signing in and from being found."""
+    with transaction(settings) as session:
+        user_id = accounts.set_suspended(session, email, True)
+        network.close_waiting(session, user_id)
+    return "The account is suspended, and signed out everywhere."
+
+
+def unsuspend(settings: Settings, email: str) -> str:
+    """Let a suspended account sign in again."""
+    with transaction(settings) as session:
+        accounts.set_suspended(session, email, False)
+    return "The account can sign in again."
+
+
 def describe(settings: Settings) -> str:
     """Print the API description. The committed copy is docs/api/openapi.json."""
     return json.dumps(create_app(settings).openapi(), indent=2, sort_keys=True)
@@ -94,6 +139,12 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("setup", help=setup.__doc__)
     commands.add_parser("sample", help=sample.__doc__)
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
+    reports = commands.add_parser("reports", help="Handle reports about people")
+    actions = reports.add_subparsers(dest="action", required=True)
+    actions.add_parser("list", help=list_reports.__doc__)
+    actions.add_parser("resolve", help=resolve_report.__doc__).add_argument("id", type=uuid.UUID)
+    commands.add_parser("suspend", help=suspend.__doc__).add_argument("email")
+    commands.add_parser("unsuspend", help=unsuspend.__doc__).add_argument("email")
     commands.add_parser("check", help=check.__doc__)
     commands.add_parser("describe", help=describe.__doc__)
     args = parser.parse_args(argv)
@@ -105,6 +156,14 @@ def main(argv: list[str] | None = None) -> int:
             print(sample(settings))
         elif args.command == "describe":
             print(describe(settings))
+        elif args.command == "reports" and args.action == "list":
+            print(list_reports(settings))
+        elif args.command == "reports":
+            print(resolve_report(settings, args.id))
+        elif args.command == "suspend":
+            print(suspend(settings, args.email))
+        elif args.command == "unsuspend":
+            print(unsuspend(settings, args.email))
         elif args.command == "check":
             ready, report = check(settings)
             print(report)
