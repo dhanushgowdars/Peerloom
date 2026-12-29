@@ -40,8 +40,10 @@ export function skillOptions(wanted: SkillRef[], all: SkillRef[]): Option[] {
 export function InCommunity({ space }: { space: Place }) {
   const { arg, query } = useRoute();
   const links = useLinks();
-  const kind = useKind();
-  const skill = query.get("skill") ?? arg ?? "";
+  const asked = useKind();
+  // Between two people there is nobody to choose from.
+  const kind = space.isPair ? "any" : asked;
+  const skill = space.isPair ? "" : (query.get("skill") ?? arg ?? "");
   const held = useData<{ items: MySkill[] }>(`${space.api}/me/skills`);
   const skills = useAll<SkillRef>(`${space.api}/skills`);
   const found = useData<Suggestions>(
@@ -76,7 +78,7 @@ export function InCommunity({ space }: { space: Place }) {
 
   return (
     <>
-      <Frame head={choices}>
+      <Frame head={!space.isPair && choices}>
         <Show of={found} waiting={<Skeleton shape="page" times={2} />}>
           {(data) => {
             const fits = fromSuggestions(data.items);

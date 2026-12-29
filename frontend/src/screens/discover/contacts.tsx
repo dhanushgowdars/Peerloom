@@ -84,6 +84,15 @@ export function AskToConnect(props: {
   );
 }
 
+/** Accepted, and the private space of the two is still open. */
+export function useConnected(contact?: Contact | null) {
+  const { pairs } = useSpaces();
+  if (contact?.status !== "accepted") return false;
+  return Boolean(
+    pairs.data?.items.some((one) => one.space_id === contact.space_id && !one.ended),
+  );
+}
+
 /** Answer, take back, or go to the private space: whatever is possible now. */
 export function ContactActions({ contact, ground }: { contact: Contact; ground?: "field" }) {
   const { guest } = useMe();

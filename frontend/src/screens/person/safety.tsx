@@ -63,7 +63,7 @@ export function Safety(props: {
   whom: Whom;
   name: string;
   ground: Ground;
-  onBlocked: () => void;
+  onBlocked: () => void | Promise<void>;
 }) {
   const { whom, ground, onBlocked } = props;
   const name = firstName(props.name);
@@ -89,7 +89,7 @@ export function Safety(props: {
           act={async () => {
             await post("/blocks", whom);
             say(`Blocked ${name}.`);
-            onBlocked();
+            await onBlocked();
           }}
         />
         <Button look="soft" icon="flag" onClick={() => setReporting(true)}>
@@ -106,9 +106,9 @@ export function Safety(props: {
               detail: String(data.get("detail") ?? "").trim() || null,
               also_block: block,
             });
-            setReporting(false);
             say(block ? `Reported and blocked ${name}.` : `Reported ${name}.`);
-            if (block) onBlocked();
+            if (block) await onBlocked();
+            setReporting(false);
           }}
         >
           <RadioCards

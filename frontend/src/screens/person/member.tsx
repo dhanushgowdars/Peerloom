@@ -179,7 +179,11 @@ function Other({ space, person }: { space: Place; person: Profile }) {
         whom={{ space_id: space.id, membership_id: person.id }}
         name={person.display_name}
         ground={space.isPair ? "pair" : "community"}
-        onBlocked={() => go(space.isPair ? links.home : links.discover())}
+        onBlocked={async () => {
+          // Leaving while this is read again would keep the old answer, with the blocked person.
+          await found.reload();
+          go(space.isPair ? links.home : links.discover());
+        }}
       />
     </div>
   );

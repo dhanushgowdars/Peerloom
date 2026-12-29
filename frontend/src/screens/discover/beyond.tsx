@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { setQuery, useRoute } from "../../app/routes";
 import { useMe } from "../../app/session";
 import { useLinks, useSpaces } from "../../app/space";
-import type { Discovery, Found, Scope } from "../../contracts";
+import type { Contact, Discovery, Found, PublicPerson, Scope } from "../../contracts";
 import { type Refusal, withQuery } from "../../lib/api";
 import { useAll, useData, useLists } from "../../lib/data";
 import { firstName } from "../../lib/names";
@@ -27,6 +27,7 @@ import {
   ContactActions,
   OtherContacts,
   ReceivedContacts,
+  useConnected,
   useContacts,
 } from "./contacts";
 import { Explorer, Frame } from "./explorer";
@@ -254,39 +255,13 @@ function Search({ mine }: { mine: Discovery }) {
         </EmptyState>
       </Frame>
     );
-  const contactOf = (fit: Fit) =>
-    contacts.data?.items.find((one) => one.status === "pending" && one.person.id === fit.person.id);
   return (
     <Frame head={choices}>
       <Explorer
         fits={fromFound(items)}
         mine={mine.skills}
         zone={time_zone}
-        actions={(fit) => {
-          const contact = contactOf(fit);
-          const name = firstName(fit.person.display_name);
-          return (
-            <>
-              {contact ? (
-                <>
-                  <p className="discover-state">
-                    {contact.i_sent
-                      ? `You asked ${name}. They have not answered yet.`
-                      : `${name} asks to connect with you.`}
-                  </p>
-                  <ContactActions contact={contact} ground="field" />
-                </>
-              ) : (
-                <AskToConnect person={fit.person} skill={fit.wanted} kind={CONTACT_KIND[fit.kind]} />
-              )}
-              <div className="discover-side">
-                <LinkButton look="text" icon="person" href={links.found(fit.person.id)}>
-                  See what {name} shows
-                </LinkButton>
-              </div>
-            </>
-          );
-        }}
+        actions={(fit) => <ContactOrAsk fit={fit} known={contacts.data?.items} />}
         foot={
           <div className="discover-notes">
             {pool_limited && (
@@ -325,6 +300,42 @@ function Search({ mine }: { mine: Discovery }) {
         }
       />
     </Frame>
+  );
+}
+
+function ContactOrAsk({ fit, known }: { fit: Fit; known?: Contact[] }) {
+  const links = useLinks();
+  const { pairs } = useSpaces();
+  const { id, display_name } = fit.person;
+  const name = firstName(display_name);
+  // The search also finds people that I am connected with, and only their own page says so.
+  const page = useData<PublicPerson>(pairs.data?.items.length ? `/discover/${id}` : null);
+  const connected = useConnected(page.data?.contact);
+  const contact = connected
+    ? page.data?.contact
+    : known?.find((one) => one.status === "pending" && one.person.id === id);
+  return (
+    <>
+      {contact ? (
+        <>
+          <p className="discover-state">
+            {connected
+              ? `You and ${name} are connected.`
+              : contact.i_sent
+                ? `You asked ${name}. They have not answered yet.`
+                : `${name} asks to connect with you.`}
+          </p>
+          <ContactActions contact={contact} ground="field" />
+        </>
+      ) : (
+        <AskToConnect person={fit.person} skill={fit.wanted} kind={CONTACT_KIND[fit.kind]} />
+      )}
+      <div className="discover-side">
+        <LinkButton look="text" icon="person" href={links.found(id)}>
+          See what {name} shows
+        </LinkButton>
+      </div>
+    </>
   );
 }
 

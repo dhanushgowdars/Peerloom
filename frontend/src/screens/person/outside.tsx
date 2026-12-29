@@ -18,7 +18,7 @@ import {
 } from "../../ui";
 import { Closed, Off } from "../discover/beyond";
 import { Duo } from "../discover/chosen";
-import { AskToConnect, ContactActions } from "../discover/contacts";
+import { AskToConnect, ContactActions, useConnected } from "../discover/contacts";
 import { Facts, Hero } from "./hero";
 import { Safety } from "./safety";
 import { Skills } from "./skills";
@@ -86,7 +86,7 @@ function Found({ data, mine, back }: { data: PublicPerson; mine: Discovery; back
   const options = optionsOf(mine.skills, data.skills, name);
   const [picked, setPicked] = useState(0);
   const option = options[picked] ?? options[0];
-  const connected = contact?.status === "accepted" && contact.space_id;
+  const connected = useConnected(contact);
   const waiting = contact?.status === "pending";
   const learns = options.find((one) => one.kind === "learn_from" && isMine(one, "learn"));
   const gives = options.find((one) => one.kind === "teach");
@@ -157,7 +157,7 @@ function Found({ data, mine, back }: { data: PublicPerson; mine: Discovery; back
           ) : undefined
         }
       >
-        {connected || waiting ? (
+        {contact && (connected || waiting) ? (
           <ContactActions contact={contact} ground="field" />
         ) : (
           option && <AskToConnect person={person} skill={option.skill} kind={option.kind} />
@@ -185,7 +185,7 @@ function Found({ data, mine, back }: { data: PublicPerson; mine: Discovery; back
         </Section>
       </div>
       <Skills skills={data.skills} />
-      {connected && (
+      {connected && contact && (
         <Section title="Your private space">
           <p>
             You see each other’s account name and time zone there, agree on times, and meet.
@@ -198,7 +198,7 @@ function Found({ data, mine, back }: { data: PublicPerson; mine: Discovery; back
       <Safety
         whom={{ public_id: person.id }}
         name={person.display_name}
-        ground={connected ? "pair" : "outside"}
+        ground={contact?.status === "accepted" ? "pair" : "outside"}
         onBlocked={() => go(back)}
       />
     </div>

@@ -36,8 +36,28 @@ export function Nobody(props: {
   const wanted = mine.filter((one) => one.direction === "learn");
   const hidden = data.hidden_by_language ?? 0;
   const beyond = links.discover({ reach: "beyond" });
-  if (data.hints.includes("add_skills_to_learn") && !skill)
+  if (data.hints.includes("add_skills_to_learn") && !skill && !space.isPair)
     return <Start space={space} mine={mine} />;
+  if (space.isPair)
+    return (
+      <section className="discover-nobody">
+        <div>
+          <h2>Nothing fits the two of you yet</h2>
+          <p>
+            Something fits when one of you teaches what the other wants to learn, or when you both
+            want to learn the same.
+          </p>
+          {data.gaps.map((gap) => (
+            <p key={gap.skill.id}>
+              Your partner cannot teach you {gap.skill.name} now, by the levels you both gave.
+            </p>
+          ))}
+          <LinkButton look="ink" href={links.profile}>
+            Change your skills here
+          </LinkButton>
+        </div>
+      </section>
+    );
   const [title, text] =
     kind === "exchange"
       ? [
@@ -137,7 +157,7 @@ function Start({ space, mine }: { space: Place; mine: MySkill[] }) {
         <Refused error={error} />
         <div className="discover-nobody-next">
           <LinkButton look="ink" icon="plus" href={links.profile}>
-            Choose something else
+            {open.length ? "Choose something else" : "Choose what to learn"}
           </LinkButton>
         </div>
       </div>

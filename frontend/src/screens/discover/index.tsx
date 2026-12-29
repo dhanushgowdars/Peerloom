@@ -30,7 +30,7 @@ export default function Discover() {
   return (
     <div className="discover">
       <PageHead
-        title={TITLES[kind]}
+        title={partner && !beyond ? `You and ${partner}` : TITLES[kind]}
         aside={
           space && (
             <Segmented

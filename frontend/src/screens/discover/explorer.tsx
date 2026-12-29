@@ -87,7 +87,7 @@ function petalsOf(fits: Fit[], missing: SkillRef[], chosen?: string): [Petal<Pla
  */
 export const Frame = ({ head, children }: { head: ReactNode; children: ReactNode }) => (
   <div className="discover-explorer">
-    <div className="discover-top">{head}</div>
+    {head && <div className="discover-top">{head}</div>}
     {children}
   </div>
 );
