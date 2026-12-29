@@ -498,7 +498,9 @@
 .community :is(h1, h2, h3, p, li) {
   overflow-wrap: anywhere;
 }
-.community-mine .ui-button {
+.community-mine .ui-button,
+.community dialog .ui-button {
+  overflow-wrap: anywhere;
   white-space: normal;
 }
 .community-lines .ui-button {
