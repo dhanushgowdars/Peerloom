@@ -223,7 +223,8 @@ export function Leave({ part, look = "soft" }: { part: Part; look?: "soft" | "cl
       act={async (found) => {
         await post(`${space.api}/sessions/${session.id}/cancel`, { version: found.version });
         say(found.session_ends ? "Session cancelled." : "You left the session.");
-        if (found.session_ends) await reload();
+        // Whoever gives up their seat cannot open the session any more.
+        if (isHost(part)) await reload();
         else replace(links.sessions());
       }}
     />

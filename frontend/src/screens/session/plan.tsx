@@ -9,7 +9,10 @@ const FIELDS = { agenda: "Agenda", notes: "Notes and outcomes" } as const;
 type Field = keyof typeof FIELDS;
 
 /** What happened is below the fields on a phone, so it is brought into view. */
-const toStale = (box: HTMLElement | null) => box?.focus();
+const toStale = (box: HTMLElement | null) => {
+  box?.focus({ preventScroll: true });
+  box?.scrollIntoView({ block: "center" });
+};
 
 export function Plan({ part, open }: { part: Part; open: boolean }) {
   const { session } = part;

@@ -109,10 +109,12 @@ export function startsIn(
 /** An interval as pieces of single days, for drawing it. */
 export function byDay({ from, to }: Interval, zone: string): { day: Day; from: number; to: number }[] {
   const start = read(from, zone);
-  const end = start.minutes + (+to - +from) / MINUTE;
-  if (end <= 1440) return [{ day: start, from: start.minutes, to: end }];
-  return [
-    { day: start, from: start.minutes, to: 1440 },
-    { day: addDays(start, 1), from: 0, to: Math.min(end - 1440, 1440) },
-  ];
+  let left = (+to - +from) / MINUTE;
+  const pieces: { day: Day; from: number; to: number }[] = [];
+  for (let day: Day = start, at = start.minutes; left > 0; day = addDays(day, 1), at = 0) {
+    const length = Math.min(left, 1440 - at);
+    pieces.push({ day, from: at, to: at + length });
+    left -= length;
+  }
+  return pieces;
 }

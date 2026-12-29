@@ -90,6 +90,10 @@
 .stage-who .ui-portrait.has-initials {
   width: min(82%, 300px);
 }
+/* Their own ground can have the colour of this one. */
+:is(.is-mint-stage, .is-blossom-stage) .has-initials {
+  background: var(--sky);
+}
 .stage-who.is-many .ui-portrait {
   width: 56%;
 }
@@ -209,7 +213,6 @@
 }
 .plan-stale {
   outline-offset: 6px;
-  scroll-margin-bottom: 110px;
   display: grid;
   gap: 14px;
 }

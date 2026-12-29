@@ -525,7 +525,10 @@ function Refusal(props: { error: { code: string; message: string; fields: { mess
   const { error, name } = props;
   const links = useLinks();
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.focus(), [error]);
+  useEffect(() => {
+    box.current?.focus({ preventScroll: true });
+    box.current?.scrollIntoView({ block: "center" });
+  }, [error]);
   const next: Record<string, string> = {
     already_booked: "Choose a time when you have no session.",
     not_available: "Choose another time.",

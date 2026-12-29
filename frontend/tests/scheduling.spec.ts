@@ -78,6 +78,13 @@ class Member {
   }
 }
 
+const SHOW_NOTHING = {
+  languages: false,
+  country: false,
+  city: false,
+  institution: false,
+  department: false,
+};
 const inHours = (hours: number) =>
   new Date(Math.ceil(Date.now() / 3_600_000 + hours) * 3_600_000).toISOString();
 
@@ -424,6 +431,8 @@ test("two clocks, a refusal, and a server that fails", async ({ people }) => {
   await mina.press("Try again");
   await expect(mina.page.getByRole("heading", { name: "Nothing is past yet" })).toBeVisible();
   await mina.opens("sessions");
+  await mina.page.reload();
+  await expect(mina.page.getByRole("heading", { name: "No session is planned" })).toBeVisible();
   await fine(mina.page, "sessions-empty");
   await mina.page.goto(`/#/space/${mina.space}/sessions/${crypto.randomUUID()}`);
   await expect(mina.page.getByRole("link", { name: "Sessions", exact: true }).last()).toBeVisible();
@@ -460,4 +469,104 @@ test("a guest lets the invented person answer", async ({ guest }) => {
   await me.press(/^Demo: let .+ answer$/);
   await expect(me.page.getByRole("heading", { name: /(is|are) booked$/ })).toBeVisible();
   await fine(me.page, "guest-booked");
+});
+
+test("one half of a swap is cancelled, and the other is kept", async ({ people }) => {
+  const [olu, mina] = (await people("Olu", "Mina")) as [Member, Member];
+  await olu.has("Python", "teach");
+  await olu.has("SQL", "learn");
+  await mina.has("SQL", "teach");
+  await mina.has("Python", "learn");
+  await olu.isFree();
+  await mina.isFree();
+  await mina.opens(`ask/${olu.membership}?kind=swap`);
+  await fine(mina.page, "ask-swap");
+  await mina.press("Propose this swap");
+  await expect(mina.page.getByRole("heading", { name: "Your swap is with Olu" })).toBeVisible();
+  await olu.opens("sessions");
+  // A swap has one answer, and no other time.
+  await expect(olu.page.getByRole("button", { name: "Suggest another time" })).toHaveCount(0);
+  await fine(olu.page, "sessions-swap");
+  await olu.press("Accept");
+  await expect(olu.page.getByRole("heading", { name: "Teach Mina Python" })).toBeVisible();
+
+  const { items } = await olu.api("GET", `${olu.at}/sessions?when=upcoming`);
+  const mine = items.find((one: Answer) => one.skill.name === "SQL");
+  await olu.opens(`sessions/${mine.id}`);
+  await olu.press("Cancel this session");
+  await expect(olu.page.getByText(/^The other half of your swap is not cancelled/)).toBeVisible();
+  await olu.press("Cancel the session");
+  // Olu gave up the only seat, so that session is not theirs to open any more.
+  await expect(olu.page.getByRole("heading", { level: 1 })).toHaveText("Sessions");
+  await olu.page.getByRole("link", { name: "Decide" }).click();
+  await fine(olu.page, "session-decide");
+  await olu.press("Yes, keep it");
+  await expect(olu.page.getByText("Agreed", { exact: true })).toBeVisible();
+});
+
+test("a guest in a private pair, with another clock", async ({ guest }) => {
+  const me = await guest("international");
+  const [other] = (await me.api("GET", "/discover?scope=worldwide")).items;
+  const contact = await me.api("POST", "/contacts", {
+    to: other.person.id,
+    skill_id: other.wanted.id,
+    kind: "learn_from",
+  });
+  await me.api("POST", "/demo/answer", { what: "contact", id: contact.id });
+  me.space = (await me.api("GET", "/pairs")).items[0].space_id;
+  await me.opens("sessions");
+  await me.page.getByRole("link", { name: /^Agree a time with/ }).click();
+  await fine(me.page, "pair-ask");
+  await me.press(/^Ask /);
+  await me.press(/^Demo: let .+ answer$/);
+  await me.page.getByRole("link", { name: "Open the session" }).click();
+  await expect(me.page.getByText("Agreed", { exact: true })).toBeVisible();
+  await expect(me.page.getByRole("heading", { name: "Seats" })).toHaveCount(0);
+  await fine(me.page, "pair-session");
+});
+
+test("what can still be read when the other person has left a pair", async ({ people, later }) => {
+  const [olu, mina] = (await people("Olu", "Mina")) as [Member, Member];
+  const python = await mina.skill("Python");
+  for (const [one, direction] of [
+    [olu, "teach"],
+    [mina, "learn"],
+  ] as const) {
+    const level = direction === "teach" ? { level: 3 } : { level: 0, target_level: 2 };
+    await one.api("PUT", "/me/discovery", {
+      public_name: one.name,
+      show: SHOW_NOTHING,
+      usual_times: [],
+      skills: [{ skill_id: python, direction, ...level }],
+    });
+  }
+  await later(25); // New accounts wait a day before they can ask strangers.
+  const found = (await mina.api("GET", "/discover?scope=worldwide")).items.find(
+    (one: Answer) => one.person.display_name === "Olu",
+  );
+  const contact = await mina.api("POST", "/contacts", {
+    to: found.person.id,
+    skill_id: python,
+    kind: "learn_from",
+  });
+  await olu.api("POST", `/contacts/${contact.id}/accept`);
+  for (const one of [olu, mina]) {
+    const [pair] = (await one.api("GET", "/pairs")).items;
+    one.space = pair.space_id;
+    one.membership = pair.my_membership_id;
+  }
+  const asked = await mina.asks(olu, python, 27);
+  const session = await olu.api("POST", `${olu.at}/requests/${asked.id}/accept`);
+  await later(24 * 3);
+  for (const one of [olu, mina])
+    await one.api("POST", `${one.at}/sessions/${session.id}/reflections`, { happened: true });
+  await olu.api("DELETE", `${olu.at}/members/${olu.membership}`);
+  await mina.opens("sessions?show=past");
+  await expect(mina.page.getByText("This pair has ended", { exact: true })).toBeVisible();
+  await fine(mina.page, "pair-ended-sessions");
+  await mina.page.getByRole("link", { name: /Learn Python with Olu/ }).click();
+  await expect(mina.page.getByText(/^This pair has ended, so/)).toBeVisible();
+  await expect(mina.page.getByText("What you worked on")).toBeVisible();
+  await expect(mina.page.getByRole("textbox")).toHaveCount(0);
+  await fine(mina.page, "pair-ended-session");
 });

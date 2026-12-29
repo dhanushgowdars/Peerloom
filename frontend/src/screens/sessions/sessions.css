@@ -7,6 +7,9 @@
 .page-sessions .ui-section {
   margin-top: 44px;
 }
+.page-sessions .ui-section:first-child {
+  margin-top: 0;
+}
 .page-sessions .ui-section > header {
   margin-bottom: 8px;
 }
@@ -77,6 +80,7 @@
 }
 .asked .both-mine b {
   display: inline;
+  font-size: var(--t-xl);
   white-space: nowrap;
 }
 .asked-end {
@@ -107,6 +111,9 @@
   font-size: var(--t-show);
   letter-spacing: -0.045em;
   line-height: 1.03;
+}
+.waiting + .ui-state {
+  margin-top: 36px;
 }
 .waiting .asked:not(.is-big) {
   padding: 28px clamp(24px, 2.8vw, 40px);

@@ -52,8 +52,10 @@ export function TimePicker(props: {
   const at = read(value, zone);
   const starts = startsIn(shared, whole, plans);
   const on = (day: Day) => starts.filter((one) => sameDay(read(one, zone), day));
-  const ranges = (day: Day) =>
-    shared.flatMap((one) => byDay(one, zone)).filter((one) => sameDay(one.day, day));
+  const freeOn = new Map<number, { from: number; to: number }[]>();
+  for (const one of shared.flatMap((some) => byDay(some, zone)))
+    freeOn.set(dayKey(one.day), [...(freeOn.get(dayKey(one.day)) ?? []), one]);
+  const ranges = (day: Day) => freeOn.get(dayKey(day)) ?? [];
   const pickDay = (day: Day) => {
     // On a day without shared time, the clock stays where it is, because any time can be asked for.
     const same = moment(day, at.minutes, zone);
@@ -64,6 +66,11 @@ export function TimePicker(props: {
   const free = ranges(at);
   const clash = plans.find((plan) => overlaps(plan, chosen));
   const isShared = shared.some((one) => one.from <= chosen.from && chosen.to <= one.to);
+  // A long free day has many starts. Those around the chosen one are shown, and the list has all.
+  const all = on(at);
+  const shown = phone || props.before ? 6 : 9;
+  const page = Math.floor(Math.max(0, all.findIndex((one) => +one === +value)) / shown) * shown;
+  const near = all.slice(Math.max(0, Math.min(page, all.length - shown)), page + shown);
   const [other, setOther] = useState(!LENGTHS.includes(String(minutes)));
 
   return (
@@ -116,7 +123,11 @@ export function TimePicker(props: {
         <h2>{dayName(at, { weekday: "long", day: "numeric", month: "short" })}</h2>
         <p className="soft">
           {free.length
-            ? `You are both free ${free.map((one) => `${clock(one.from)} to ${clock(one.to % 1440)}`).join(", ")}`
+            ? `You are both free ${free
+                .map(({ from, to }) =>
+                  to - from === 1440 ? "all day" : `${clock(from)} to ${clock(to % 1440)}`,
+                )
+                .join(", ")}`
             : `${name} is not known to be free on this day. You can still ask.`}
         </p>
         <p className="pick-label" aria-hidden="true">
@@ -157,7 +168,7 @@ export function TimePicker(props: {
         )}
         {on(at).length > 0 && (
           <div className="pick-starts" role="group" aria-label="Start">
-            {on(at).map((one) => (
+            {near.map((one) => (
               <button
                 key={+one}
                 type="button"
