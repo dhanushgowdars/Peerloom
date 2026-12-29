@@ -7,6 +7,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
+from app import models  # noqa: F401  # Every table must be known before the first query.
 from app.about import routes as about
 from app.accounts import routes as accounts
 from app.accounts.schemas import Health
