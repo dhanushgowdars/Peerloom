@@ -1,0 +1,59 @@
+.person-trace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 0;
+}
+.person-trace li {
+  display: flex;
+  align-items: center;
+}
+.person-trace-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.person-trace .ui-skill {
+  background: var(--cobalt-tint);
+  font-size: var(--t-m);
+}
+.person-trace-node a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.person-trace-verb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.person-trace-verb::before,
+.person-trace-verb::after {
+  width: clamp(12px, 2vw, 34px);
+  border-top: 3px solid var(--cobalt);
+  content: "";
+}
+@media (width < 720px) {
+  .person-trace,
+  .person-trace li {
+    display: grid;
+    gap: 0;
+    justify-items: start;
+  }
+  .person-trace-verb {
+    min-height: 44px;
+    padding: 0 0 0 14px;
+    margin-left: 26px;
+    border-left: 3px solid var(--cobalt);
+  }
+  .person-trace-verb::before,
+  .person-trace-verb::after {
+    content: none;
+  }
+  .person-trace .is-skill .person-trace-node {
+    margin-left: 0;
+  }
+}

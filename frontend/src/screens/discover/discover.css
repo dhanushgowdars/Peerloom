@@ -1,0 +1,175 @@
+.discover .ui-head {
+  margin-bottom: 14px;
+}
+.discover .ui-head h1 {
+  font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.75rem);
+}
+.discover-explorer {
+  display: grid;
+  align-items: start;
+  gap: 16px clamp(24px, 3vw, 48px);
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 430px);
+  grid-template-rows: auto 1fr;
+}
+.discover-explorer > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.discover-explorer > :is(.discover-top, .discover-main) {
+  grid-column: 1;
+}
+.discover-explorer > .discover-aside {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.discover-main {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.discover-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.discover-choices > .ui-segmented:last-child {
+  margin-left: auto;
+}
+.discover-choices .ui-segmented button {
+  padding: 0 11px;
+}
+.discover-fields {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+}
+.discover-fields > * {
+  width: 176px;
+  min-width: 0;
+}
+.discover-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 20px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.discover-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.discover-key i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--ink);
+  place-items: center;
+}
+.discover-key .is-butter {
+  background: var(--butter);
+}
+.discover-key .is-ink {
+  background: var(--ink);
+  color: #fff;
+}
+.discover-notes {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+}
+.discover-notes > p {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 22px 1fr;
+}
+.discover-notes > p > .icon {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+.discover-notes a {
+  font-weight: 650;
+}
+.discover-together {
+  display: grid;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px 14px 20px;
+  background: color-mix(in srgb, var(--mint) 52%, var(--paper));
+  border-radius: var(--r-row);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.discover-together .ui-button {
+  background: var(--paper);
+  box-shadow: none;
+}
+.discover-nobody .discover-together {
+  padding: 0;
+  background: none;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.discover-nobody .discover-together .ui-button {
+  background: var(--cobalt);
+}
+.discover-filters {
+  display: grid;
+  gap: 18px;
+}
+.discover-kinds label {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 14px;
+  font-weight: 600;
+}
+.discover-kinds input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+@media (width < 1080px) {
+  .discover-explorer {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .discover-explorer > .discover-aside {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .discover-main {
+    gap: 12px;
+  }
+  .discover-aside :is(.discover-field, .discover-why) {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .discover-key > span {
+    display: none;
+  }
+}
+@media (width < 720px) {
+  .discover .ui-head {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .discover .ui-head-aside,
+  .discover .ui-head-aside .ui-segmented {
+    display: flex;
+    width: 100%;
+  }
+  .discover .ui-head-aside .ui-segmented button {
+    flex: 1;
+  }
+  .discover-together {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .discover-together .ui-button {
+    grid-column: 1 / -1;
+  }
+}
