@@ -21,6 +21,7 @@ from app.accounts import service as accounts
 from app.accounts.schemas import Password
 from app.db import make_engine, make_session_factory
 from app.errors import Problem
+from app.guests.service import remove_expired
 from app.main import create_app
 from app.network import safety
 from app.network import service as network
@@ -64,6 +65,16 @@ def sample(settings: Settings) -> str:
     with transaction(settings) as session:
         count = load_sample(session)
     return f"The sample space is ready, with {count} invented members."
+
+
+def clean_guests(settings: Settings) -> str:
+    """Remove every guest copy whose time is over. Entering guests also remove a few."""
+    engine = make_engine(settings.database_url)
+    try:
+        count = remove_expired(make_session_factory(engine))
+    finally:
+        engine.dispose()
+    return f"Removed {count} expired guest {'copy' if count == 1 else 'copies'}."
 
 
 def reset_password(settings: Settings, email: str) -> str:
@@ -163,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help=setup.__doc__)
     commands.add_parser("sample", help=sample.__doc__)
+    guests = commands.add_parser("guests", help="Look after the private copies of guests.")
+    guests.add_subparsers(dest="what", required=True).add_parser("clean", help=clean_guests.__doc__)
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
     reports = commands.add_parser("reports", help="Handle reports about people")
     actions = reports.add_subparsers(dest="action", required=True)
@@ -186,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:
             print(setup(settings))
         elif args.command == "sample":
             print(sample(settings))
+        elif args.command == "guests":
+            print(clean_guests(settings))
         elif args.command == "describe":
             print(describe(settings))
         elif args.command == "reports" and args.action == "list":

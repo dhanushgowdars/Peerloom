@@ -103,6 +103,22 @@ Built. Account management, and one count for what needs the person.
 
 The first three return a new `csrf_token`, which replaces the old one.
 
+### Guests
+
+A guest is a normal account inside a private copy of the sample, so every other route works as usual. When `guest_mode` is off, the list says `available: false`, and the rest answer 404.
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /demo/scenarios` | The scenarios that can be tried | Anyone |
+| `GET /demo/profile?scenario=&variant=&time_zone=` | A filled-in profile, which can be edited. The same number always gives the same answer, and the next number gives another one. | Anyone |
+| `POST /auth/guest` | Make a copy for this profile, and sign in to it. Returns `space_id` and `partner`. | Anyone, but not while signed in to a real account |
+| `POST /demo/reset` | Delete the copy and make it again from the profile that was sent first. Returns the same as entering. | Guest |
+| `POST /demo/answer` | An invented person agrees: `what` is `request`, `swap`, `contact` or `session` | Guest |
+
+- A copy ends after 2 hours without use, and after 8 hours in any case. From then on, every route answers `not_signed_in`.
+- `partner.id` is a membership. In `international` it is a public id, for `GET /discover/{id}`.
+- Entering and resetting return a new `csrf_token`.
+
 ## Every refusal
 
 Decide by `code`. The `title` is a plain sentence that can be shown as it is. This table is
@@ -150,6 +166,15 @@ complete, and a test compares it with the source.
 | 500 | `internal_error` | A fault. Offer to try again. |
 | 503 | `unavailable`, `sample_not_loaded` | The database cannot be reached, or there is no sample space |
 | other | `http_error` | For example 405 for a method that does not exist |
+
+### Refusals for guests
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 403 | `not_a_guest` | Only a guest can reset, or ask for an answer |
+| 409 | `signed_in` | Someone is signed in to a real account. Offer to sign out first. |
+| 409 | `already_answered` | Nobody else has to confirm this session. Read it again. |
+| 503 | `demo_full` | Every guest place is taken. Say so, and show the pictures. |
 
 ### Resources and activity
 

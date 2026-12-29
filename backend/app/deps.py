@@ -40,6 +40,8 @@ def current_user(
         x_csrf_token or "", security.csrf_token(token)
     ):
         raise Problem(403, "csrf_failed", "Reload the page and try again")
+    if request.method not in SAFE_METHODS:
+        guests.count_change(db, user)
     return user
 
 
