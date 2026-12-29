@@ -26,8 +26,8 @@ function Kept({ guestsOnly }: { guestsOnly: boolean }) {
         </p>
         <p>
           What you change is kept in a copy that only your browser can open. It closes after two
-          hours without use, and after eight hours at the latest. It is deleted when someone else
-          enters after that, or when the server next starts.
+          hours without use, and after eight hours at the latest. It is then deleted, within about a
+          day.
         </p>
       </section>
     );
@@ -45,8 +45,8 @@ function Kept({ guestsOnly }: { guestsOnly: boolean }) {
       </p>
       <p>
         As a guest: nothing about who you are. Your copy closes after two hours without use, and
-        after eight hours at the latest. It is deleted when someone else enters after that, or when
-        the server next starts.
+        after eight hours at the latest. It is then deleted when someone else enters, or when the
+        server next starts.
       </p>
     </section>
   );
@@ -105,8 +105,7 @@ export default function Privacy() {
             <Away href="https://www.youtube.com/t/terms">YouTube Terms of Service</Away>.
           </p>
           <p>
-            Titles and other details of videos are kept for 28 days at most, unless they were read
-            again. Peerloom never asks for access to your Google account, so there is none to take
+            Titles and other details of videos are read again or deleted within 30 days. Peerloom never asks for access to your Google account, so there is none to take
             back. You can see what else has access in your{" "}
             <Away href="https://myaccount.google.com/permissions">Google security settings</Away>.
           </p>

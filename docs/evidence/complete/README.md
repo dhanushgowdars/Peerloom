@@ -207,6 +207,25 @@ Done after the final refinements, to prepare the [public demonstration](../../DE
 | Guests cannot reach each other | The tests of C21, and by hand on a server with the settings of `render.yaml`: 9 reads of another guest's community all answered 404 |
 | It fits a free server | The same server with a tenth of a processor and 512 MB: ready in 16 seconds with an empty database and 14 later on, 119 MB used, a guest inside in under one second |
 
+**The daily clean-up,** run with the commands of the workflow and with the server stopped: two expired guests with 150 invented people, a video and a search read 29 days ago and an old counter were deleted. A video, a search from two days ago and today stayed. Without a database it fails, so that GitHub writes to the owner.
+
+**The check of the live demonstration,** run against a local server with the settings of `render.yaml`, which was stopped and started in the middle: everything passed except the search, because there was no key.
+
+### YouTube's rules
+
+Compared on 29 December 2026 with Google's pages on [policies](https://developers.google.com/youtube/terms/developer-policies), [branding](https://developers.google.com/youtube/terms/branding-guidelines) and [quota](https://developers.google.com/youtube/v3/determine_quota_cost), as far as a search shows them. This is not a review by Google or a lawyer.
+
+| Rule | Here |
+| --- | --- |
+| A privacy policy that names YouTube API Services, links Google's own and is easy to find | The page **Privacy**: on the first page, at every entry and under the search |
+| People agree to it before they use the application | Said beside the button to enter, and before making an account |
+| A link to YouTube's terms | Under the search, and in the notice |
+| Its logo beside its content, unchanged, linked to YouTube, 12 pixels or more | Yes, 14 to 20 pixels. **One logo in a session was not a link.** It is now. |
+| Results are not changed or mixed with others | They keep their words and order, in a part of their own. Checked lessons stand apart. |
+| Data is read again or deleted within 30 days | After 20 days, and at the latest after 28. Peerloom stores no numbers of views or likes. |
+| One project for each application, and no way around the quota | One project. At most 90 of its 100 searches a day. |
+| "YouTube" is not part of the name | It is not |
+
 One test changed: the keyboard now also stops at the link to the privacy notice.
 
 **Not checked:** Render, Neon and YouTube themselves. The container of this rehearsal was not built from the Docker image, but CI builds and starts that image.

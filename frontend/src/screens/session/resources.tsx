@@ -213,7 +213,11 @@ function Choose(props: {
               />
             ))}
             <h3>
-              <YouTubeMark height={17} /> Saved from YouTube, not reviewed
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">
+                <YouTubeMark height={17} />
+                <span className="unseen"> (opens in a new tab)</span>
+              </a>{" "}
+              Saved from YouTube, not reviewed
             </h3>
             {videos.map((one) => (
               <Checkbox

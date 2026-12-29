@@ -174,7 +174,7 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. A server with `guests_only` never opens a real account, and must hold guests only. It changes nothing.
 
-Hosting is not approved. A [demonstration for guests only](DEPLOYMENT.md) is prepared. A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
+A [demonstration for guests only](DEPLOYMENT.md) is approved as a plan (D93), and not deployed yet. A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 

@@ -2,13 +2,15 @@
 
 **Someone in your group already knows it.** Peerloom shows who can teach you a skill, or learn it with you. It says why, and helps you agree a time.
 
-[![CI](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/workflows/ci.yml/badge.svg?branch=peerloom-complete)](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/workflows/ci.yml)
+[![CI](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/workflows/ci.yml)
 
 ![The first page: people with what they want to learn and what they can teach](docs/evidence/complete/screenshots/landing-1440x900.webp)
 
-> **Status:** everything in the [approved scope](docs/COMPLETE_SCOPE.md) is built and tested. It waits for the owner's acceptance and is not deployed. Everyone in the demonstration and in the pictures is invented. See the [current status](docs/HANDOFF.md).
+> **Live demonstration:** not online yet. A free one for guests only is [prepared](docs/DEPLOYMENT.md), and its address will stand here.
+>
+> **Status:** everything in the [approved scope](docs/COMPLETE_SCOPE.md) is built and tested, and waits for the owner's acceptance. Everyone in the demonstration and in the pictures is invented. See the [current status](docs/HANDOFF.md).
 
-**Contents:** [The problem](#the-problem) · [What it does](#what-it-does) · [Suggestions](#how-people-are-suggested) · [Learning resources](#learning-resources-and-youtube) · [How it is built](#how-it-is-built) · [Results](#tests-and-results) · [Try it](#try-it) · [Privacy and limits](#privacy-and-safety)
+**Contents:** [The problem](#the-problem) · [What it does](#what-it-does) · [Algorithms](#the-algorithms) · [Learning resources](#learning-resources-and-youtube) · [Architecture](#architecture) · [Technical skills](#technical-skills-demonstrated) · [Results](#tests-and-results) · [Try it](#try-it) · [Privacy and limits](#privacy-and-safety)
 
 ## The problem
 
@@ -46,7 +48,7 @@ This is an assumption that the product was built on. It has not yet been tried i
 
 [Every page, on a computer and a phone](docs/evidence/complete/README.md#screens)
 
-## How people are suggested
+## The algorithms
 
 People, skills and free time form a graph. An edge says "wants to learn", "can teach" or "is related to". Peerloom reads it with rules that were written down before they were measured. It uses no trained model.
 
@@ -68,7 +70,7 @@ People, skills and free time form a graph. An edge says "wants to learn", "can t
 
 > The search was tested with invented answers in the form that Google documents. **It has not been tried with a real key yet.**
 
-## How it is built
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -78,12 +80,15 @@ flowchart LR
     API -.->|"only if a key is set"| YT["YouTube Data API"]
 ```
 
+- **Prepared for free hosting.** One Docker image at Render and a database at Neon, with a daily clean-up at GitHub. [Deployment](docs/DEPLOYMENT.md)
 - **One application and one database.** The server also sends the interface, so the demonstration works without the internet.
 - **Safe when two people act at once.** Double bookings and full sessions are refused by the database itself. [Database design](docs/DATABASE_DESIGN.md)
 - **One description of the API.** A test fails when the code and the [OpenAPI file](docs/api/openapi.json) differ, and every route must be in a permission table.
 - **The design is about people.** Drawn portraits, clear type and one strong colour on each page. [How it was chosen](docs/design/v2/README.md)
 
-| Skill shown | Where |
+## Technical skills demonstrated
+
+| Skill | Where |
 | --- | --- |
 | Algorithms on graphs, and evaluating them honestly | [`backend/engine`](backend/engine), [`backend/benchmark`](backend/benchmark) |
 | API design, permissions, isolation of private data | [Contract](docs/API_CONTRACT.md), [security](docs/SECURITY.md) |
@@ -113,7 +118,7 @@ All people and groups in these measurements are **synthetic**. They show that th
 You need [Docker](https://www.docker.com/products/docker-desktop/) and Git. No account, key or other service is needed. On Windows, start Docker Desktop first, and use PowerShell.
 
 ```bash
-git clone --branch peerloom-complete https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
+git clone https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
 ```
 
 ```bash
@@ -133,13 +138,14 @@ Open <http://localhost:8000>, and press **Try as guest**. The [demonstration](do
 - A block works for the whole account: no suggestions, no contact and no requests, everywhere.
 - Languages are only what you enter. They are never guessed from a name or a country.
 - Deleting an account removes everything personal. Past sessions stay for the others, with "Former member".
+- What is kept, and for how long, is on the page **Privacy**, for visitors too.
 - Words that you search for on YouTube go to YouTube, and so do requests for its pictures.
 
 [Threats and controls](docs/SECURITY.md)
 
 ## Limits
 
-- **Strangers can meet only in demonstrations.** A public server refuses it until email is confirmed, someone handles reports, and there is advice on younger users. A public release also needs a privacy policy.
+- **Strangers can meet only in demonstrations.** A public server refuses it until email is confirmed, someone handles reports, and there is advice on younger users. The public demonstration has no accounts at all.
 - No email. Nobody is told outside the application, and a forgotten password is set by whoever runs the server.
 - Levels are what people say about themselves.
 - Tested in Chromium only, and not with a screen reader, on Windows or in a real deployment.

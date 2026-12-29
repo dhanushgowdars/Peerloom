@@ -14,7 +14,7 @@ cd $HOME\Documents
 ```
 
 ```powershell
-git clone --branch peerloom-complete https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
+git clone https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
 ```
 
 ```powershell
@@ -74,7 +74,7 @@ The name in step 3 is Jamal instead of Carlos for every second profile.
 - Up to 200 people can be guests at once, and 20 can enter from one address in an hour. During a class behind one address, that may be too few.
 - Guests cannot change a password or email, join or make other spaces, or invite anyone.
 - The portraits are drawings, and were given to the invented people without regard to where they come from.
-- A public demonstration on the internet is [prepared](DEPLOYMENT.md), and has not been approved.
+- A public demonstration on the internet is [prepared](DEPLOYMENT.md), and not online yet.
 
 ## For the owner: accept or change the design
 

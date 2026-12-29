@@ -1,0 +1,28 @@
+# Deletes expired guests, old counters and details of videos from the public demonstration's
+# database, every day. It speaks to the database directly, so it also works while the server
+# sleeps, and uses none of its free hours. Does nothing until the variable DEMO_CLEANUP is "on".
+name: Demo clean-up
+on:
+  schedule:
+    - cron: "23 20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: demo-cleanup
+jobs:
+  clean:
+    if: vars.DEMO_CLEANUP == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install "uv==0.11.32" && uv sync --locked --no-dev
+      - name: Clean up
+        run: test -n "$PEERLOOM_DATABASE_URL" && uv run --no-dev python -m app.cli guests clean
+        env:
+          PEERLOOM_DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}

@@ -1,6 +1,6 @@
 # Public demonstration, free of charge
 
-**Status: prepared and not approved.** Nothing is deployed. Each step here is for the owner.
+**Status: the plan is approved (D93). Nothing is deployed yet.** The owner approves separately before anything is created at a host. Each step here is for the owner.
 
 What would be public is a **demonstration for guests only**. It has no accounts, everyone in it is invented, and each guest has a private copy. Discovery of strangers is off, and the server refuses to start if real accounts and discovery are combined.
 
@@ -18,23 +18,25 @@ Read on 29 December 2026, through a search of the hosts' own pages. The hosts ca
 - **Vercel.** It would work, but adds nothing. The image already sends the pages and the API from one address. A second host in front would add a second proxy, hide the visitor's address and mean two places to deploy. Its free plan is for non-commercial use only.
 - **Render's own free PostgreSQL.** It is deleted after 30 days.
 
+**Render's hours are shared** by every free service in the same workspace. A visit costs the time of the visit and 15 minutes more. If all of them are used up, Render pauses every free service there until the next month. Nothing here keeps the server awake, and the daily clean-up does not touch it.
+
 **What a visitor notices:** the first visit after a pause takes about a minute. In a rehearsal with Render's published limits, a tenth of a processor and 512 MB, the server itself started in 16 seconds with an empty database and 14 seconds later on, used 119 MB, and let a guest in within one second. The network to Neon was not part of that.
 
-## 1. Before
-
-- [ ] The [walkthrough](OWNER_WALKTHROUGH.md) is done (4.5), and its issues are handled (4.6)
-- [ ] The [YouTube key](YOUTUBE_SETUP.md) works on your own computer
-- [ ] You have read the page **Privacy** in Peerloom, and agree with every sentence
-- [ ] CI is green on pull request 7
-
-## 2. Merge, in this order
+## 1. Merge, in this order
 
 Use **Create a merge commit** each time, never squash or rebase. The later branch contains the commits of the earlier one, and only a merge commit keeps them the same.
 
 1. Merge **pull request 5** into `main`. **Do not delete its branch yet.**
-2. Open **pull request 7**, press **Edit** beside the title, and change the base from `phase-4-backend-completion` to `main`. Wait for CI, and merge it.
+2. Open **pull request 7**, press **Edit** beside the title, and change the base from `phase-4-backend-completion` to `main`. Merge it. GitHub does not repeat CI when only the base changes, and does not need to: a rehearsal showed that `main` is then exactly what was tested. CI runs once more on `main` after the merge. Wait until that is green.
 3. Close **pull request 6** without merging. Everything in it is already in 7. Keep its branch.
 4. Publish the tag for Phase 3, with the commands in the [handoff](HANDOFF.md).
+
+## 2. Before anything is created
+
+- [ ] CI is green on `main`
+- [ ] The [walkthrough](OWNER_WALKTHROUGH.md) is done (4.5), and its issues are handled (4.6)
+- [ ] You have read the page **Privacy** in Peerloom, and agree with every sentence
+- [ ] You have approved the deployment
 
 ## 3. Make the database at Neon
 
@@ -48,10 +50,10 @@ The project must be new and empty. Never use a database with real accounts.
 ## 4. Make the server at Render
 
 1. Sign up at <https://render.com> with GitHub, on the free **Hobby** workspace. Give it access to this repository only.
-2. Press **New**, then **Blueprint**, and choose this repository. Render reads [`render.yaml`](../render.yaml), which holds every setting except two secrets.
+2. Press **New**, then **Blueprint**, and choose this repository. Render reads [`render.yaml`](../render.yaml), which holds every setting except two secrets. It names **one** web service on the plan `free`, and no database, disk, cron job or worker. If Render lists anything else, or a price, stop.
 3. Render asks for the two. Paste them there and nowhere else:
    - `PEERLOOM_DATABASE_URL`: the address from Neon
-   - `PEERLOOM_YOUTUBE_API_KEY`: the key. Make a second key for the server, in the same Google project and with the same restriction. If one leaks, you can then delete it alone.
+   - `PEERLOOM_YOUTUBE_API_KEY`: the key. If you also use it on your own computer, make a second key for the server, in the **same** Google project: YouTube allows only one project for each application.
 4. Check that the plan says **Free**, and apply. The first build takes some minutes.
 5. Open the log. It should end like this:
 
@@ -67,27 +69,40 @@ Not ready.
 
 **One `[PROBLEM]` line, about the log, is expected.** Neon does not let its customers change that setting. If the database refuses a row, Neon's own log could quote it. That is acceptable only because guests are invented. It is one more reason not to open real accounts there. Any other `[PROBLEM]` means: stop, and report it.
 
-## 5. Check it, before you share the address
+## 5. The daily clean-up
+
+Google allows details of videos to be kept for 30 days, and guests are promised that their copy is deleted. A sleeping server cannot do that, and cron jobs at Render cost money. So [a small job at GitHub](../.github/workflows/demo-cleanup.yml) does it, which is free for a public repository. It speaks to Neon directly. The server is not woken, and none of Render's hours are used.
+
+In the repository, open **Settings**, **Secrets and variables**, **Actions**:
+
+1. Under **Secrets**: a new one called `DEMO_DATABASE_URL`, with the address from Neon
+2. Under **Variables**: a new one called `DEMO_CLEANUP`, with the value `on`
+3. Open **Actions**, **Demo clean-up**, **Run workflow**. It should end green, with "Removed … expired guest copies."
+
+Details are read again after 20 days, and cleared after 28. That leaves two days in case a run fails. GitHub writes to you when one does.
+
+**One thing to remember:** GitHub switches such jobs off after 60 days without any activity in the repository. Put a reminder in your calendar for every 50 days: open **Demo clean-up** and look at its last run. If it was switched off, press **Enable workflow** and run it once. The server also cleans up each time it starts and each time a guest enters.
+
+## 6. Check it, before you share the address
+
+Open **Actions**, **Demo check**, **Run workflow**, and enter the address. It takes about 20 minutes, and ends with "All checks passed." [The script](../backend/check_live.py) looks at:
+
+- the first page, HTTPS and the protective headers
+- that nobody can make an account, and that discovery of strangers is off
+- that one guest cannot open anything of another
+- a real search of YouTube, and that the same search is not asked twice
+- that what a guest saved is still there after the server slept and started again
+
+Then look yourself, which takes five minutes:
 
 | Do this | Expected result |
 | --- | --- |
-| Open the address that Render shows | The first page, with **Try as guest** and without **Create an account** or **Sign in** |
-| Add `#/register` to the address | "This is a demonstration", and no form |
+| Open the address | The first page, with **Try as guest** and without **Create an account** or **Sign in** |
 | Open **Privacy** at the foot of the page | The notice, naming Render, Neon and YouTube |
-| Enter as a guest in a normal window, and again in a private one. Copy the address of the first into the second. | The second guest cannot see the community of the first |
-| Open **Discover** | No people from other places |
-| **Resources**, search `bread baking`, twice | Videos. In Google's console the count of searches goes up by one, not two. |
-| Enter as a guest on your phone, without Wi-Fi | It works |
+| Enter on your phone, without Wi-Fi, and search **Resources** for `bread baking` | Videos with pictures and YouTube's mark. Each opens on YouTube. |
+| In Google's console, look at the quota of the API | One search was used for all of this |
 
-## 6. The daily clean-up
-
-Google allows details of videos to be kept for 30 days. If nobody visits, the server sleeps and cannot delete anything. [A small job at GitHub](../.github/workflows/wake.yml) opens the page once a day, and the server cleans up whenever it starts.
-
-To switch it on: in the repository, **Settings**, **Secrets and variables**, **Actions**, **Variables**, **New repository variable**: `PEERLOOM_URL` with the address, without a slash at the end. Then run it once: **Actions**, **Daily clean-up**, **Run workflow**.
-
-GitHub switches such jobs off after 60 days without a change in the repository, and writes to you. Switch it on again then.
-
-Do not use a service that keeps the page awake all day. That would use up Neon's free hours.
+Last, put the address into the [README](../README.md), where it says **Live demonstration**.
 
 ## Changing it, and switching it off
 

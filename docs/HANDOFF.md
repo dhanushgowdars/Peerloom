@@ -21,10 +21,9 @@ Everything in the [README](../README.md#what-it-does): from first steps or guest
 
 All of this is for the owner, in this order:
 
-1. Try the YouTube key on your own computer, with [this guide](YOUTUBE_SETUP.md). The search was tested only with invented answers.
-2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Accept the screens or list what to change (C38, C49, C50).
-3. Read the page **Privacy**, and agree with it or change it (D94).
-4. Approve or refuse the [public demonstration](DEPLOYMENT.md) (D93). That guide has the order of merging and every step. Nothing is deployed.
+1. Merge pull requests 5 and 7, and close 6, as the [deployment guide](DEPLOYMENT.md#1-merge-in-this-order) describes.
+2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Accept the screens or list what to change (C38, C49, C50). Agree with the page **Privacy**, or change it (D94).
+3. Approve the creation of the free database and server, and follow the rest of the guide. The plan is approved (D93). Nothing is deployed.
 
 Still open from Phase 4:
 
