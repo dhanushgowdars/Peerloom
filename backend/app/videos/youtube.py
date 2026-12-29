@@ -225,8 +225,6 @@ class YouTube:
                     "part": "snippet,contentDetails",
                     "id": ",".join(ids[start : start + READ_AT_ONCE]),
                 }
-                if kind == "playlist":  # Otherwise only 5. For videos it is not allowed.
-                    values["maxResults"] = READ_AT_ONCE
                 for item in self._ask(f"{kind}s", **values):
                     details = _details(kind, item.get("id"), item)
                     if details:

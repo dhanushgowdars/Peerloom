@@ -123,8 +123,6 @@ def test_playlists_and_the_words_for_a_level(world: World, fake: FakeYouTube) ->
         "playlist", 24, None,
     )  # fmt: skip
     assert playlist["url"].startswith("https://www.youtube.com/playlist?list=PL")
-    assert fake.asked("playlists")[0]["maxResults"] == "50"
-    assert "maxResults" not in fake.asked("videos")[0]
 
 
 def test_results_are_shown_without_the_second_step(world: World, fake: FakeYouTube) -> None:
