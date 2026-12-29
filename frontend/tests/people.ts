@@ -3,6 +3,7 @@ import {
   type Browser,
   type BrowserContextOptions,
   expect,
+  type Locator,
   type Page,
   test as base,
 } from "@playwright/test";
@@ -16,9 +17,15 @@ const PLACES: Record<string, [string, string?]> = {
   Requests: ["Sessions", "Requests"],
   "My skills and time": ["Profile"],
   People: ["Community", "People"],
-  Organise: ["Community", "Organise"],
+  Skills: ["Community", "Skills"],
+  Invites: ["Community", "Invites"],
   Account: ["Settings"],
 };
+
+/** The buttons and headings of other screens call people by their first name. */
+export const firstName = (name: string) => name.trim().split(/\s+/)[0]!;
+const inPicture = (name: string) =>
+  new RegExp(`^${firstName(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*,`);
 
 export class Person {
   constructor(
@@ -69,21 +76,51 @@ export class Person {
       .click();
   }
 
+  /**
+   * Read the page again. What was read in the last 30 seconds is shown from memory, so what another
+   * person has just done is not there before this.
+   */
+  async looksAgain() {
+    await this.page.reload();
+  }
+
   async press(name: string | RegExp) {
     await this.page.getByRole("button", { name, exact: typeof name === "string" }).click();
   }
 
-  /** One of the two lists of skills. Its form is open already when the list is empty. */
+  /** Into the sample that everyone shares, from the lower part of the guest page. */
+  async opensSample(role: "member" | "organiser") {
+    await this.page.goto("/#/demo");
+    await this.press(`Open it as ${role === "member" ? "a member" : "an organiser"}`);
+    await this.page.waitForURL(/#\/space\//);
+  }
+
+  /** Choose from a field that is searched. */
+  async picksSkill(field: Locator, skill: string) {
+    await field.click();
+    await this.page.keyboard.type(skill);
+    // The one that is chosen already says so after its name.
+    await this.page.getByRole("option", { name: new RegExp(`^${skill}( ?chosen)?$`) }).click();
+  }
+
+  /** One of the two lists of skills. Its picker is open already when the list is empty. */
   async addSkill(side: "teach" | "learn", skill: string, level?: string) {
     await this.go("My skills and time");
-    const part = this.page.locator(`.side-of.${side}`);
-    await expect(part).toBeVisible();
+    const title = side === "teach" ? "You can teach" : "You want to learn";
+    const part = this.page.getByRole("region", { name: title, exact: true });
     const add = part.getByRole("button", { name: `Add a skill to ${side}` });
+    const picker = part.getByLabel(`Skill to ${side}`);
+    await expect(add.or(picker).first()).toBeVisible();
     if (await add.isVisible()) await add.click();
-    await part.getByLabel(`Skill to ${side}`).selectOption(skill);
-    if (level) await part.getByLabel("My level").selectOption(level);
-    await part.getByRole("button", { name: `Add to ${side}` }).click();
-    await expect(part.getByRole("listitem", { name: skill, exact: true })).toBeVisible();
+    await this.picksSkill(picker, skill);
+    if (level)
+      await part
+        .getByRole("group", { name: `Your level in ${skill}` })
+        .getByRole("button", { name: level, exact: true })
+        .click();
+    await expect(this.skill(skill)).toBeVisible();
+    // A new skill to learn stays open, with every level in it. Closed, it says where one is.
+    if (side === "learn") await this.press(`Close ${skill}`);
   }
 
   async teaches(skill: string, level = "Advanced") {
@@ -100,56 +137,128 @@ export class Person {
     return this.page.getByRole("listitem", { name, exact: true });
   }
 
+  /** On the profile, where the skills are. */
+  async addsGoal(text: string, skill: string) {
+    await this.press("Add a goal");
+    const dialog = this.page.getByRole("dialog", { name: "Add a goal" });
+    await dialog.getByLabel("What do you want to be able to do?").fill(text);
+    await this.picksSkill(dialog.getByLabel("Skill for this goal"), skill);
+    await dialog.getByRole("button", { name: "Add goal" }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  /** The list of exact times on the profile, opened on the tab for free time. */
+  async exactTimes() {
+    await this.press(/^(See or add exact times|Add an exact time)$/);
+    return this.page.getByRole("list", { name: "Your free time" });
+  }
+
   async isFree(day: string, from: string, until: string) {
     await this.go("My skills and time");
-    const form = this.page.locator("form", { hasText: "From" });
-    await form.getByLabel("Day").selectOption(day);
-    await form.getByLabel("From").fill(from);
-    await form.getByLabel("Until").fill(until);
-    await form.getByRole("button", { name: "Add free time" }).click();
-    await expect(this.page.getByText(`${day} ${from} to ${until}`)).toBeVisible();
+    await this.page.getByRole("tab", { name: "Free time" }).click();
+    const list = await this.exactTimes();
+    const dialog = this.page.getByRole("dialog");
+    await dialog.getByLabel("Day", { exact: true }).selectOption(day);
+    await dialog.getByLabel("From").fill(from);
+    await dialog.getByLabel("Until").fill(until);
+    await dialog.getByRole("button", { name: "Add free time" }).click();
+    await expect(list).toContainText(`${day} ${from} to ${until}`);
+    await this.page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
   }
 
-  /** Its state is drawn as a thread, and is also in the heading for screen readers. */
-  request(what: string, state: string) {
+  /** Set a day and a start in the month, as on the page for asking: "2027-01-05T18:00". */
+  async picks(at: string, scope: Page | Locator = this.page) {
+    const [date, time] = at.split("T") as [string, string];
+    const day = new Date(`${date}T12:00:00Z`);
+    const month = day.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
+    const button = scope.getByRole("button", { name: new RegExp(`^${day.getUTCDate()} ${month}, `) });
+    await expect(scope.locator(".ui-month")).toBeVisible();
+    for (const turn of [/next month/i, /previous month/i]) {
+      if (await button.isVisible()) break;
+      await scope.getByRole("button", { name: turn }).click();
+    }
+    await button.click();
+    await scope.getByRole("combobox", { name: /^(Another start|Start)/ }).selectOption({ label: time });
+  }
+
+  /** A request that waits, or one that is over, by its sentence. */
+  request(what: string | RegExp, state: string | RegExp = /can answer\s+until/) {
     return this.page
       .getByRole("article")
+      .or(this.page.getByRole("listitem"))
       .filter({ has: this.page.getByRole("heading", { name: what }) })
-      .filter({ hasText: `: ${state}` });
+      .filter({ hasText: state });
   }
 
-  suggestion(name: string) {
-    return this.page
-      .getByRole("article")
-      .filter({ has: this.page.getByRole("heading", { name: `${name} teaches` }) });
+  /** Choose someone in the picture of who fits, and return what is said about them. */
+  async suggestion(name: string) {
+    await this.page
+      .getByRole("group", { name: /Choose (one|someone) to see/ })
+      .getByRole("button", { name: inPicture(name) })
+      .first()
+      .click();
+    return this.page.getByRole("region", { name, exact: true });
   }
 
   /** Ask for the time that the page offers, and return to the request that was sent. */
   async asksFor(skill: string, teacher: Person, at?: string) {
+    const first = firstName(teacher.name);
+    await this.looksAgain();
     await this.go("Find people");
-    const card = this.suggestion(teacher.name).filter({ hasText: `teaches ${skill}` });
-    await card.getByRole("button", { name: `Ask ${teacher.name} to teach me` }).click();
-    if (at) await card.getByLabel("When to learn").fill(at);
-    await card.getByRole("button", { name: `Send request to ${teacher.name}` }).click();
-    await expect(this.request(`${skill} with ${teacher.name}`, "waiting")).toBeVisible();
+    const who = await this.suggestion(teacher.name);
+    await expect(who.getByRole("heading", { level: 2 })).toContainText(skill);
+    await who.getByRole("link", { name: `Find a time with ${first}` }).click();
+    await expect(this.page.getByRole("heading", { level: 1 })).toHaveText(
+      `Learn ${skill} with ${first}`,
+    );
+    if (at) await this.picks(at);
+    await this.press(`Ask ${first}`);
+    await expect(this.page.getByRole("heading", { name: `${first} has your request` })).toBeVisible();
+    await this.page.getByRole("link", { name: "See your requests" }).click();
+    await expect(this.request(`You asked ${teacher.name} to teach you ${skill}`)).toBeVisible();
   }
 
-  async accepts(what: string) {
-    await this.go("Home");
-    await this.page.getByRole("link", { name: "1 request to answer" }).click();
+  async accepts(what: string | RegExp) {
+    await this.looksAgain();
+    await this.go("Requests");
     const card = this.page.getByRole("article").filter({ hasText: what }).first();
     await card.getByRole("button", { name: "Accept" }).click();
-    await expect(this.page.getByRole("heading", { name: "Coming sessions" })).toBeVisible();
+    await expect(this.page).toHaveURL(/\/sessions(\/[0-9a-f-]+)?$/);
   }
 
-  async opensSession(name: string) {
+  /** By its title, among the coming sessions or the past ones. */
+  async opensSession(title: string, { past = false, last = false } = {}) {
+    const { page } = this;
+    await this.looksAgain();
     await this.go("Sessions");
-    await this.page.getByRole("link", { name }).click();
+    if (past) await page.getByRole("tab", { name: "Past" }).click();
+    const row = page.getByRole("link").filter({ has: page.getByText(title) });
+    const next = page
+      .getByRole("region", { name: "Your next session" })
+      .filter({ hasText: title })
+      .getByRole("link", { name: "Open the session" });
+    const found = row.or(next);
+    await (last ? found.last() : found.first()).click();
+    await expect(page.getByRole("region", { name: "This session" })).toBeVisible();
+  }
+
+  /** A session that is over and waits for my answer is listed as a question. */
+  async answers(skill: string, other: string, { last = false } = {}) {
+    await this.looksAgain();
+    await this.go("Sessions");
+    const asked = this.page
+      .getByRole("listitem")
+      .filter({
+        has: this.page.getByRole("heading", { name: `Did ${skill} with ${firstName(other)} take place?` }),
+      })
+      .getByRole("link", { name: "Answer" });
+    await (last ? asked.last() : asked.first()).click();
   }
 
   async saysItTookPlace(level?: string) {
-    await this.page.getByLabel("Yes, it took place").check();
-    if (level) await this.page.getByLabel(/^My level in/).selectOption(level);
+    await this.page.getByRole("radio", { name: /^Yes, it took place/ }).check({ force: true });
+    if (level) await this.page.getByLabel(/^Your level in/).selectOption(level);
     await this.press("Save my answer");
   }
 }
@@ -193,12 +302,15 @@ export const test = base.extend<Fixtures>({
       pages.push(person.page);
       const { page } = person;
       await page.goto("/");
-      await page.getByRole("link", { name: "create an account", exact: true }).click();
+      await page.getByRole("link", { name: "Create an account", exact: true }).first().click();
       await page.getByLabel("Name others will see").fill(name);
       await page.getByLabel("Email").fill(person.email);
-      await page.getByLabel("Password").fill(PASSWORD);
+      await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await person.press("Create account");
-      await expect(page.getByRole("heading", { name: "Your spaces" })).toBeVisible();
+      // The first steps are offered. These people go on to the page for communities instead.
+      await expect(page).toHaveURL(/#\/welcome/);
+      await page.goto("/#/communities");
+      await expect(page.getByRole("heading", { name: "Find your first community" })).toBeVisible();
       await noSidewaysScrolling(page);
       return person;
     });
@@ -253,7 +365,7 @@ export async function together(people: Person[], space = "Robotics Club") {
   await first.page.getByRole("textbox", { name: /^Name/ }).fill(space);
   await first.press("Create");
   await expect(first.page.getByRole("heading", { name: `Welcome to ${space}` })).toBeVisible();
-  await first.go("Organise");
+  await first.go("Invites");
   await first.press("Create an invite");
   const code = await first.page.locator("code").innerText();
   for (const person of others) {
