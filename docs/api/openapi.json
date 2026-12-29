@@ -6608,7 +6608,7 @@
         ]
       },
       "post": {
-        "description": "Hide two people from each other, at once and both ways. The other person is not told.",
+        "description": "Hide two people from each other everywhere, at once and both ways. They are not told.",
         "operationId": "block_api_v1_blocks_post",
         "parameters": [
           {
@@ -6862,7 +6862,7 @@
     },
     "/api/v1/contacts/{contact_id}/accept": {
       "post": {
-        "description": "Agree. You both get a private pair, and see each other's account names in it.",
+        "description": "Agree. You both get a private pair, and see each other's public names in it.",
         "operationId": "accept_contact_api_v1_contacts__contact_id__accept_post",
         "parameters": [
           {

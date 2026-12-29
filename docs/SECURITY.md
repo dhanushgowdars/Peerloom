@@ -78,6 +78,15 @@ This applies only to people who offer a skill and accept requests, within one sp
 
 Hiding it completely would mean showing no times before a request is accepted. That changes an approved permission, so it is the owner's choice. It should be looked at again before strangers can share a space.
 
+## Searching YouTube
+
+- **The key** is read from the environment, is sent only in a header to one fixed address, and is never in an answer, a log or the interface. Redirects are refused.
+- **What Google learns:** the words, level and language of a search, and the address of the server. Not who searched. The browser loads the small pictures from `i.ytimg.com`, so Google also sees the address of the person's computer then. The interface says so.
+- **What Peerloom keeps:** a fingerprint of a search, never its words. The request log leaves out what stands after `?`.
+- **What comes back is not trusted.** Only known forms of ids, pictures from one address and plain text are accepted, and links are built from the id.
+- **Using up the quota on purpose:** all guests together have 10 of the 90 daily searches, and a person has 10. Several real accounts could still use up a day. Then the lessons and the link to YouTube remain.
+- **Before a public release** Google requires a privacy policy that names YouTube's services.
+
 ## Discovery between strangers
 
 These limits are known and are not solved:

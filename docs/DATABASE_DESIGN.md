@@ -115,7 +115,8 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0011` | Complete scope | `blocks.seen_name`, so that a person can recognise whom they blocked |
 | `0012` | Complete scope | Indexes that make deleting a guest copy fast |
 | `0013` | Complete scope | `blocks.place`: where someone was blocked (D85) |
-| `0015` | Complete scope | One block for two people, without a place (D89). `memberships.shown_name`: the name that someone has in a private pair (D90) |
+| `0014` | Final refinements | `videos`, `video_searches`, `video_marks`, `session_videos`. Everything that came from YouTube can be empty, because it is cleared before 30 days (D88). |
+| `0015` | Final refinements | One block for two people, without a place (D89). `memberships.shown_name`: the name that someone has in a private pair (D90) |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

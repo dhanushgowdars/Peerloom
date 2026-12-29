@@ -225,6 +225,24 @@ Existing codes are used in these new places:
 | 409 | `too_many_pairs` | You have 20 private pairs. End one first. |
 | 409 | `already_closed` | The other person is no longer available. Remove the buttons. |
 
+### Videos from YouTube
+
+Separate from the checked lessons, never reviewed, and without XP (D87, D88, D91).
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /videos/search?q=&level=&kind=&language=` | Search YouTube. Always 200: `state` is `ok`, `off`, `used_up`, `wait` or `unavailable`, and `search_url` always works. Send it when the person presses Search, never while they type. | Signed in |
+| `GET /videos/ideas` | Words to search for, from one's own skills and goals. Never asks YouTube. | Signed in |
+| `GET /videos/mine` | Saved or finished | Signed in |
+| `PUT /videos/{id}/mark` | Save, or say that it is finished | Signed in |
+| `GET`, `PUT …/sessions/{id}/videos` | At most 10 for a session | Participant |
+
+- Show the title and the order exactly as they come, apart from the lessons, with YouTube's icon.
+- After 28 days without being read again, everything except the address is empty.
+- `state` can be `ok` with an older `read_at`: an answer up to 28 days old is shown when YouTube cannot be asked.
+
+### Blocks and names
+
 A block hides two people from each other everywhere, wherever it was made, and ends their pair (D89). Members of a shared community stay in its member list. In a pair, `display_name` is the public name, never the name of the account (D90), `portrait` is shown as in a community, and `about` holds what the partner shows in discovery, and the time zone (D86).
 
 A person who is hidden, blocked, switched off, in another demonstration or unknown always gives
@@ -248,3 +266,4 @@ uv run python -m app.cli describe > ../docs/api/openapi.json
 | 2 | Suggestions and the graph take a `limit`, and return the total. Suggestions also return `hints` about missing profile information. No scores are returned. |
 | 3 | Added withdrawing a swap, keeping half a swap and previewing a departure (D58). Leaving a space now also ends coming sessions and requests. The graph has a `completed` lens, a `learned` link and `connections`. |
 | 4 | Added changing the password and email, signing out other browsers, deleting an account and `GET …/waiting`. Sessions have `answer_by` and can be `unconfirmed`. A `too_large` refusal. Errors are now described in OpenAPI. |
+| Final refinements | Added searching YouTube and videos in sessions. A block works for the whole account (D89), and a pair shows chosen names (D90). No field was removed. |

@@ -15,5 +15,9 @@ Every worker follows [the contract](../../frontend/src/contracts.ts), which was 
 | 2 and 3 | F1 to F5 Screens (F6 was divided among them) | `wp/f1` to `wp/f5` | One route group each | Merged |
 | 4 | WP8 and F7 Integration | `peerloom-complete`, `wp/f7` | Everything | Merged |
 | 5 | WP9 Documents, pictures, pull request | `peerloom-complete` | `docs` | Done |
+| Last | R1 YouTube in the API | `wp/r1` | `app/videos` | Merged |
+| Last | R2 Blocks and names | `wp/r2` | `app/network`, `app/accounts` | Merged |
+| Last | R3 Resources and navigation | `wp/r3` | `screens/resources`, `src/app` | Merged |
+| Last | R4 Look and wording | `wp/r4` | Other screens, `src/styles`, `src/ui` | Merged |
 
 Results, workers and commits are in the [evidence](../evidence/complete/README.md).

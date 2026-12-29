@@ -10,7 +10,7 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
 - **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`, in draft pull request 6.
-- **The [complete scope](COMPLETE_SCOPE.md) is built and tested** on `peerloom-complete`, with concept A for every page (D74, D75). It waits for the owner in a pull request. The [evidence](evidence/complete/README.md) covers all 38 criteria except C38, which is the owner's.
+- **The [complete scope](COMPLETE_SCOPE.md) is built and tested** on `peerloom-complete`, with concept A for every page (D74, D75). It waits for the owner in a pull request. The [final refinements](COMPLETE_SCOPE.md#19-final-refinements) are included: YouTube, account-wide blocks, chosen names and a last pass over the screens. The [evidence](evidence/complete/README.md) covers all 50 criteria except C38 and the owner's part of C49 and C50.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
@@ -22,7 +22,8 @@ Everything in the [README](../README.md#what-it-does): from first steps or guest
 All of this is for the owner:
 
 - Look at the finished screens, with the [demonstration](DEMO.md), and accept them or list what to change (C38).
-- Confirm or change D85 and D86, on blocks and on what a private pair shows.
+- Make a free YouTube key and try one real search, with [this guide](YOUTUBE_SETUP.md). The search was tested only with invented answers.
+- Before a public release: a privacy policy that names YouTube's services, and email confirmation before strangers can meet.
 - Decide in which order to merge. `peerloom-complete` contains everything of pull request 5.
 - Decide separately about a public deployment. Nothing is deployed.
 
@@ -101,6 +102,7 @@ Still open from Phase 4:
 - **Git identity.** A new environment may use a different default. Set the name and email used on commit `0cbee16` for this repository, then check both the author and committer. Leave out co-author trailers and session links.
 - **Signatures.** Commits made in the cloud environment appear as "Unverified" on GitHub, because the signing key is not registered to the owner.
 - **PostgreSQL in the cloud environment.** The programs are installed but not running. Start a temporary server, or run `dockerd`.
+- **A YouTube key** belongs only in `backend/.env`, which Git ignores. Tests never use the network.
 - **Do not repeat the product research.** Its conclusions are in the roadmap.
 
 ## Waiting on the owner
@@ -108,5 +110,5 @@ Still open from Phase 4:
 | Item | Needed by |
 | --- | --- |
 | The walkthrough for 4.5 | Before a release. The roadmap says to revise the product if the journey is not useful. |
-| C38, D85 and D86 | Before merging the complete scope |
+| C38, C49 and C50 | Before merging the complete scope |
 | Name, licence, hosting and the future of `skill-sync/` | Phase 6 |

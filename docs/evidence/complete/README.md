@@ -110,7 +110,7 @@ Other tests show that guests see no real people, a real person cannot join a cop
 - A helper cannot offer help first. The person who wants to learn asks.
 - The new privacy preview comes after the form on phones.
 - The languages of lessons were judged from titles. The 65 institutions are a starting list that was not checked online, and people can add theirs.
-- D85 and D86, on blocks and on what a private pair shows, came from the independent review and are provisional until the owner confirms them.
+- D85 and D86, on blocks and private pairs, were decided by the owner on 29 December 2026. D89 and D90 replace and extend them.
 
 ## Who did what
 

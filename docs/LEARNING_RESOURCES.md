@@ -32,3 +32,5 @@ The Java Programming course of the University of Helsinki, because its own page 
 ## Search
 
 When a skill is chosen, the API also returns a YouTube search for "skill, level, tutorial, language". Show it as "Web search, not reviewed".
+
+Anyone can also search YouTube itself for any subject. That is separate from this list, needs a free key, and nobody reviews what it finds (D87). See [setting up the key](YOUTUBE_SETUP.md).

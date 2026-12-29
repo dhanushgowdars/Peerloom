@@ -19,6 +19,7 @@ Only the owning module writes to a table. Other modules use its service function
 | `about` | `learner_profiles`, `institutions`: languages, studies, ways of learning, portrait | `accounts`, `profiles` | Complete scope |
 | `network` | `discovery_profiles`, `discovery_skills`, `contacts`, `blocks`, `reports` | `accounts`, `profiles`, `about`, `sessions`, `events`, `engine` | Complete scope |
 | `resources` | `resources`, `path_steps`, `resource_marks`, `session_resources` | `profiles`, `sessions` | Complete scope |
+| `videos` | `videos`, `video_searches`, `video_marks`, `session_videos`. The only module that uses the internet, and only when a key is set (D87). | `profiles`, `sessions` | Final refinements |
 | `activity` | `notifications`, `xp_events`, `learning_log` | Called by `events` in the same transaction | Complete scope |
 | `guests` | `sandboxes`. Makes, resets and deletes private copies. | Every module, as a person would | Complete scope |
 | `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `discovery`, `sessions` | 2 and 3 |
