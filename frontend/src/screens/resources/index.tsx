@@ -127,7 +127,7 @@ function Overview(props: { items: Resource[]; paths: LearningPath[]; path: strin
               <a href={links.resources({ skill: one.skill.id })}>
                 <b>{one.skill.name}</b>
                 <span>
-                  {count(number(one.skill.id), "lesson")}
+                  {number(one.skill.id) ? count(number(one.skill.id), "lesson") : "No lesson yet"}
                   {one.level != null && `. Your level: ${(LEVELS[one.level] ?? "").toLowerCase()}`}
                 </span>
               </a>

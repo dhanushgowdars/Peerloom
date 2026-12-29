@@ -220,7 +220,15 @@ test("progress works with the keyboard alone", async ({ browser }) => {
 test("lessons are saved and finished, and a path leads to someone to learn with", async ({
   browser,
 }) => {
-  const { tara, skill } = await two(browser, faults);
+  const { lina, tara, skill } = await two(browser, faults);
+  for (const one of [lina, tara])
+    await one.s("POST", "/me/skills", {
+      skill_id: skill("Git"),
+      direction: "learn",
+      level: 0,
+      target_level: 2,
+      study_together: true,
+    });
   await tara.opens(`/resources?skill=${skill("Python")}`);
   const { page } = tara;
   await expect(page.getByRole("heading", { name: "Learn Python", level: 1 })).toBeVisible();
@@ -246,6 +254,10 @@ test("lessons are saved and finished, and a path leads to someone to learn with"
   await expect(page.getByText("You finished 1 of the 5 lessons.")).toBeVisible();
   await page.getByRole("radio", { name: "Git" }).click();
   await expect(page.getByRole("heading", { name: "Branches and merging" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agree a time with Lina" })).toHaveAttribute(
+    "href",
+    new RegExp(`/ask/${lina.id}\\?skill=${skill("Git")}&kind=together$`),
+  );
   await page.getByRole("link", { name: "Find someone to learn this with" }).click();
   await expect(page).toHaveURL(/\/find\?relationship=together&skill=/);
 });

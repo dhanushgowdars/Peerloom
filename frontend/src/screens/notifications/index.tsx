@@ -42,13 +42,7 @@ export default function Notifications({ close }: { close: () => void }) {
         return (
           <div className="notifications" ref={box} tabIndex={-1}>
             {readable && (
-              <Button
-                look="text"
-                size="s"
-                icon="check"
-                busy={busy}
-                onClick={() => void readAll()}
-              >
+              <Button look="text" size="s" icon="check" busy={busy} onClick={() => void readAll()}>
                 Mark all as read
               </Button>
             )}

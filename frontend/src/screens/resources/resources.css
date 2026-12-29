@@ -24,8 +24,9 @@
 .resources-mine a {
   display: flex;
   min-height: 44px;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 0 10px;
   padding-top: 8px;
   color: var(--ink-2);
   text-decoration: none;

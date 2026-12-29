@@ -9,6 +9,11 @@
   margin-top: 8px;
   color: var(--ink-2);
 }
+.home-streak > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
 .home-streak {
   display: flex;
   flex: none;
