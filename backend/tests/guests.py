@@ -53,7 +53,7 @@ def check_open(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def no_limits(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("guest_address", "guest_reset_address"):
+    for name in ("guest_address", "guest_reset_address", "discovery_search", "discovery_view"):
         monkeypatch.setitem(ratelimit.LIMITS, name, (10_000, timedelta(hours=1)))
 
 

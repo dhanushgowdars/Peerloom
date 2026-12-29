@@ -334,8 +334,9 @@ def publish(real: Person) -> None:
 
 
 def test_nobody_reaches_a_guest_through_any_route(
-    app: FastAPI, visitor: Visitor, world: World, db: Session
+    app: FastAPI, visitor: Visitor, world: World, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    no_limits(monkeypatch)
     one, two = enter(visitor, "exchange"), enter(visitor, "exchange", 1)
     if has_route(app, "/me/discovery"):
         publish(world.organiser)
