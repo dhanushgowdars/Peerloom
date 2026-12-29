@@ -5,7 +5,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Subquery, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -174,6 +174,30 @@ def facts_of(
         ) in rows
     }  # fmt: skip
     return {id_: facts for id_, facts in found.items() if facts != Facts()}
+
+
+def profile_columns() -> Subquery:
+    """What everyone entered, as part of a larger query. For app/network only.
+
+    The caller must leave out whatever a person does not show, before using anything here.
+    """
+    p = LearnerProfile
+    return (
+        select(
+            p.user_id, p.languages, p.country_code, p.city, p.institution_id,
+            Institution.name.label("institution"), p.department,
+        )
+        .outerjoin(Institution, Institution.id == p.institution_id)
+        .subquery("profile")
+    )  # fmt: skip
+
+
+def languages_of(session: Session, user_id: uuid.UUID) -> dict[str, str]:
+    """A person's own languages, for their own page only, whether or not they show them."""
+    spoken = session.scalar(
+        select(LearnerProfile.languages).where(LearnerProfile.user_id == user_id)
+    )
+    return {item["code"]: item["comfort"] for item in spoken or []}
 
 
 def wants_only_shared_language(session: Session, user_id: uuid.UUID) -> bool:

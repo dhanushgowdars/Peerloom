@@ -4,7 +4,7 @@ People are known here by their public ids only. Nothing in this file reads the d
 """
 
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from functools import lru_cache
@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo, available_timezones
 from app.network.facts import Facts
 from engine.model import Member, Space, taught_wants, tie_break
 from engine.suggest import SHOWN_WINDOWS, suggest
+from engine.together import About, partners
 from engine.week import Week, make_week, shared_windows
 
 PARTS = {
@@ -165,41 +166,34 @@ def _helpers(
     return found
 
 
-def find_partners(
-    me: Someone, others: dict[uuid.UUID, Someone], skills: Sequence[uuid.UUID], monday: date
+def _partners(
+    me: Someone, others: dict[uuid.UUID, Someone], skill: uuid.UUID | None, monday: date
 ) -> list[Found]:
-    """People who would learn the same skill with me, best first.
+    """People who would learn the same skill with me, in the unchanged order of the engine.
 
-    The one place to replace when engine/together.py exists. The rule here is a simple version
-    of it: both want the skill and agreed to learn it together, at most one level apart. The
-    order is language, level, time.
+    Nothing that is not shown in discovery is given to the engine, so it cannot be used.
     """
-    ranked = []
-    for skill in skills:
-        if skill not in me.together or not me.member.wants(skill):
-            continue
-        level, target = me.member.level(skill), me.member.learns[skill][1]
-        for id_, other in others.items():
-            if skill not in other.together or not other.member.wants(skill):
-                continue
-            theirs = other.member.level(skill)
-            if abs(theirs - level) > 1:
-                continue
-            reasons, warnings = _common(me, other, monday)
-            same = Note("same_level" if theirs == level else "near_level", levels=theirs)
-            own = [Note("both_learning", (skill,)), same]
-            if other.member.learns[skill][1] == target:
-                own.append(Note("same_target"))
-            place = (
-                _language(me, other)[0],
-                abs(theirs - level),
-                -_shared_minutes(me, other),
-                tie_break(me.member.id, id_),
-                skill,
+    space = Space([me.member, *(other.member for other in others.values())])
+    known = {
+        someone.member.id: About(together=someone.together, languages=someone.facts.languages)
+        for someone in (me, *others.values())
+    }
+    found = []
+    for item in partners(space, known, me.member, skill):
+        reasons, warnings = _common(me, others[item.member_id], monday)
+        said = {r.code: r.levels for r in item.reasons}
+        own = [Note("both_learning", (item.wanted,))]
+        own += [
+            Note(code, levels=said[code]) for code in ("same_level", "near_level") if code in said
+        ]
+        own += [Note("same_target")] if "same_target" in said else []
+        found.append(
+            Found(
+                item.member_id, "together", False, item.wanted,
+                (*own, *reasons), tuple(warnings),
             )
-            made = Found(id_, "together", False, skill, (*own, *reasons), tuple(warnings))
-            ranked.append((place, made))
-    return [found for _, found in sorted(ranked, key=lambda pair: pair[0])]
+        )  # fmt: skip
+    return found
 
 
 def _learners(
@@ -228,7 +222,7 @@ def arrange(
 ) -> list[Found]:
     """Everyone who fits, each once. People without a common language come after all others."""
     helpers: list[Found] = []
-    partners: list[Found] = []
+    learners: list[Found] = []
     if relationship == "can_help":
         found = _learners(me, others, skill, monday)
     else:
@@ -237,12 +231,11 @@ def arrange(
         if relationship == "exchange":
             helpers = [item for item in helpers if item.exchange]
         if relationship in {"any", "together"}:
-            skills = sorted(me.member.learns) if skill is None else [skill]
-            partners = find_partners(me, others, skills, monday)
+            learners = _partners(me, others, skill, monday)
         found = []
-        while helpers or partners:
-            found += helpers[:HELPERS_BEFORE_A_PARTNER] + partners[:1]
-            helpers, partners = helpers[HELPERS_BEFORE_A_PARTNER:], partners[1:]
+        while helpers or learners:
+            found += helpers[:HELPERS_BEFORE_A_PARTNER] + learners[:1]
+            helpers, learners = helpers[HELPERS_BEFORE_A_PARTNER:], learners[1:]
     once: dict[uuid.UUID, Found] = {}
     for item in found:
         once.setdefault(item.person, item)
