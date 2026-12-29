@@ -3,10 +3,10 @@
   overflow: clip;
 }
 .landing h2 {
-  font-size: clamp(2rem, 4.4vw, 4.125rem);
+  font-size: clamp(1.75rem, 3.3vw, 3rem);
   font-stretch: 112%;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
 }
 
 /* The first view: one sentence, two buttons, and people. */
@@ -16,8 +16,8 @@
 }
 .landing-hero {
   display: flex;
-  /* The bar above it has the rest of the first view. */
-  min-height: calc(min(100svh, 940px) - 80px);
+  /* The next part begins inside the first view. */
+  min-height: calc(min(100svh, 700px) - 80px);
   flex-direction: column;
 }
 .landing-hero .ui-button.is-clear {
@@ -31,11 +31,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
 }
 .landing h1 {
-  font-size: clamp(2.5rem, min(5.9vw, 12.2vh), 6.375rem);
+  font-size: var(--t-open);
   font-stretch: 114%;
   font-weight: 780;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.036em;
+  line-height: 1.06;
   text-wrap: wrap;
   overflow-wrap: normal;
 }
@@ -90,7 +90,7 @@
 .landing-person {
   position: relative;
   min-width: 0;
-  flex: 0 1 min(14.2vw, 29vh);
+  flex: 0 1 min(13.4vw, 24vh);
   padding: 0;
   background: none;
   border: 0;
@@ -157,6 +157,9 @@
   opacity: 1;
   transform: translate(-30%, 0);
 }
+.is-learner:not(:last-child) > .landing-says {
+  transform: translate(-42%, 0);
+}
 .landing-person:last-child .landing-says {
   right: 8px;
   left: auto;
@@ -173,12 +176,11 @@
 
 .landing-why {
   max-width: 1300px;
-  padding: clamp(64px, 8vw, 128px) var(--side);
+  padding: clamp(44px, 5vw, 80px) var(--side);
   margin: 0 auto;
 }
 .landing-why h2 {
-  max-width: 14ch;
-  margin-bottom: clamp(32px, 5vw, 72px);
+  margin-bottom: clamp(28px, 3.4vw, 48px);
 }
 .landing-facts {
   display: grid;
@@ -215,7 +217,7 @@
   grid-template-columns: 5fr 6fr;
 }
 .landing-together > div:first-child {
-  padding: clamp(48px, 7vw, 110px) 0;
+  padding: clamp(40px, 5vw, 80px) 0;
 }
 :is(.landing-together, .landing-far, .landing-gaps, .landing-hour-words) p {
   font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
@@ -299,7 +301,7 @@
 }
 .landing-hour li {
   display: flex;
-  height: clamp(180px, 21vw, 320px);
+  height: clamp(160px, 17vw, 250px);
   align-items: flex-end;
   justify-content: space-between;
   padding: 0 4vw;
@@ -312,7 +314,7 @@
   background: var(--blossom);
 }
 .landing-hour .ui-portrait.is-fill {
-  width: clamp(140px, 20vw, 300px);
+  width: clamp(130px, 16vw, 236px);
 }
 .landing-hour li > span:not(.ui-portrait) {
   align-self: center;
@@ -331,8 +333,8 @@
   display: grid;
   max-width: 1440px;
   align-items: center;
-  gap: 48px 7vw;
-  padding: clamp(64px, 8vw, 128px) var(--side);
+  gap: 40px 7vw;
+  padding: clamp(48px, 6vw, 96px) var(--side);
   margin: 0 auto;
   grid-template-columns: 5fr 6fr;
 }
@@ -351,7 +353,7 @@
   font-weight: 550;
 }
 .landing-clock b {
-  font-size: clamp(2.75rem, 5.4vw, 5rem);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
   font-stretch: 114%;
   font-weight: 760;
   letter-spacing: -0.05em;
@@ -378,8 +380,8 @@
 .landing-gaps {
   display: grid;
   align-items: center;
-  gap: 40px 7vw;
-  padding: clamp(64px, 8vw, 128px) var(--side);
+  gap: 32px 7vw;
+  padding: clamp(48px, 6vw, 96px) var(--side);
   background: var(--ink);
   color: #fff;
   grid-template-columns: 1fr 1fr;
@@ -413,7 +415,7 @@
   display: grid;
   align-items: end;
   gap: 32px 7vw;
-  padding: clamp(56px, 7vw, 110px) var(--side);
+  padding: clamp(44px, 5vw, 80px) var(--side);
   background: var(--butter);
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -513,6 +515,6 @@
 }
 @media (width < 720px) {
   .landing-hero {
-    min-height: calc(100svh - 68px);
+    min-height: 0;
   }
 }

@@ -14,7 +14,7 @@
 }
 .entry h1 {
   margin-bottom: 20px;
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-size: var(--t-h1);
   font-stretch: 112%;
 }
 .entry .ui-segmented {
@@ -54,22 +54,22 @@
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  justify-content: space-between;
   gap: 32px;
   background: var(--blossom);
 }
 .entry-aside > div:first-child {
   display: grid;
   gap: 18px;
-  padding: clamp(28px, 11vh, 110px) clamp(16px, 5vw, 80px) 0;
+  margin: auto 0;
+  padding: 28px clamp(16px, 5vw, 80px) 0;
   justify-items: start;
 }
 .entry-aside h2 {
-  font-size: clamp(2.125rem, 5vw, 4.75rem);
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
   font-stretch: 114%;
   font-weight: 780;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.036em;
+  line-height: 1.06;
 }
 .entry-aside p {
   max-width: 36ch;

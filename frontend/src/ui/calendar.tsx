@@ -70,8 +70,11 @@ export type Block = {
   /** Minutes from midnight. */
   from: number;
   to: number;
-  /** shared: both free. mine, theirs: one of us. plan: agreed. ask: waits for an answer. */
-  tone: "shared" | "mine" | "theirs" | "plan" | "ask" | "chosen";
+  /**
+   * shared: both free. mine, theirs: one of us. plan: agreed. ask: waits for an answer.
+   * wait: over, and not confirmed yet. done: completed. none: it did not take place.
+   */
+  tone: "shared" | "mine" | "theirs" | "plan" | "ask" | "wait" | "done" | "none" | "chosen";
   /** Short words in the block. */
   text?: ReactNode;
   /** All of it, for screen readers. */
@@ -106,6 +109,7 @@ function scale(opens: number, shuts: number, blocks: Block[]) {
   const first = Math.min(...folded);
   return {
     part,
+    total,
     hours: all.filter((hour) => !folded.has(hour)),
     fold: folded.size ? { top: `${part(first)}%`, height: `${60 / total}%` } : undefined,
   };
@@ -123,8 +127,10 @@ export function WeekGrid(props: {
   shuts?: number;
   /** Leave the dates out, for a week that repeats. */
   repeats?: boolean;
+  /** Blocks hold a few lines: half an hour has room for two, and no word is cut. */
+  roomy?: boolean;
 }) {
-  const { zone, blocks, opens = 7 * 60, shuts = 23 * 60, repeats } = props;
+  const { zone, blocks, opens = 7 * 60, shuts = 23 * 60, repeats, roomy } = props;
   const phone = usePhone();
   const now = read(new Date(), zone);
   const start = monday(props.start);
@@ -156,14 +162,15 @@ export function WeekGrid(props: {
       </ol>
     );
 
-  const { part, hours, fold } = scale(
+  const { part, hours, fold, total } = scale(
     opens,
     shuts,
     days.flatMap((day) => on(day)),
   );
+  const height = roomy ? { height: `${Math.max(420, total * 84)}px` } : undefined;
   return (
     <div className="ui-week">
-      <div className="ui-week-hours" aria-hidden="true">
+      <div className="ui-week-hours" aria-hidden="true" style={height}>
         {hours.map((hour) => (
           <span key={hour} style={{ top: `${part(hour)}%` }}>
             {clock(hour)}
@@ -179,7 +186,7 @@ export function WeekGrid(props: {
           <h3>
             {dayName(day, { weekday: "short" })} {!repeats && <b>{day.date}</b>}
           </h3>
-          <div className="ui-week-day">
+          <div className="ui-week-day" style={height}>
             {fold && <span className="ui-week-fold" style={fold} />}
             {hours.slice(1).map((hour) => (
               <i key={hour} style={{ top: `${part(hour)}%` }} />
@@ -192,7 +199,7 @@ export function WeekGrid(props: {
                   block={block}
                   style={{
                     top: `${part(block.from)}%`,
-                    height: `${part(block.to) - part(block.from)}%`,
+                    [roomy ? "minHeight" : "height"]: `${part(block.to) - part(block.from)}%`,
                   }}
                 >
                   <span className="unseen">{block.label}</span>
@@ -211,7 +218,7 @@ export function WeekGrid(props: {
   );
 }
 
-type Place = { top: string; height: string };
+type Place = { top: string; height?: string; minHeight?: string };
 function Piece(props: { block: Block; style?: Place; children: ReactNode }) {
   const { block, style, children } = props;
   const className = `ui-block is-${block.tone}`;

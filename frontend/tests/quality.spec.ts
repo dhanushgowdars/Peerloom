@@ -85,7 +85,7 @@ for (const { width, height } of SIZES)
       await look(path || "home");
     }
     await page.goto(`${base}/connections`);
-    await page.getByRole("radio", { name: phone ? "Picture" : "List" }).click();
+    await page.getByRole("radio", { name: phone ? "Graph" : "List" }).click();
     await look("connections, the other view");
     await page.goto(`${base}/people`);
     await page.getByRole("link", { name: "Ben" }).click();
@@ -158,7 +158,7 @@ test("5.4 sessions and requests in every state are accessible", async ({ registe
   await mina.saysItTookPlace();
   await asha.answers("SQL", "Mina");
   await asha.saysItTookPlace();
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText("Completed", { exact: true })).toBeVisible();
   await accessible(asha.page, "completed session");
   await asha.go("Connections");
   await asha.page.getByRole("radio", { name: "Learned with" }).click();
@@ -237,7 +237,7 @@ test("5.3 from a request to a completed session, with a keyboard only", async ({
   await expect(page.getByRole("grid")).toBeVisible();
   await enter(mina, "Connections");
   await expect(page.getByRole("radio", { name: "List" })).toBeVisible();
-  await tabTo(page, "Picture");
+  await tabTo(page, "Graph");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: /Asha can teach you SQL/ })).toBeVisible();
@@ -289,7 +289,7 @@ test("5.3 from a request to a completed session, with a keyboard only", async ({
     await enter(person, "Save my answer");
     await expect(person.page.getByText("You said that it took place")).toBeVisible();
   }
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText("Completed", { exact: true })).toBeVisible();
 });
 
 test("5.1 loading, failure and recovery", async ({ browser }) => {
@@ -420,7 +420,7 @@ test("5.6 going through a graph with 60 people is smooth", async ({ browser }) =
   // So many people begin as a list, with everyone in it. The picture says how many it leaves out.
   const list = page.locator(".connections-list button");
   await expect(list).toHaveCount(60);
-  await page.getByRole("radio", { name: "Picture" }).click();
+  await page.getByRole("radio", { name: "Graph" }).click();
   await expect(page.getByText(/^Showing \d+ of 60 people$/)).toBeVisible();
   const faces = page
     .getByRole("group", { name: /Choose someone to see/ })

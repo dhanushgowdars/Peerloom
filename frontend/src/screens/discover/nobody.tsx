@@ -10,7 +10,6 @@ import type { Gap, Graph, MySkill, Suggestions } from "../../types";
 import { Button, Crowd, Icon, LinkButton, Refused, say } from "../../ui";
 import { choose, type Kind } from "./choices";
 import { LearnTogether, SharedLanguage } from "./community";
-import { placeName } from "./fit";
 import "./nobody.css";
 
 export function gapWords(gap: Gap): string {
@@ -75,8 +74,8 @@ export function Nobody(props: {
       ? [
           "Nobody to swap with yet",
           mine.some((one) => one.direction === "teach")
-            ? "A swap needs someone who teaches what you want, and wants what you teach."
-            : "A swap needs something that you can teach. It can be small.",
+            ? "A skill exchange needs someone who teaches what you want, and wants what you teach."
+            : "A skill exchange needs something that you can teach. It can be small.",
         ]
       : kind === "together"
         ? [
@@ -103,7 +102,7 @@ export function Nobody(props: {
             </Button>
           )}
           <LinkButton look={kind === "any" ? "ink" : "clear"} icon="globe" href={beyond}>
-            Look beyond {placeName(space.name)}
+            Try global discovery
           </LinkButton>
           {kind === "exchange" && (
             <LinkButton look="clear" href={links.profile}>

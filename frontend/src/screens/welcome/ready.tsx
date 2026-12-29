@@ -44,7 +44,7 @@ export default function Ready(props: {
     title = `Good to have you here, ${firstName(user.display_name)}`;
     text = "You learn with others in a community. Join one with a code, or start your own.";
     act = { href: none.welcome("community"), label: "Join or start a community" };
-    more = { href: none.discover(), label: "Look beyond a community" };
+    more = { href: none.discover(), label: "Try global discovery" };
   } else if (!wants) {
     title = "One thing is missing";
     text = "Say what you want to learn, and Peerloom looks for people who fit.";
@@ -53,7 +53,7 @@ export default function Ready(props: {
   } else if (alone && here.my_role === "organiser") {
     title = "Now you need someone to learn with";
     text = `You are the only one in ${here.name}. Create a code, and send it to a few people.`;
-    act = { href: here.links.community("invites"), label: "Invite people" };
+    act = { href: here.links.community("invites"), label: "Invite members" };
     more = { href: here.links.home, label: "Go to the home page" };
   } else {
     title = "Nobody fits yet";

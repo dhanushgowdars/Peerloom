@@ -605,7 +605,7 @@ function AboutYou({ of }: { of: About }) {
               action={
                 space.isOrganiser && (
                   <LinkButton look="soft" href={links.community("invites")}>
-                    Invite people
+                    Invite members
                   </LinkButton>
                 )
               }

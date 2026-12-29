@@ -143,9 +143,9 @@ export const levelName = (level: number) => LEVELS[level] ?? "";
 
 export const KIND_WORDS: Record<FitKind | "exchange", { short: string; icon: IconName }> = {
   mentor: { short: "Can teach you", icon: "teach" },
-  together: { short: "Learning it too", icon: "together" },
+  together: { short: "Learn together", icon: "together" },
   can_help: { short: "You can teach them", icon: "send" },
-  exchange: { short: "A swap", icon: "swap" },
+  exchange: { short: "Skill exchange", icon: "swap" },
 };
 export const kindOf = (fit: Fit) =>
   KIND_WORDS[fit.exchange && fit.kind === "mentor" ? "exchange" : fit.kind];

@@ -189,5 +189,5 @@ export const RELATIONSHIPS: Record<Relationship, { name: string; says: string; i
     says: "At a similar level, side by side",
     icon: "together",
   },
-  exchange: { name: "A swap", says: "Each of you teaches the other", icon: "swap" },
+  exchange: { name: "Skill exchange", says: "Each of you teaches the other", icon: "swap" },
 };

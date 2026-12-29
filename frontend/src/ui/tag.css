@@ -12,6 +12,11 @@
     line-height: 1.5;
     white-space: nowrap;
   }
+  .ui-badge.is-open {
+    background: var(--paper);
+    outline: 1.5px dashed var(--ink-2);
+    outline-offset: -1.5px;
+  }
   .ui-badge.is-ink {
     background: var(--ink);
     color: #fff;

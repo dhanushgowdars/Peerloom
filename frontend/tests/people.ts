@@ -313,6 +313,8 @@ export const test = base.extend<Fixtures>({
       await person.press("Create account");
       // The first steps are offered. These people go on to the page for communities instead.
       await expect(page).toHaveURL(/#\/welcome/);
+      // That page chooses its first step itself. Leaving before then would lead back to it.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.goto("/#/communities");
       await expect(page.getByRole("heading", { name: "Find your first community" })).toBeVisible();
       await noSidewaysScrolling(page);

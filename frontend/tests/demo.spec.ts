@@ -37,7 +37,7 @@ test("the five-minute demonstration, without typing", async ({ page }) => {
   await page.getByRole("link", { name: "Answer" }).first().click();
   await page.getByRole("radio", { name: /^Yes/ }).check({ force: true });
   await press("Save my answer");
-  const done = page.getByText("Took place", { exact: true });
+  const done = page.getByText("Completed", { exact: true });
   const demo = page.getByRole("button", { name: /^Demo: let .+ answer$/ });
   await expect(demo.or(done).first()).toBeVisible();
   if (await demo.isVisible()) await demo.click();
@@ -58,7 +58,7 @@ test("the five-minute demonstration, without typing", async ({ page }) => {
   const again = page.getByRole("dialog");
   if (await again.isVisible().catch(() => false)) await again.getByRole("button").first().click();
   await tab(/^Discover/);
-  await page.getByRole("radio", { name: "Beyond it" }).check({ force: true });
+  await page.getByRole("radio", { name: "Global discovery" }).check({ force: true });
   await press(/^Ask .+ to connect$/);
   await page.getByRole("dialog").getByRole("button", { name: /^Ask / }).click();
   await press(/^Demo: let .+ answer$/);

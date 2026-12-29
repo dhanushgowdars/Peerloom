@@ -30,7 +30,7 @@
 .asked {
   display: grid;
   gap: 18px clamp(20px, 3vw, 44px);
-  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
 }
 .asked-who {
   display: block;
@@ -45,7 +45,7 @@
   justify-items: start;
 }
 .asked-words > h3 {
-  font-size: var(--t-h2);
+  font-size: var(--t-xl);
 }
 .asked blockquote {
   max-width: 58ch;
@@ -87,6 +87,13 @@
   font-size: var(--t-xl);
   white-space: nowrap;
 }
+.asked-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 600;
+}
 .asked-end {
   font-size: var(--t-s);
 }
@@ -96,25 +103,25 @@
 
 .asked.is-big {
   align-items: end;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 28%);
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 22%);
 }
 .asked.is-big .asked-words {
   align-self: center;
-  gap: 16px;
-  padding: clamp(24px, 2.8vw, 40px);
+  gap: 12px;
+  padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.8vw, 40px);
   padding-right: 0;
 }
 .asked.is-big .asked-who {
-  width: min(100%, 330px);
+  width: min(100%, 240px);
   align-self: end;
   justify-self: center;
   order: 2;
 }
 .asked.is-big .asked-words > h2 {
-  max-width: 20ch;
-  font-size: var(--t-show);
-  letter-spacing: -0.045em;
-  line-height: 1.03;
+  max-width: 28ch;
+  font-size: var(--t-h1);
+  letter-spacing: -0.032em;
+  line-height: 1.12;
 }
 .waiting + .ui-state {
   margin-top: 36px;
@@ -136,7 +143,12 @@
   border-top: 2px solid rgb(25 20 49 / 0.14);
 }
 .waiting-more h3 {
-  font-size: var(--t-xl);
+  margin-bottom: 4px;
+  font-size: var(--t-l);
+}
+/* On a ground of its own colour a mark needs paper behind it. */
+.waiting .ui-badge.is-blossom {
+  background: var(--paper);
 }
 .waiting-more .ui-crowd > * {
   box-shadow: 0 0 0 3px var(--blossom);
@@ -146,7 +158,7 @@
 .next {
   display: grid;
   overflow: hidden;
-  min-height: 350px;
+  min-height: 270px;
   align-items: end;
   gap: 0 32px;
   padding: 0;
@@ -156,14 +168,20 @@
   display: grid;
   align-self: stretch;
   align-content: space-between;
-  gap: 20px;
-  padding: clamp(24px, 2.6vw, 38px);
+  gap: 16px;
+  padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.6vw, 38px);
   padding-right: 0;
+}
+.next-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 .next h2 {
   font-size: var(--t-show);
-  letter-spacing: -0.045em;
-  line-height: 1.03;
+  letter-spacing: -0.034em;
+  line-height: 1.08;
 }
 .next .both-mine :is(span, b) {
   display: inline;
@@ -182,11 +200,11 @@
   justify-content: center;
 }
 .next-who .ui-portrait {
-  width: min(330px, 100%);
+  width: min(250px, 100%);
 }
 .next-who .ui-portrait.has-initials,
 .asked.is-big .has-initials {
-  width: min(84%, 250px);
+  width: min(74%, 170px);
   margin-inline: auto;
 }
 .next-who .ui-portrait + .ui-portrait {
@@ -230,8 +248,9 @@
 }
 .coming-end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 6px 14px;
 }
 .past-row {
   display: grid;
@@ -287,17 +306,40 @@
 .weekly-head h2 {
   flex: 1;
 }
+.weekly .ui-block > :is([aria-hidden], span:not(.unseen)) {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .weekly .ui-block b {
   font-weight: 700;
 }
+.weekly .ui-week .ui-block b {
+  font-size: var(--t-m);
+}
+.weekly-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+/* The columns of a computer show the time and the mark, and the key below names the mark. The
+   list of a phone has the time already, and names the state itself. */
+.weekly .ui-week .weekly-word,
+.weekly .ui-agenda .weekly-hours {
+  display: none;
+}
+.weekly .ui-agenda .weekly-time {
+  order: 3;
+}
 .weekly .pick-key {
-  padding-top: 12px;
+  max-width: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 12px;
 }
-.pick-key .is-ask {
-  background: var(--blossom);
-}
-.pick-key .is-over {
-  background: var(--sky);
+.weekly .pick-key > span:not(.ui-badge) {
+  margin-left: 8px;
 }
 
 /* Another time */
@@ -351,8 +393,17 @@
     margin-bottom: 10px;
   }
   .page-sessions .ui-head h1 {
-    font-size: 1.875rem;
     overflow-wrap: normal;
+  }
+  /* The list names each state itself. */
+  .weekly .pick-key .ui-badge {
+    display: none;
+  }
+  .weekly .pick-key > span:not(.ui-badge) {
+    margin: 0;
+  }
+  .asked.is-big:has(.has-initials) .asked-words > h2 {
+    min-height: 72px;
   }
   .counter-end {
     gap: 10px;
@@ -384,16 +435,16 @@
     position: absolute;
     top: 10px;
     right: 8px;
-    width: 118px;
+    width: 104px;
   }
   .asked.is-big .asked-words {
     gap: 12px;
     padding: 18px;
   }
   .asked.is-big .asked-words > h2 {
-    min-height: 112px;
+    min-height: 92px;
     padding-right: 112px;
-    font-size: 1.6875rem;
+    font-size: 1.5rem;
   }
   .asked blockquote {
     font-size: var(--t-m);
@@ -420,7 +471,11 @@
     padding: 20px 20px 0;
   }
   .next-who .ui-portrait {
-    width: 210px;
+    width: 160px;
+  }
+  .next-who .ui-portrait.has-initials {
+    width: 108px;
+    margin-top: 12px;
   }
   .coming-row {
     gap: 6px 14px;

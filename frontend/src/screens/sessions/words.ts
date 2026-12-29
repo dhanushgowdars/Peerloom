@@ -1,6 +1,7 @@
 // How a session is called and what its state means, for the list and for its own page.
 import { listOf, namesOf } from "../../lib/names";
 import type { Request, Session } from "../../types";
+import type { IconName } from "../../ui";
 
 export const over = (one: { ends_at: string }) => new Date(one.ends_at).getTime() <= Date.now();
 export const started = (one: { starts_at: string }) =>
@@ -32,25 +33,33 @@ export const cancelledOnMe = (session: Session, me: string) =>
   // Whoever gives up a seat no longer sees the session. A teacher who cancels still sees learners.
   (session.teacher.id !== me || session.learners.length === 0);
 
-export function stateOf(session: Session): {
+export type State = {
   word: string;
-  tone: "ink" | "butter" | "blossom" | "mint" | "plain" | "danger";
-} {
+  tone: "open" | "ink" | "butter" | "blossom" | "mint" | "plain" | "danger";
+  icon: IconName;
+};
+/** A request that nobody answered yet. It is not a session, and nothing is booked. */
+export const REQUESTED: State = { word: "Requested", tone: "open", icon: "send" };
+export const AGREED: State = { word: "Agreed", tone: "ink", icon: "calendar" };
+export const AWAITING: State = { word: "Awaiting confirmation", tone: "blossom", icon: "clock" };
+export const COMPLETED: State = { word: "Completed", tone: "mint", icon: "check" };
+
+/** One word, one mark and one colour for each state: in the list, in the week and on its own page. */
+export function stateOf(session: Session, ended = false): State {
   switch (session.status) {
     case "confirmed":
       if (over(session))
-        return session.my_reflection
-          ? { word: "Waiting for the others", tone: "plain" }
-          : { word: "Did it take place?", tone: "blossom" };
-      return started(session) ? { word: "Now", tone: "butter" } : { word: "Agreed", tone: "ink" };
+        // After a pair has ended, nobody can confirm any more.
+        return ended ? { word: "Not confirmed", tone: "plain", icon: "warn" } : AWAITING;
+      return started(session) ? { word: "Now", tone: "butter", icon: "play" } : AGREED;
     case "completed":
-      return { word: "Took place", tone: "mint" };
+      return COMPLETED;
     case "cancelled":
-      return { word: "Cancelled", tone: "danger" };
+      return { word: "Cancelled", tone: "danger", icon: "close" };
     case "not_held":
-      return { word: "Did not take place", tone: "plain" };
+      return { word: "Did not take place", tone: "plain", icon: "minus" };
     case "unconfirmed":
-      return { word: "Never confirmed", tone: "plain" };
+      return { word: "Not confirmed", tone: "plain", icon: "warn" };
   }
 }
 

@@ -5,7 +5,7 @@ import type { Leaderboard } from "../../contracts";
 import { useAction } from "../../lib/action";
 import { put } from "../../lib/api";
 import { useData } from "../../lib/data";
-import { Button, Portrait, Refused, say, Section, Show } from "../../ui";
+import { Badge, Button, Portrait, Refused, say, Section, Show } from "../../ui";
 import { shortDay } from "./words";
 
 export function Board({ space }: { space: Place }) {
@@ -58,7 +58,7 @@ export function Board({ space }: { space: Place }) {
             )}
             {data.joined &&
               (data.shown ? (
-                <Places data={data} mine={space.my_membership_id} />
+                <Places data={data} mine={space.my_membership_id} name={name} />
               ) : (
                 <div className="progress-waits">
                   <h3>The board is still empty</h3>
@@ -75,32 +75,52 @@ export function Board({ space }: { space: Place }) {
   );
 }
 
-function Places({ data, mine }: { data: Leaderboard; mine: string }) {
+/** The API gives ten places. A shorter list is everyone on the board, so they can be counted. */
+const SHOWN = 10;
+
+function Places({ data, mine, name }: { data: Leaderboard; mine: string; name: string }) {
+  const { user } = useMe();
   const { top, me } = data;
   const inside = top.some((one) => one.person.id === mine);
+  const all = top.length < SHOWN ? ` of ${top.length}` : "";
   return (
-    <ol className="progress-places">
-      {top.map((one) => (
-        <li key={one.person.id} className={one.person.id === mine ? "is-me" : undefined}>
-          <span className="progress-place">{one.place}</span>
-          <Portrait of={one.person} size="s" />
-          <b>{one.person.id === mine ? "You" : one.person.display_name}</b>
-          <span>{one.xp} XP</span>
-        </li>
-      ))}
-      {!me && (
-        <li className="is-me is-apart">
-          <span />
-          <span>You have no XP from sessions here this week.</span>
-        </li>
-      )}
-      {me && !inside && (
-        <li className="is-me is-apart">
-          <span className="progress-place">{me.place}</span>
-          <b>You</b>
-          <span>{me.xp} XP</span>
-        </li>
-      )}
-    </ol>
+    <div className="progress-table-of">
+      <h3>
+        {me
+          ? `Place ${me.place}${all} this week in ${name}`
+          : "You have no XP from sessions here this week."}
+      </h3>
+      <p className="soft">A place counts this week's sessions only. It is not your XP rank.</p>
+      <ol className="progress-places">
+        {top.map((one) => (
+          <Line key={one.person.id} {...one} mine={one.person.id === mine} />
+        ))}
+        {me && !inside && <Line {...me} person={user} mine apart />}
+      </ol>
+    </div>
+  );
+}
+
+function Line(props: {
+  place: number;
+  xp: number;
+  person: { display_name: string; portrait?: string | null };
+  mine: boolean;
+  apart?: boolean;
+}) {
+  const { place, xp, person, mine, apart } = props;
+  return (
+    <li className={mine ? `is-me${apart ? " is-apart" : ""}` : undefined}>
+      <span className="progress-place">
+        <span className="unseen">Place </span>
+        {place}
+      </span>
+      <Portrait of={person} size="s" />
+      <span className="progress-who">
+        <b>{person.display_name}</b>
+        {mine && <Badge tone="cobalt">You</Badge>}
+      </span>
+      <span className="progress-week-xp">{xp} XP</span>
+    </li>
   );
 }

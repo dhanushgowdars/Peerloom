@@ -37,7 +37,7 @@ import "./connections.css";
 
 const LENSES: { value: LensName; label: string; title: string; way?: Way }[] = [
   { value: "help_me", label: "Can help me", title: "Who can help you", way: "learn" },
-  { value: "together", label: "Learning it too", title: "Who is learning it too", way: "both" },
+  { value: "together", label: "Learn together", title: "Who is learning it too", way: "both" },
   { value: "help_others", label: "I can help", title: "Who you can help", way: "teach" },
   { value: "completed", label: "Learned with", title: "Who you learned with" },
 ];
@@ -183,7 +183,7 @@ function View({ space, lens }: { space: Place; lens: (typeof LENSES)[number] }) 
             label="Show them as"
             value={view}
             options={[
-              { value: "picture", label: "Picture" },
+              { value: "picture", label: "Graph" },
               { value: "list", label: "List" },
             ]}
             onChange={(next) => setQuery({ view: next })}

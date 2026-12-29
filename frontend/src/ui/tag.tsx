@@ -5,12 +5,12 @@ import "./tag.css";
 
 /**
  * A short state, such as "Waiting" or "Swap".
- * plain, ink: a fact. cobalt: open to you. butter: now or shared. blossom: someone waits for you.
+ * plain, ink: a fact. open: asked, and not booked yet. cobalt: open to you. butter: now or shared. blossom: someone waits for you.
  * mint: done. danger: cancelled or refused.
  */
 export function Badge(props: {
   children: ReactNode;
-  tone?: "plain" | "ink" | "cobalt" | "butter" | "blossom" | "mint" | "danger";
+  tone?: "plain" | "open" | "ink" | "cobalt" | "butter" | "blossom" | "mint" | "danger";
   icon?: IconName;
 }) {
   return (

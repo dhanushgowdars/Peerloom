@@ -67,7 +67,7 @@ test("4.1 two new accounts, from registration to a completed session", async ({
   await expect(mina.page.getByText(/^Now Asha can answer/)).toBeVisible();
   await asha.answers("SQL", "Mina");
   await asha.saysItTookPlace();
-  await expect(badge(asha.page, "Took place")).toBeVisible();
+  await expect(badge(asha.page, "Completed")).toBeVisible();
 
   await mina.go("My skills and time");
   await expect(mina.skill("SQL")).toContainText("Basics, aims for Working");
@@ -396,12 +396,12 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
     await expect(person.page.getByText(/stays unconfirmed: it does not count as/)).toBeVisible();
     await person.saysItTookPlace();
   }
-  await expect(badge(asha.page, "Took place")).toBeVisible();
+  await expect(badge(asha.page, "Completed")).toBeVisible();
   await mina.answers("SQL", "Asha");
   await mina.saysItTookPlace("Advanced");
   await expect(mina.page.getByText("You said that it took place")).toBeVisible();
   await later(18 * 24);
-  await expect(badge(mina.page, "Never confirmed")).toBeVisible();
+  await expect(badge(mina.page, "Not confirmed")).toBeVisible();
   await expect(mina.page.getByText("Nobody settled within 14 days")).toBeVisible();
   await mina.go("My skills and time");
   await expect(mina.skill("SQL")).toContainText("New to it");
@@ -429,7 +429,7 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
     mina.page.getByText("Learn SQL with Former member", { exact: true }),
   ).toHaveCount(2);
   await expect(mina.page.getByText("Asha")).toHaveCount(0);
-  await expect(badge(mina.page, "Took place")).toBeVisible();
+  await expect(badge(mina.page, "Completed")).toBeVisible();
   await mina.go("People");
   await expect(mina.page.getByRole("listitem").filter({ hasText: "Former member" })).toHaveCount(0);
 });

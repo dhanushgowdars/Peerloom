@@ -116,7 +116,7 @@ test("the picture and the table show the same person, and the address keeps them
   await expect(why.getByText(/^You could both manage in English/).first()).toBeVisible();
   await page.getByText("Table", { exact: true }).click();
   const row = page.getByRole("row").filter({ hasText: "Bao" });
-  await expect(row).toContainText("Learning it too");
+  await expect(row).toContainText("Learn together");
   await expect(row).toContainText("English, partly");
   await page.reload();
   await expect(page.getByRole("region", { name: "Bao" })).toBeVisible();
@@ -208,7 +208,7 @@ test("a person can be reported and blocked, and is then no longer suggested", as
   await form.getByText("They are rude, or bother me").click();
   await form.getByRole("button", { name: "Report and block" }).click();
   await expect(page.getByText("Reported and blocked Bao.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "People who fit you" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Discover learning partners" })).toBeVisible();
   await visit(page, "find?view=table");
   await expect(page.getByRole("row").filter({ hasText: "Rania" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "Bao" })).toHaveCount(0);
@@ -220,7 +220,7 @@ test("connections are a list for many people, and answer two questions", async (
   const row = page.getByRole("button", { name: /^Carlos/ });
   await expect(row).toContainText("You can teach Carlos Python");
   await expect(row).toContainText("You could swap");
-  await page.getByText("Picture", { exact: true }).click();
+  await page.getByText("Graph", { exact: true }).click();
   await expect(page.getByText(/^Showing 16 of \d+ people$/)).toBeVisible();
   await expect(picture(page).getByRole("button", { name: /^Carlos/ })).toHaveAccessibleName(
     /You can teach Carlos Python, you could swap/,

@@ -9,8 +9,8 @@ export type Kind = "any" | "mentor" | "together" | "exchange" | "can_help";
 const KINDS: { value: Kind; label: string }[] = [
   { value: "any", label: "Everyone" },
   { value: "mentor", label: "Can teach me" },
-  { value: "together", label: "Learning too" },
-  { value: "exchange", label: "A swap" },
+  { value: "together", label: "Learn together" },
+  { value: "exchange", label: "Skill exchange" },
 ];
 
 export function useKind(): Kind {
@@ -50,7 +50,7 @@ export function Choices(props: {
       label="Show people as"
       value={view}
       options={[
-        { value: "picture", label: "Picture" },
+        { value: "picture", label: "Graph" },
         { value: "table", label: wide ? "Table" : "List" },
       ]}
       onChange={(next) => setQuery({ view: next === "table" ? "table" : null })}

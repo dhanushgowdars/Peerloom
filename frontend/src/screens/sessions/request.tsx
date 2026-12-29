@@ -8,10 +8,11 @@ import { post } from "../../lib/api";
 import { useData } from "../../lib/data";
 import { firstName } from "../../lib/names";
 import type { AskStatus, Ref, Request, Session } from "../../types";
-import { Badge, Button, Icon, Portrait, Refused, say, SkillTag, When } from "../../ui";
+import { Badge, Button, type IconName, Portrait, Refused, say, SkillTag, When } from "../../ui";
 import { BothTimes, Moment } from "../ask/both";
 import { Counter } from "./counter";
-import { sentenceOf } from "./words";
+import { StateMark } from "./state";
+import { REQUESTED, sentenceOf } from "./words";
 
 /** A request or a swap that waits for an answer, with everything that can be done about it. */
 export function Asked({ halves, big }: { halves: Request[]; big?: boolean }) {
@@ -56,6 +57,9 @@ export function Asked({ halves, big }: { halves: Request[]; big?: boolean }) {
       </a>
       <div className="asked-words">
         <Title>{sentenceOf(halves, me)}</Title>
+        <p className="asked-state">
+          <StateMark state={REQUESTED} /> {mine ? `Waiting for ${name}` : "Waiting for you"}
+        </p>
         {message && <blockquote>{message}</blockquote>}
         <div className="asked-times">
           {halves.map((half) => (
@@ -138,11 +142,11 @@ export function Asked({ halves, big }: { halves: Request[]; big?: boolean }) {
   );
 }
 
-const ENDED: Record<Exclude<AskStatus, "pending">, [string, "mint" | "plain"]> = {
-  accepted: ["Accepted", "mint"],
-  declined: ["Declined", "plain"],
-  withdrawn: ["Withdrawn", "plain"],
-  expired: ["Ended without an answer", "plain"],
+const ENDED: Record<Exclude<AskStatus, "pending">, [string, "mint" | "plain", IconName]> = {
+  accepted: ["Accepted", "mint", "check"],
+  declined: ["Declined", "plain", "close"],
+  withdrawn: ["Withdrawn", "plain", "undo"],
+  expired: ["Ended without an answer", "plain", "clock"],
 };
 
 /** A request that was answered, or is over. */
@@ -154,7 +158,7 @@ export function Settled({ halves }: { halves: Request[] }) {
   const other = one.sender.id === me ? one.recipient : one.sender;
   if (one.status === "pending") return null;
   // A request that was answered with another time is stored as declined.
-  const [word, tone] = ENDED[one.status];
+  const [word, tone, icon] = ENDED[one.status];
   return (
     <li className="past-row">
       <Portrait of={other} size="m" />
@@ -167,8 +171,7 @@ export function Settled({ halves }: { halves: Request[] }) {
           </p>
         ))}
       </div>
-      <Badge tone={tone}>
-        {tone === "mint" && <Icon name="check" size={15} />}
+      <Badge tone={tone} icon={icon}>
         {word}
       </Badge>
     </li>

@@ -187,8 +187,23 @@
     background: var(--ink);
     color: #fff;
   }
+  /* Nothing is booked yet, so it is only an outline. */
   .ui-block.is-ask {
+    background: var(--paper);
+    outline: 2px dashed var(--ink-2);
+    outline-offset: -2px;
+  }
+  .ui-block.is-ask:focus-visible {
+    outline: 3px solid var(--cobalt);
+  }
+  .ui-block.is-wait {
     background: var(--blossom);
+  }
+  .ui-block.is-done {
+    background: var(--mint);
+  }
+  .ui-block.is-none {
+    background: var(--off);
   }
   .ui-block.is-chosen,
   .ui-block[aria-pressed="true"] {
@@ -212,6 +227,11 @@
   .ui-agenda li {
     display: grid;
     gap: 6px;
+  }
+  /* An empty day needs one line only. */
+  .ui-agenda li:has(> .soft) {
+    align-items: baseline;
+    grid-template-columns: 1fr auto;
   }
   .ui-agenda h3 {
     display: flex;
