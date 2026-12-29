@@ -176,6 +176,13 @@ complete, and a test compares it with the source.
 | 409 | `already_answered` | Nobody else has to confirm this session. Read it again. |
 | 503 | `demo_full` | Every guest place is taken. Say so, and show the pictures. |
 
+### Resources and activity
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 422 | `invalid_day` | A learning log is for today or yesterday only |
+| 422 | `unknown_resource` | Not on the list of resources. Read the list again. |
+
 ## The committed description
 
 [api/openapi.json](api/openapi.json) is the exact description of every request and answer. A
