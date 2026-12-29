@@ -3,15 +3,9 @@ import { type Place, useLinks } from "../../app/space";
 import { useAll } from "../../lib/data";
 import { firstName } from "../../lib/names";
 import type { Request, Session } from "../../types";
-import { Badge, DayBlock, Row, Rows, Section, Show, When } from "../../ui";
-
-const STATE: Record<string, string> = {
-  confirmed: "Agreed",
-  completed: "Took place",
-  cancelled: "Cancelled",
-  not_held: "Did not take place",
-  unconfirmed: "Not confirmed",
-};
+import { DayBlock, Row, Rows, Section, Show, When } from "../../ui";
+import { StateMark } from "../sessions/state";
+import { REQUESTED, stateOf } from "../sessions/words";
 
 function doing(session: Session, id: string, name: string) {
   const { skill, teacher } = session;
@@ -50,7 +44,7 @@ export function History({ space, id, name }: { space: Place; id: string; name: s
                     <Row
                       key={one.id}
                       start={<DayBlock at={one.starts_at} zone={zone} />}
-                      end={<Badge tone="butter">Waiting</Badge>}
+                      end={<StateMark state={REQUESTED} />}
                     >
                       <b>
                         <a href={links.sessions({ show: "requests" })}>
@@ -68,9 +62,7 @@ export function History({ space, id, name }: { space: Place; id: string; name: s
                       key={one.id}
                       start={<DayBlock at={one.starts_at} zone={zone} />}
                       end={
-                        <Badge tone={one.status === "confirmed" ? "mint" : "plain"}>
-                          {STATE[one.status] ?? one.status}
-                        </Badge>
+                        <StateMark state={stateOf(one, space.ended)} />
                       }
                     >
                       <b>

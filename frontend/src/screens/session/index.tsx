@@ -9,7 +9,6 @@ import { useData } from "../../lib/data";
 import { count, firstName, listOf } from "../../lib/names";
 import type { Ref, Session } from "../../types";
 import {
-  Badge,
   Button,
   Icon,
   LinkButton,
@@ -21,7 +20,8 @@ import {
   Skeleton,
 } from "../../ui";
 import { BothTimes } from "../ask/both";
-import { callAt, iTeach, othersIn, over, started, titleOf } from "../sessions/words";
+import { StateMark } from "../sessions/state";
+import { callAt, iTeach, othersIn, over, started, stateOf, titleOf } from "../sessions/words";
 import { Afterwards } from "./afterwards";
 import { Plan } from "./plan";
 import { Replacements } from "./replacements";
@@ -133,25 +133,26 @@ function Stage(props: {
   const names = listOf(others.map((one) => firstName(one.display_name)));
 
   let tone: "cobalt" | "blossom" | "mint" | "well" = "well";
-  let word: ReactNode;
+  let note: ReactNode; // what it waits for, beside the state
   let body: ReactNode;
   if (decide) {
     tone = "blossom";
-    word = "Waits for your decision";
+    note = "Waits for your decision";
     body = <Decide part={part} names={names} />;
   } else if (live) {
     tone = "cobalt";
-    word = running ? "Now" : "Agreed";
     body = <Join part={part} running={running} />;
   } else if (settle) {
     tone = session.my_reflection || space.ended ? "well" : "blossom";
-    word = session.answers_conflict
+    note = space.ended
+      ? undefined
+      : session.answers_conflict
       ? "The answers do not agree"
       : session.my_reflection
         ? others.length === 1
           ? `Waiting for ${names}`
           : "Waiting for the others"
-        : "Finished";
+        : "Waiting for your answer";
     body = space.ended ? (
       <p>Nobody settled whether it took place.</p>
     ) : (
@@ -159,7 +160,6 @@ function Stage(props: {
     );
   } else if (session.status === "completed") {
     tone = "mint";
-    word = "Took place";
     body = (
       <>
         {earned > 0 && (
@@ -172,22 +172,16 @@ function Stage(props: {
     );
   } else {
     const said = {
-      cancelled: [
-        "Cancelled",
-        `This session was cancelled${started(session) ? "" : ", and the time is free again"}.`,
-      ],
-      not_held: ["Did not take place", "Everyone who answered said that it did not take place."],
-      unconfirmed: [
-        "Never confirmed",
+      cancelled: `This session was cancelled${started(session) ? "" : ", and the time is free again"}.`,
+      not_held: "Everyone who answered said that it did not take place.",
+      unconfirmed:
         "Nobody settled within 14 days whether it took place. It does not count as completed.",
-      ],
-      confirmed: ["", ""],
-      completed: ["", ""],
+      confirmed: "",
+      completed: "",
     }[session.status];
-    word = said[0];
     body = (
       <>
-        <p>{said[1]}</p>
+        <p>{said}</p>
         {!space.ended && other && alone && !iTeach(session, me) && (
           <LinkButton
             look="soft"
@@ -206,7 +200,8 @@ function Stage(props: {
     <Panel tone={tone} className={`stage is-${tone}-stage`} label="This session">
       <div className="stage-words">
         <p className="stage-state" role="status">
-          <Badge tone={running ? "butter" : "plain"}>{word}</Badge>
+          <StateMark state={stateOf(session, space.ended)} />
+          {note && <span>{note}</span>}
         </p>
         <h1>{titleOf(session, me)}</h1>
         <BothTimes

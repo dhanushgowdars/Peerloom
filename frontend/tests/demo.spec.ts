@@ -37,7 +37,7 @@ test("the five-minute demonstration, without typing", async ({ page }) => {
   await page.getByRole("link", { name: "Answer" }).first().click();
   await page.getByRole("radio", { name: /^Yes/ }).check({ force: true });
   await press("Save my answer");
-  const done = page.getByText("Took place", { exact: true });
+  const done = page.getByText("Completed", { exact: true });
   const demo = page.getByRole("button", { name: /^Demo: let .+ answer$/ });
   await expect(demo.or(done).first()).toBeVisible();
   if (await demo.isVisible()) await demo.click();

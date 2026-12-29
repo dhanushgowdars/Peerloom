@@ -17,37 +17,42 @@
 .stage {
   display: grid;
   overflow: hidden;
-  min-height: 380px;
+  min-height: 232px;
   align-items: end;
   gap: 0 clamp(16px, 3vw, 40px);
   padding: 0;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
 }
 .stage-words {
   display: grid;
   align-self: center;
-  gap: 18px;
+  gap: 12px;
   justify-items: start;
-  padding: clamp(24px, 2.8vw, 40px);
+  padding: clamp(20px, 2.1vw, 30px) clamp(20px, 2.4vw, 36px);
   padding-right: 0;
 }
 .stage h1 {
-  font-size: var(--t-show);
-  letter-spacing: -0.045em;
-  line-height: 1.03;
+  font-size: var(--t-h1);
+  letter-spacing: -0.032em;
+  line-height: 1.12;
+}
+.stage-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-weight: 600;
 }
 .stage-state .ui-badge {
   padding: 4px 12px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--t-m);
 }
-.stage-state .ui-badge.is-butter {
-  background: var(--butter);
+/* On a ground of its own colour a mark needs paper behind it. */
+.stage-state .ui-badge:is(.is-mint, .is-blossom, .is-plain) {
+  background: var(--paper);
 }
 .stage .both-mine :is(span, b) {
   display: inline;
-  font-size: var(--t-xl);
+  font-size: var(--t-l);
   font-stretch: 100%;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -65,10 +70,9 @@
   justify-items: start;
 }
 .stage-join {
-  min-height: 62px;
-  padding-inline: 30px;
-  border-radius: 18px;
-  font-size: var(--t-xl);
+  min-height: 54px;
+  padding-inline: 26px;
+  font-size: var(--t-l);
 }
 .stage-small {
   font-size: var(--t-s);
@@ -84,11 +88,12 @@
   justify-content: center;
 }
 .stage-who .ui-portrait {
-  width: min(100%, 400px);
+  width: min(100%, 232px);
 }
 /* Letters fill their whole ground, so they need less room than a drawing. */
 .stage-who .ui-portrait.has-initials {
-  width: min(82%, 300px);
+  width: min(70%, 170px);
+  margin-bottom: 20px;
 }
 /* Their own ground can have the colour of this one. */
 :is(.is-mint-stage, .is-blossom-stage) .has-initials {
@@ -106,12 +111,6 @@
 }
 .stage-who.is-many:has(.has-initials) .ui-portrait + .ui-portrait {
   margin-left: -1%;
-}
-.stage.is-well-stage {
-  min-height: 300px;
-}
-.stage.is-well-stage .stage-who:not(.is-many) .ui-portrait {
-  width: min(80%, 290px);
 }
 .stage .ui-notice {
   background: var(--paper);
@@ -151,7 +150,7 @@
   display: grid;
   align-items: start;
   gap: 40px clamp(32px, 5vw, 80px);
-  margin-top: 40px;
+  margin-top: 32px;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
 }
 .session-main .ui-section:first-child {
@@ -170,7 +169,7 @@
   justify-items: start;
 }
 .session-side h2 {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
 }
 .who {
   display: grid;
@@ -311,29 +310,33 @@
   .page-session {
     padding-top: 4px;
   }
-  .stage,
-  .stage.is-well-stage {
+  .stage {
     position: relative;
     min-height: 0;
     grid-template-columns: 1fr;
   }
   .stage-words {
-    gap: 14px;
-    padding: 20px 20px 24px;
+    gap: 12px;
+    padding: 18px 20px 22px;
   }
   .stage-join {
     width: 100%;
   }
-  .stage-body {
-    order: 0;
+  /* The face stands beside the title, and everything below it has the whole width. */
+  .stage h1 {
+    min-height: 74px;
+    padding-right: 100px;
+  }
+  .stage-who {
+    position: absolute;
+    top: 46px;
+    right: 14px;
+    width: 94px;
   }
   .stage-who .ui-portrait,
-  .stage-who .ui-portrait.has-initials,
-  .stage.is-well-stage .stage-who:not(.is-many) .ui-portrait {
-    width: 220px;
-  }
-  .stage-who.is-many .ui-portrait:not(.has-initials) {
-    width: 46%;
+  .stage-who .ui-portrait.has-initials {
+    width: 100%;
+    margin-bottom: 0;
   }
   .instead > li {
     grid-template-columns: auto minmax(0, 1fr);

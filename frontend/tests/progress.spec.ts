@@ -176,6 +176,49 @@ test("a request is answered on Home, then confirmed there, and becomes progress"
   await expect(page.locator(".progress-earned").getByText("First taught")).toBeVisible();
 });
 
+test("my XP rank and my place on the board are two different things", async ({ browser }) => {
+  const { tara } = await two(browser, faults);
+  const { page } = tara;
+  const person = (id: string, display_name: string) => ({ id, display_name, portrait: null });
+  const top = [
+    { place: 1, person: person("a", "Ada"), xp: 50 },
+    { place: 2, person: person("b", "Bo"), xp: 30 },
+    { place: 2, person: person(tara.id, "Tara"), xp: 30 },
+    { place: 4, person: person("c", "Cy"), xp: 20 },
+    { place: 5, person: person("d", "Dee"), xp: 10 },
+  ];
+  let board = { joined: true, week_start: "2026-01-05", shown: true, needed: 5, top, me: top[2] };
+  await page.route("**/leaderboard", (route) => route.fulfill({ json: board }));
+  await tara.opens("/progress");
+  await expect(page.locator(".progress-rank")).toContainText("Your XP rank: 1 of 8");
+  await expect(page.locator(".progress-rank")).toContainText("50 XP more for rank 2");
+  await expect(
+    page.getByRole("heading", { name: "Place 2 of 5 this week in Robotics Club" }),
+  ).toBeVisible();
+  // Two people share a place, and mine is marked with a word.
+  const lines = page.locator(".progress-places li");
+  await expect(lines).toHaveCount(5);
+  await expect(lines.nth(1)).toContainText("Place 2");
+  await expect(lines.nth(2)).toContainText("Place 2");
+  await expect(page.locator(".progress-places .is-me")).toContainText("You");
+  await expect(page.locator(".progress-places .is-me")).toContainText("Tara");
+  await accessible(page, "progress with a board");
+
+  // Below ten places nobody knows how many there are, so no number is claimed.
+  const ten = Array.from({ length: 10 }, (_, i) => ({
+    place: i + 1,
+    person: person(`p${i}`, `Person ${i + 1}`),
+    xp: 200 - i,
+  }));
+  board = { ...board, top: ten, me: { place: 14, person: person(tara.id, "Tara"), xp: 5 } };
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Place 14 this week in Robotics Club", exact: true }),
+  ).toBeVisible();
+  await expect(lines).toHaveCount(11);
+  await expect(lines.last()).toContainText("Place 14");
+});
+
 test("progress works with the keyboard alone", async ({ browser }) => {
   const { tara } = await two(browser, faults);
   await tara.opens("/progress");

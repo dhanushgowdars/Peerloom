@@ -250,11 +250,57 @@ test("a session, from asking with one press to what was learned", async ({ peopl
   await olu.page.getByRole("radio", { name: /^Yes/ }).check({ force: true });
   await expect(olu.page.getByLabel(/^Your level/)).toHaveCount(0);
   await olu.press("Save my answer");
-  await expect(olu.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(olu.page.getByText("Completed", { exact: true })).toBeVisible();
   await expect(olu.page.getByText(/^You earned \d+ XP\.$/)).toBeVisible();
   await fine(olu.page, "session-took-place");
   const skills = await mina.api("GET", `${mina.at}/me/skills`);
   expect(skills.items[0].level).toBe(1);
+});
+
+test("one word for each state, in the list, in the week and on its own page", async ({
+  people,
+  later,
+}) => {
+  const [olu, mina] = (await people("Olu", "Mina")) as [Member, Member];
+  await olu.has("Python", "teach");
+  await mina.has("Python", "learn");
+  await olu.isFree();
+  await mina.isFree();
+  const asked = await mina.asks(olu, await mina.skill("Python"), 30);
+  const { page } = mina;
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(new Date(asked.starts_at));
+  const inList = async (show: string, word: string) => {
+    await mina.opens(`sessions?show=${show}`);
+    await page.reload();
+    await expect(page.locator("main .ui-badge", { hasText: word })).toHaveText(word);
+  };
+  const inWeek = async (label: RegExp) => {
+    await mina.opens(`sessions?view=week&week=${day}`);
+    const block = page.getByRole("region", { name: "Week" }).getByRole("link", { name: label });
+    await expect(block.first()).toBeVisible();
+    await expect(block.first()).toContainText("Python");
+    await expect(block.first()).toContainText("Olu");
+  };
+
+  await inList("requests", "Requested");
+  await inWeek(/^Python with Olu, requested, waits for an answer/);
+  const { id } = await olu.api("POST", `${olu.at}/requests/${asked.id}/accept`);
+  await inList("coming", "Agreed");
+  await inWeek(/^Learn Python with Olu, Agreed\./);
+  await mina.opens(`sessions/${id}`);
+  await expect(page.locator(".stage-state .ui-badge")).toHaveText("Agreed");
+
+  await later(48);
+  await inList("coming", "Awaiting confirmation");
+  await inWeek(/^Learn Python with Olu, Awaiting confirmation\./);
+  await mina.opens(`sessions/${id}`);
+  await expect(page.locator(".stage-state")).toContainText("Waiting for your answer");
+  for (const one of [mina, olu])
+    await one.api("POST", `${one.at}/sessions/${id}/reflections`, { happened: true });
+  await inList("past", "Completed");
+  await inWeek(/^Learn Python with Olu, Completed\./);
+  await mina.opens(`sessions/${id}`);
+  await expect(page.locator(".stage-state .ui-badge")).toHaveText("Completed");
 });
 
 test("another time, declining and withdrawing", async ({ people }) => {
@@ -354,7 +400,7 @@ test("learning together, where both can say what they know now", async ({ people
     await one.press("Save my answer");
     await expect(one.page.getByRole("button", { name: "Save my answer" })).toHaveCount(0);
   }
-  await expect(mina.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(mina.page.getByText("Completed", { exact: true })).toBeVisible();
 });
 
 test("asking with the keyboard alone", async ({ people }) => {
@@ -461,7 +507,7 @@ test("a guest lets the invented person answer", async ({ guest }) => {
   await me.page.getByRole("radio", { name: /^Yes/ }).check({ force: true });
   await me.press("Save my answer");
   const demo = me.page.getByRole("button", { name: /^Demo: let .+ answer$/ });
-  const done = me.page.getByText("Took place", { exact: true });
+  const done = me.page.getByText("Completed", { exact: true });
   await expect(demo.or(done)).toBeVisible();
   if (await demo.isVisible()) await demo.click();
   await expect(done).toBeVisible();

@@ -2,30 +2,54 @@
 import { useState } from "react";
 import type { Progress } from "../../contracts";
 import { Button, DataTable, Icon, Section } from "../../ui";
-import { KINDS, limitOf, shortDay } from "./words";
+import { Bar } from "./bar";
+import { KINDS, limitOf, RANK_NAMES, shortDay } from "./words";
 
 const FIRST = 5;
+
+/** Eight steps up, and how many of them I am. A place on the board is a round number instead. */
+const Steps = ({ number }: { number: number }) => (
+  <svg className="progress-steps" viewBox="0 0 78 44" width="78" height="44" aria-hidden="true">
+    {Array.from({ length: 8 }, (_, i) => (
+      <rect
+        key={i}
+        x={i * 10}
+        y={36 - i * 5}
+        width="8"
+        height={8 + i * 5}
+        rx="2.5"
+        className={i < number ? "is-done" : "is-way"}
+      />
+    ))}
+  </svg>
+);
 
 export function Xp({ data }: { data: Progress }) {
   const [all, setAll] = useState(false);
   const { xp, rank, xp_today, daily_limit, recent } = data;
   const byDay = new Map(data.days.map((one) => [one.day, one.xp]));
-  const part = rank.next ? ((xp - rank.from) / (rank.next - rank.from)) * 100 : 100;
+  const number = (points: number) => points.toLocaleString("en-GB");
   return (
-    <Section title={`${xp.toLocaleString("en-GB")} XP`}>
+    <Section title={`You have ${number(xp)} XP`}>
       <div className="progress-xp">
         <div>
           <div className="progress-rank">
-            <p>
-              <b>Rank {rank.number}</b> of 8
+            <Steps number={rank.number} />
+            <div>
+              <h3>{RANK_NAMES[rank.number - 1]}</h3>
+              <p>Your XP rank: {rank.number} of 8</p>
+            </div>
+            <Bar part={rank.next ? xp / rank.next : 1} />
+            <p className="progress-ends">
+              <b>{number(xp)} XP</b>
+              {rank.next && <span>{number(rank.next)} XP</span>}
             </p>
             <p className="soft">
-              {rank.next ? `${rank.next - xp} XP more for rank ${rank.number + 1}` : "The highest"}
+              {rank.next
+                ? `${number(rank.next - xp)} XP more for rank ${rank.number + 1}, “${RANK_NAMES[rank.number]}”.`
+                : "This is the highest rank."}{" "}
+              Only you see your rank.
             </p>
-            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-              <rect width="100" height="10" className="is-way" />
-              <rect width={part} height="10" className="is-done" />
-            </svg>
           </div>
           <p className="progress-honest">
             XP shows effort, not skill. It is based on what people say, and it never changes your

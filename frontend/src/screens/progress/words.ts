@@ -93,6 +93,18 @@ export function limitOf(kind: ActivityKind, points: number, dayXp: number, daily
   return "No XP, because a limit was reached";
 }
 
+/** The eight XP ranks. They name time and effort, so that nobody reads them as a level of skill. */
+export const RANK_NAMES = [
+  "First steps",
+  "Warming up",
+  "Finding a rhythm",
+  "On the way",
+  "Steady",
+  "Going strong",
+  "Long run",
+  "Full stride",
+];
+
 export const ACHIEVEMENTS: Record<
   AchievementCode,
   { name: string; how: string; unit: string; icon: IconName }
@@ -101,7 +113,7 @@ export const ACHIEVEMENTS: Record<
     name: "First session",
     how: "Confirm one session",
     unit: "sessions",
-    icon: "calendar",
+    icon: "star",
   },
   first_taught: {
     name: "First taught",
@@ -125,13 +137,13 @@ export const ACHIEVEMENTS: Record<
     name: "Seven days",
     how: "Learn on seven days in a row",
     unit: "days",
-    icon: "star",
+    icon: "flame",
   },
   steady_4_weeks: {
     name: "Four steady weeks",
     how: "Have a session in four weeks in a row",
     unit: "weeks",
-    icon: "level",
+    icon: "calendar",
   },
   partners_3: {
     name: "Three partners",
@@ -143,7 +155,7 @@ export const ACHIEVEMENTS: Record<
     name: "Knowledge contributor",
     how: "Teach five sessions",
     unit: "sessions taught",
-    icon: "links",
+    icon: "trophy",
   },
 };
 

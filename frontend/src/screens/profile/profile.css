@@ -2,7 +2,7 @@
   display: grid;
   align-items: start;
   gap: clamp(28px, 4vw, 64px);
-  grid-template-columns: clamp(250px, 25vw, 340px) minmax(0, 1fr);
+  grid-template-columns: clamp(230px, 21vw, 290px) minmax(0, 1fr);
 }
 /* The picture stays beside what is being changed. */
 .profile-me {
@@ -13,7 +13,7 @@
 }
 .profile-face.ui-portrait.is-fill {
   aspect-ratio: auto;
-  height: min(46vh, 400px);
+  height: min(36vh, 310px);
   border-radius: var(--r-panel);
 }
 .profile-face.has-drawing.is-fill img {
@@ -24,7 +24,7 @@
   translate: -50%;
 }
 .profile-me h1 {
-  font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+  font-size: var(--t-h1);
 }
 .profile-me ul {
   margin-top: 8px;

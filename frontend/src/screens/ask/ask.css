@@ -14,7 +14,7 @@
   gap: 16px;
 }
 .ask-who .ui-portrait {
-  height: clamp(190px, 32vh, 320px);
+  height: clamp(180px, 26vh, 250px);
   aspect-ratio: auto;
 }
 .ask-who .ui-portrait img {
@@ -24,7 +24,7 @@
   translate: -50% 0;
 }
 .ask-who h1 {
-  font-size: clamp(1.75rem, 1.2rem + 1.3vw, 2.375rem);
+  font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
 }
 .ask-who p {
   margin-top: 8px;

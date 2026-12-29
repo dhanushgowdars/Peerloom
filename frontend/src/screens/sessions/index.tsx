@@ -23,6 +23,7 @@ import {
   Crowd,
   DayBlock,
   EmptyState,
+  Icon,
   IconButton,
   LinkButton,
   Notice,
@@ -41,13 +42,18 @@ import {
 import { BothTimes } from "../ask/both";
 import { byDay } from "../ask/times";
 import { Asked, Settled } from "./request";
+import { StateMark } from "./state";
 import {
+  AGREED,
+  AWAITING,
   callAt,
   cancelledOnMe,
+  COMPLETED,
   grouped,
   othersIn,
-  over,
+  REQUESTED,
   started,
+  type State,
   stateOf,
   titleOf,
   waitsForMe,
@@ -220,6 +226,7 @@ function Todo({ session, me, href }: { session: Session; me: string; href: strin
       {others.length ? <Crowd people={others} max={2} /> : <span />}
       <div>
         <h3>{title}</h3>
+        <StateMark state={stateOf(session)} />
         <p className="soft">
           <When from={session.starts_at} to={session.ends_at} zone={zone} />
         </p>
@@ -328,7 +335,10 @@ function Next({ session }: { session: Session }) {
   return (
     <Panel tone="cobalt" className="next" label="Your next session">
       <div className="next-words">
-        <BothTimes from={session.starts_at} to={session.ends_at} zone={zone} />
+        <div className="next-when">
+          <StateMark state={stateOf(session)} />
+          <BothTimes from={session.starts_at} to={session.ends_at} zone={zone} />
+        </div>
         <h2>{titleOf(session, space.my_membership_id)}</h2>
         <p>
           {session.agenda ? (
@@ -364,7 +374,6 @@ function ComingRow({ session }: { session: Session }) {
   const links = useLinks();
   const zone = useMe().user.time_zone;
   const others = othersIn(session, space.my_membership_id);
-  const now = started(session);
   return (
     <li>
       <a className="coming-row" href={links.session(session.id)}>
@@ -377,7 +386,7 @@ function ComingRow({ session }: { session: Session }) {
           {session.agenda && <span className="coming-plan">{session.agenda.split("\n")[0]}</span>}
         </span>
         <span className="coming-end">
-          {now && <Badge tone="butter">Now</Badge>}
+          <StateMark state={stateOf(session)} />
           {session.other_half && <Badge icon="swap">Half of a swap</Badge>}
           {others.length > 0 && <Crowd people={others} />}
         </span>
@@ -481,24 +490,21 @@ function Past({ items }: { items: Session[] }) {
       {[...months].map(([month, some]) => (
         <Section key={month} title={month}>
           <ul className="coming">
-            {some.map((one) => {
-              const { word, tone } = stateOf(one);
-              return (
-                <li key={one.id}>
-                  <a className="coming-row is-past" href={links.session(one.id)}>
-                    <DayBlock at={one.starts_at} zone={zone} />
-                    <span className="coming-words">
-                      <b>{titleOf(one, me)}</b>
-                      <span className="soft">{span(one.starts_at, one.ends_at, zone)}</span>
-                    </span>
-                    <span className="coming-end">
-                      <Badge tone={tone}>{word}</Badge>
-                      <Crowd people={othersIn(one, me)} />
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            {some.map((one) => (
+              <li key={one.id}>
+                <a className="coming-row is-past" href={links.session(one.id)}>
+                  <DayBlock at={one.starts_at} zone={zone} />
+                  <span className="coming-words">
+                    <b>{titleOf(one, me)}</b>
+                    <span className="soft">{span(one.starts_at, one.ends_at, zone)}</span>
+                  </span>
+                  <span className="coming-end">
+                    <StateMark state={stateOf(one, space.ended)} />
+                    <Crowd people={othersIn(one, me)} />
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </Section>
       ))}
@@ -515,8 +521,19 @@ function readDay(text: string | null): Day | undefined {
   return year && month && date ? { year, month, date } : undefined;
 }
 
+const BLOCKS = {
+  ink: "plan",
+  butter: "shared",
+  blossom: "wait",
+  mint: "done",
+  open: "ask",
+  plain: "none",
+  danger: "none",
+} as const;
+
 function Calendar(props: { zone: string; me: string; sessions: Session[]; asked: Request[] }) {
   const { zone, me, sessions, asked } = props;
+  const { ended } = useSpace();
   const links = useLinks();
   const { query } = useRoute();
   const today = monday(read(new Date(), zone));
@@ -533,39 +550,55 @@ function Calendar(props: { zone: string; me: string; sessions: Session[]; asked:
         key: `${one.id}${piece.from}`,
         says: `${dayName(piece.day)}, ${clock(piece.from)} to ${clock(piece.to % 1440)}`,
       }));
-  const words = (skill: string, people: { display_name: string }[]): ReactNode => (
+  const words = (
+    state: State,
+    piece: { from: number; to: number },
+    skill: string,
+    people: { display_name: string }[],
+  ): ReactNode => (
     <>
+      <span className="weekly-time">
+        <Icon name={state.icon} size={16} />
+        <span className="weekly-hours">
+          {clock(piece.from)} to {clock(piece.to % 1440)}
+        </span>
+        <span className="weekly-word">{state.word}</span>
+      </span>
       <b>{skill}</b>
-      <br />
-      {listOf(people.map((one) => firstName(one.display_name)))}
+      <span>{listOf(people.map((one) => firstName(one.display_name)))}</span>
     </>
   );
+  const seen = new Map([REQUESTED, AGREED, AWAITING, COMPLETED].map((one) => [one.word, one]));
   const blocks: Block[] = [
     ...asked.flatMap((one) => {
       const other = one.sender.id === me ? one.recipient : one.sender;
       return pieces(one).map(({ says, ...piece }) => ({
         ...piece,
-        tone: "ask" as const,
-        text: words(one.skill.name, [other]),
-        label: `${one.skill.name} with ${other.display_name}, waits for an answer. ${says}`,
+        tone: BLOCKS.open,
+        text: words(REQUESTED, piece, one.skill.name, [other]),
+        label: `${one.skill.name} with ${other.display_name}, requested, waits for an answer. ${says}`,
         href: links.sessions({ show: "requests" }),
       }));
     }),
     ...sessions
       .filter((one) => one.status !== "cancelled")
-      .flatMap((one) =>
-        pieces(one).map(({ says, ...piece }) => ({
-          ...piece,
-          tone: over(one) ? ("theirs" as const) : ("plan" as const),
-          text: words(one.skill.name, othersIn(one, me)),
-          label: `${titleOf(one, me)}, ${stateOf(one).word}. ${says}`,
-          href: links.session(one.id),
-        })),
-      ),
+      .flatMap((one) => {
+        const state = stateOf(one, ended);
+        return pieces(one).map(({ says, ...piece }) => {
+          seen.set(state.word, state);
+          return {
+            ...piece,
+            tone: BLOCKS[state.tone],
+            text: words(state, piece, one.skill.name, othersIn(one, me)),
+            label: `${titleOf(one, me)}, ${state.word}. ${says}`,
+            href: links.session(one.id),
+          };
+        });
+      }),
   ];
-  // At least eight hours, so that an empty week still looks like one.
+  // At least six hours, so that an empty week still looks like one.
   const from = Math.max(0, Math.min(...blocks.map((one) => one.from), 960) - 60);
-  const to = Math.min(1440, Math.max(from + 420, ...blocks.map((one) => one.to)) + 60);
+  const to = Math.min(1440, Math.max(from + 300, ...blocks.map((one) => one.to)) + 60);
   const short = { day: "numeric", month: "long" } as const;
   return (
     <section className="weekly" aria-label="Week">
@@ -582,26 +615,21 @@ function Calendar(props: { zone: string; me: string; sessions: Session[]; asked:
         <IconButton icon="left" look="well" label="Week before" onClick={() => show(addDays(first, -7))} />
         <IconButton icon="right" look="well" label="Next week" onClick={() => show(addDays(first, 7))} />
       </div>
+      <p className="pick-key">
+        {[...seen.values()].map((one) => (
+          <StateMark key={one.word} state={one} />
+        ))}
+        <span>Times in {cityOf(zone)}</span>
+        {blocks.length === 0 && <span>Nothing in this week.</span>}
+      </p>
       <WeekGrid
         start={first}
         zone={zone}
         blocks={blocks}
+        roomy
         opens={Math.floor(from / 60) * 60}
         shuts={Math.ceil(to / 60) * 60}
       />
-      <p className="pick-key">
-        <span>
-          <i className="is-plan" /> Agreed
-        </span>
-        <span>
-          <i className="is-ask" /> Waits for an answer
-        </span>
-        <span>
-          <i className="is-over" /> Over
-        </span>
-        <span>Times in {cityOf(zone)}</span>
-        {blocks.length === 0 && <span>Nothing in this week.</span>}
-      </p>
     </section>
   );
 }

@@ -5,7 +5,7 @@
 /* A guest is about to act, so the field is cobalt. */
 .guest-field {
   display: flex;
-  min-height: calc(min(100svh, 940px) - 80px);
+  min-height: calc(min(100svh, 720px) - 80px);
   flex-direction: column;
   background: var(--cobalt);
   color: #fff;
@@ -24,11 +24,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
 }
 .guest h1 {
-  font-size: clamp(2.375rem, min(5.4vw, 10.4vh), 5.5rem);
+  font-size: var(--t-open);
   font-stretch: 114%;
   font-weight: 780;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  letter-spacing: -0.036em;
+  line-height: 1.14;
   text-wrap: wrap;
 }
 .guest h1.is-long {
@@ -147,7 +147,7 @@
 .guest-figure {
   position: relative;
   min-width: 0;
-  flex: 0 1 min(16.4vw, 29vh);
+  flex: 0 1 min(15vw, 24vh);
   cursor: pointer;
 }
 .guest-figure input {
@@ -234,22 +234,22 @@
 .guest-more {
   display: grid;
   gap: 28px 6vw;
-  padding: clamp(56px, 7vw, 110px) var(--side);
+  padding: clamp(40px, 4.4vw, 72px) var(--side);
   grid-template-columns: 2fr 5fr;
 }
 .guest-more > div {
   display: grid;
-  gap: 26px;
+  gap: 18px;
 }
 .guest-more h2,
 .guest-shared h2 {
-  font-size: clamp(1.75rem, 3.2vw, 3rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  letter-spacing: -0.03em;
 }
 .guest-more p {
-  max-width: 60ch;
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  line-height: 1.45;
+  max-width: 66ch;
+  font-size: var(--t-l);
+  line-height: 1.5;
 }
 .guest-shared {
   display: grid;
@@ -350,7 +350,7 @@
 }
 @media (width < 720px) {
   .guest-field {
-    min-height: calc(100svh - 68px);
+    min-height: 0;
   }
   .guest-top {
     gap: 6px;
@@ -359,7 +359,6 @@
     margin-top: 12px;
   }
   .guest-field .guest-actions {
-    gap: 4px 10px;
     margin-top: 16px;
   }
   .guest-field .guest-actions .ui-button.is-butter {

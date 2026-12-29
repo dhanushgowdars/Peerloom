@@ -38,10 +38,12 @@
   --t-s: 0.90625rem; /* 14.5: second lines */
   --t-m: 1rem;
   --t-l: 1.125rem; /* 18: names, first sentences */
-  --t-xl: 1.3125rem; /* 21: h3 */
-  --t-h2: clamp(1.5625rem, 1.3rem + 1vw, 2.125rem);
-  --t-h1: clamp(2rem, 1.5rem + 1.9vw, 3.125rem);
-  --t-show: clamp(2.125rem, 1.4rem + 2.6vw, 3.5rem); /* the one large sentence of a view */
+  --t-xl: 1.25rem; /* 20: h3 */
+  --t-h2: clamp(1.4375rem, 1.25rem + 0.7vw, 1.875rem);
+  --t-h1: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --t-show: clamp(1.75rem, 1.35rem + 1.8vw, 2.875rem); /* the one large sentence of a view */
+
+  --t-open: clamp(2.25rem, min(1.2rem + 3.4vw, 9.6vh), 4.25rem); /* the pages before signing in */
 
   /* Space, in steps of four */
   --s1: 4px;

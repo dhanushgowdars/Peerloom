@@ -158,7 +158,7 @@ test("5.4 sessions and requests in every state are accessible", async ({ registe
   await mina.saysItTookPlace();
   await asha.answers("SQL", "Mina");
   await asha.saysItTookPlace();
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText("Completed", { exact: true })).toBeVisible();
   await accessible(asha.page, "completed session");
   await asha.go("Connections");
   await asha.page.getByRole("radio", { name: "Learned with" }).click();
@@ -289,7 +289,7 @@ test("5.3 from a request to a completed session, with a keyboard only", async ({
     await enter(person, "Save my answer");
     await expect(person.page.getByText("You said that it took place")).toBeVisible();
   }
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText("Completed", { exact: true })).toBeVisible();
 });
 
 test("5.1 loading, failure and recovery", async ({ browser }) => {

@@ -47,18 +47,18 @@
   :is(h1, h2, h3) {
     font-stretch: 108%;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   h1 {
     font-size: var(--t-h1);
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
   }
   h2 {
     font-size: var(--t-h2);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.026em;
   }
   h3 {
     font-size: var(--t-xl);

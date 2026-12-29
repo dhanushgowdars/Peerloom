@@ -10,7 +10,7 @@
   overflow: hidden;
   align-items: end;
   gap: 24px clamp(24px, 4vw, 72px);
-  padding: clamp(22px, 3.2vw, 48px) clamp(22px, 3.2vw, 52px) 0;
+  padding: clamp(20px, 2.2vw, 32px) clamp(22px, 2.8vw, 40px) 0;
   background: var(--cobalt);
   border-radius: var(--r-panel);
   color: #fff;
@@ -30,7 +30,7 @@
   min-width: 0;
   align-self: center;
   gap: 12px;
-  padding-bottom: clamp(22px, 3.2vw, 48px);
+  padding-bottom: clamp(20px, 2.2vw, 32px);
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
@@ -59,7 +59,7 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(min-content, 1fr) minmax(0, 1.25fr);
 }
 .person-alone {
-  max-width: 300px;
+  max-width: 230px;
   justify-self: center;
   width: 100%;
 }

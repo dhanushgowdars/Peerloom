@@ -1,9 +1,6 @@
 .discover .ui-head {
   margin-bottom: 14px;
 }
-.discover .ui-head h1 {
-  font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.75rem);
-}
 .discover-explorer {
   display: grid;
   align-items: start;
