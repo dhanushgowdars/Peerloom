@@ -164,3 +164,6 @@ export function aheadWords(minutes: number | null): string | null {
   const words = [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
   return `Their clock is ${words} ${minutes > 0 ? "ahead of" : "behind"} yours`;
 }
+
+/** The line above every page says already that this is a sample. */
+export const placeName = (name: string) => name.replace(/^Sample: /, "");

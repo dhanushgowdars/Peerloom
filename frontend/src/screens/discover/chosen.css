@@ -14,7 +14,7 @@
   display: grid;
   gap: 12px;
 }
-.discover-field h2 {
+.discover-field-text h2 {
   font-size: clamp(1.625rem, 1.2rem + 1.05vw, 2.125rem);
 }
 .discover-lines-of {
@@ -48,7 +48,7 @@
 .discover-duo {
   display: grid;
   align-items: end;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(min-content, 1.05fr) minmax(0, 1fr);
 }
 .discover-duo .ui-portrait.is-bare.has-initials {
   width: 86%;
@@ -105,7 +105,7 @@
 .discover-duo-lines b {
   position: relative;
   display: inline-flex;
-  max-width: calc(100% - 38px);
+  margin: 0 19px;
   align-items: center;
   gap: 7px;
   padding: 6px 12px;
@@ -114,7 +114,7 @@
   color: var(--cobalt-deep);
   font-weight: 700;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-align: center;
 }
 .discover-duo-lines .is-out b {
@@ -129,4 +129,11 @@
   display: grid;
   gap: 16px;
   padding: 24px 4px 0;
+}
+/* A dialog is drawn on paper, also when its button stands on a coloured field. */
+:is(.discover-field, .person-hero) dialog {
+  color: var(--ink);
+}
+:is(.discover-field, .person-hero) dialog :focus-visible {
+  outline-color: var(--cobalt);
 }

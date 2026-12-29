@@ -10,6 +10,7 @@ import type { Gap, Graph, MySkill, Suggestions } from "../../types";
 import { Button, Crowd, Icon, LinkButton, Refused, say } from "../../ui";
 import { choose, type Kind } from "./choices";
 import { LearnTogether, SharedLanguage } from "./community";
+import { placeName } from "./fit";
 import "./nobody.css";
 
 export function gapWords(gap: Gap): string {
@@ -70,7 +71,7 @@ export function Nobody(props: {
             </Button>
           )}
           <LinkButton look={kind === "any" ? "ink" : "clear"} icon="globe" href={beyond}>
-            Look beyond {space.name}
+            Look beyond {placeName(space.name)}
           </LinkButton>
           {kind === "exchange" && (
             <LinkButton look="clear" href={links.profile}>

@@ -30,7 +30,7 @@ import {
   useContacts,
 } from "./contacts";
 import { Explorer } from "./explorer";
-import { CONTACT_KIND, type Fit, fromFound } from "./fit";
+import { CONTACT_KIND, type Fit, fromFound, placeName } from "./fit";
 import "./beyond.css";
 
 export const SCOPES: Record<Scope, { name: string; where: string }> = {
@@ -83,7 +83,7 @@ export function Off() {
       title="This Peerloom stays inside its communities"
       action={
         <LinkButton href={space ? links.discover() : links.communities}>
-          {space ? `Find people in ${space.name}` : "Join a community"}
+          {space ? `Find people in ${placeName(space.name)}` : "Join a community"}
         </LinkButton>
       }
     >
