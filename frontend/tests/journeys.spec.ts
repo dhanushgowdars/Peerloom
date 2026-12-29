@@ -1,4 +1,8 @@
 import { expect, inDays, newBrowser, PASSWORD, test, together } from "./people";
+import type { Page } from "@playwright/test";
+
+const password = (page: Page, label = "Password") => page.getByLabel(label, { exact: true });
+const badge = (page: Page, word: string) => page.getByText(word, { exact: true });
 
 test("4.1 two new accounts, from registration to a completed session", async ({
   register,
@@ -11,58 +15,66 @@ test("4.1 two new accounts, from registration to a completed session", async ({
   await asha.isFree("Tuesday", "18:00", "20:00");
   await mina.wants("SQL");
   await mina.isFree("Tuesday", "18:30", "21:00");
-  await mina.page.getByLabel("Goal", { exact: true }).fill("Build a robot database");
-  await mina.page.getByLabel("Skill for this goal").selectOption("SQL");
-  await mina.press("Add goal");
+  await mina.go("My skills and time");
+  await mina.addsGoal("Build a robot database", "SQL");
   await expect(
     mina.page.getByRole("listitem").filter({ hasText: "Build a robot database" }),
   ).toContainText("SQL");
 
   await mina.go("Find people");
-  const card = mina.suggestion("Asha");
+  const why = await mina.suggestion("Asha");
   for (const reason of [
-    "Asha teaches SQL",
-    "3 levels above you, by their own account",
-    "Fits your goal: Build a robot database",
-    "Both free: Tuesday 18:30 to 20:00 (Asia/Kolkata)",
+    "Asha can teach you SQL",
+    "3 levels above you",
+    "By their own account",
+    "Fits your goal",
+    "Build a robot database",
+    "You are both free",
+    /Tuesday 18:30 to 20:00, (India time|Asia\/(Kolkata|Calcutta))/,
   ])
-    await expect(card.getByText(reason)).toBeVisible();
+    await expect(why.getByText(reason).first()).toBeVisible();
   await expect(mina.page.locator("main")).not.toContainText("%");
   await mina.go("Connections");
-  await mina.page.getByLabel("Person or skill").selectOption("Asha");
-  await mina.press("Show the connection");
-  await expect(mina.page.locator(".path")).toContainText("Mina wants to learn SQLAsha teaches SQL");
+  await mina.picksSkill(mina.page.getByLabel("Person or skill"), "Asha");
+  await expect(mina.page.locator(".person-trace")).toContainText(/You.*want to learn.*SQL.*Asha/);
+  await expect(mina.page.locator(".person-trace")).toContainText("is taught by Asha");
 
   await mina.asksFor("SQL", asha);
-  await asha.accepts("SQL with Mina");
-  await asha.opensSession("Teach SQL with Mina");
-  await expect(
-    asha.page.getByRole("heading", { name: /SQL, Tue .* 18:30 to 19:30/ }),
-  ).toBeVisible();
+  await asha.accepts("Mina would like you to teach SQL");
+  await asha.opensSession("Teach Mina SQL");
+  await expect(asha.page.getByRole("heading", { level: 1 })).toHaveText("Teach Mina SQL");
+  const when = asha.page.getByRole("region", { name: "This session" }).locator(".both-mine time");
+  await expect(when).toContainText("18:30 to 19:30");
+  const starts = new Date((await when.getAttribute("datetime"))!);
+  expect(starts.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Kolkata" })).toBe(
+    "Tuesday",
+  );
   await asha.page.getByLabel("Agenda").fill("Tables and joins");
-  await asha.press("Save plan");
-  await expect(asha.page.getByText("Plan saved.")).toBeVisible();
+  await asha.press("Save for everyone");
+  await expect(asha.page.getByText("Saved for everyone in this session.")).toBeVisible();
   await mina.opensSession("Learn SQL with Asha");
   await expect(mina.page.getByLabel("Agenda")).toHaveValue("Tables and joins");
   await expect(mina.page.getByText("Did it take place?")).toHaveCount(0);
 
   await later(8 * 24);
   await mina.go("Home");
-  await expect(mina.page.getByText("1 session to confirm")).toBeVisible();
-  await mina.opensSession("Learn SQL with Asha");
+  await expect(
+    mina.page.getByRole("heading", { name: "Did SQL with Asha take place?" }),
+  ).toBeVisible();
+  await mina.answers("SQL", "Asha");
   await mina.saysItTookPlace("Basics");
   await expect(mina.page.getByText("You said that it took place")).toBeVisible();
-  await expect(mina.page.getByText("Waiting for people to say")).toBeVisible();
-  await asha.opensSession("Teach SQL with Mina");
+  await expect(mina.page.getByText(/^Now Asha can answer/)).toBeVisible();
+  await asha.answers("SQL", "Mina");
   await asha.saysItTookPlace();
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
+  await expect(badge(asha.page, "Took place")).toBeVisible();
 
   await mina.go("My skills and time");
-  await expect(mina.skill("SQL")).toContainText("Basics, aiming for Working level");
+  await expect(mina.skill("SQL")).toContainText("Basics, aims for Working");
   await mina.go("Connections");
-  await mina.press("People I have had a session with");
-  await mina.press("List");
-  await expect(mina.page.getByText("Asha and you: completed, SQL")).toBeVisible();
+  await mina.page.getByRole("radio", { name: "Learned with" }).click();
+  await mina.page.getByRole("radio", { name: "List" }).click();
+  await expect(mina.page.getByRole("button", { name: /Asha.*Asha taught you SQL/ })).toBeVisible();
 });
 
 test("4.2 a swap confirms both halves, and one can be kept alone", async ({ register }) => {
@@ -75,36 +87,41 @@ test("4.2 a swap confirms both halves, and one can be kept alone", async ({ regi
   await bo.wants("SQL");
 
   await asha.go("Find people");
-  const card = asha.suggestion("Bo");
-  await expect(card.getByText("Wants to learn what you teach: SQL")).toBeVisible();
-  await card.getByRole("button", { name: "Propose a swap to Bo" }).click();
-  const form = card.locator("form", { hasText: "You teach" });
-  await form.getByLabel("When you learn Figma").fill(inDays(3, "18:00"));
-  await form.getByRole("combobox").selectOption("SQL");
-  await form.getByLabel("When you teach").fill(inDays(4, "18:00"));
-  await form.getByRole("button").click();
-  await expect(asha.request("Swap with Bo", "waiting")).toBeVisible();
+  const why = await asha.suggestion("Bo");
+  await expect(why.getByText("Wants to learn SQL from you")).toBeVisible();
+  await why.getByRole("link", { name: "Propose a swap" }).click();
+  await asha.picks(inDays(3, "18:00"));
+  await asha.page.getByRole("radio", { name: "You teach", exact: true }).click();
+  await asha.picks(inDays(4, "18:00"));
+  await expect(asha.page.getByText("You teach Bo SQL", { exact: true })).toBeVisible();
+  await asha.press("Propose this swap");
+  await expect(asha.page.getByRole("heading", { name: "Your swap is with Bo" })).toBeVisible();
+  await asha.go("Requests");
+  await expect(asha.request(/^You proposed to swap .* with Bo$/)).toBeVisible();
 
-  await bo.accepts("Swap with Asha");
-  await expect(bo.page.getByRole("link", { name: "Teach Figma with Asha" })).toBeVisible();
-  await expect(bo.page.getByRole("link", { name: "Learn SQL with Asha" })).toBeVisible();
+  await bo.accepts("Asha would like to swap");
+  await expect(bo.page.getByText("Teach Asha Figma", { exact: true })).toBeVisible();
+  await expect(bo.page.getByText("Learn SQL with Asha", { exact: true })).toBeVisible();
 
   // Bo cancels one half. Asha, who would still teach the other, decides about it.
-  await bo.opensSession("Teach Figma with Asha");
+  await bo.opensSession("Teach Asha Figma");
   await bo.press("Cancel this session");
   const dialog = bo.page.getByRole("dialog");
-  await expect(dialog.getByText("Affected: Asha.")).toBeVisible();
-  await expect(dialog.getByText("The other half of the swap is not cancelled")).toBeVisible();
-  await dialog.getByRole("button", { name: "Cancel Figma" }).click();
-  await expect(bo.page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("This affects Asha.")).toBeVisible();
+  await expect(dialog.getByText("The other half of your swap is not cancelled")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel the session" }).click();
+  await expect(badge(bo.page, "Cancelled")).toBeVisible();
 
+  await asha.looksAgain();
   await asha.go("Home");
   await expect(asha.page.getByText("1 coming session cancelled by someone else")).toBeVisible();
-  await asha.page.getByRole("link", { name: "1 session to keep or cancel" }).click();
-  await asha.page.getByRole("link", { name: "Teach SQL with Bo" }).click();
+  await expect(
+    asha.page.getByRole("heading", { name: "Will you still teach SQL to Bo?" }),
+  ).toBeVisible();
+  await asha.page.getByRole("link", { name: "Look at it, or cancel it" }).click();
   await asha.press("Yes, keep it");
-  await expect(asha.page.getByText("Will you still teach this one?")).toHaveCount(0);
-  await expect(asha.page.getByText("Agreed", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText(/Will you still teach Bo SQL\?/)).toHaveCount(0);
+  await expect(badge(asha.page, "Agreed")).toBeVisible();
 });
 
 test("4.2 a cancellation, and a replacement at the same time", async ({ register }) => {
@@ -119,36 +136,39 @@ test("4.2 a cancellation, and a replacement at the same time", async ({ register
   await mina.wants("Python");
   await mina.isFree("Wednesday", "18:00", "20:00");
   await mina.asksFor("Python", asha);
-  await asha.accepts("Python with Mina");
+  await asha.accepts("Mina would like you to teach Python");
 
-  await asha.opensSession("Teach Python with Mina");
+  await asha.opensSession("Teach Mina Python");
   await asha.press("Cancel this session");
   const dialog = asha.page.getByRole("dialog");
-  await expect(dialog.getByText("Affected: Mina.")).toBeVisible();
+  await expect(dialog.getByText("This affects Mina.")).toBeVisible();
   // The safe choice has the focus, and Escape changes nothing.
-  await expect(dialog.getByRole("button", { name: "Go back" })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Keep it" })).toBeFocused();
   await asha.page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(asha.page.getByText("Agreed", { exact: true })).toBeVisible();
+  await expect(badge(asha.page, "Agreed")).toBeVisible();
 
   // Mina changes the plan while Asha is deciding, so Asha is asked again.
   await asha.press("Cancel this session");
   await mina.opensSession("Learn Python with Asha");
   await mina.page.getByLabel("Agenda").fill("Loops");
-  await mina.press("Save plan");
-  await expect(mina.page.getByRole("button", { name: "Save plan" })).toBeEnabled();
-  await dialog.getByRole("button", { name: "Cancel Python" }).click();
+  await mina.press("Save for everyone");
+  await expect(mina.page.getByText("Saved for everyone in this session.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel the session" }).click();
   await expect(dialog.getByRole("alert")).toBeVisible();
-  await dialog.getByRole("button", { name: "Cancel Python" }).click();
-  await expect(asha.page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel the session" }).click();
+  await expect(badge(asha.page, "Cancelled")).toBeVisible();
 
   await mina.page.reload();
-  const other = mina.page.getByRole("article").filter({ hasText: "Ravi" });
-  await expect(other.getByText("At the same time")).toBeVisible();
-  await other.getByRole("button", { name: "Send request to Ravi" }).click();
-  await ravi.accepts("Python with Mina");
+  const other = mina.page.getByRole("listitem").filter({ hasText: "Ravi" });
+  await expect(other.getByText("The same time")).toBeVisible();
+  await other.getByRole("link", { name: "Ask Ravi" }).click();
+  await mina.press("Ask Ravi");
+  await expect(mina.page.getByRole("heading", { name: "Ravi has your request" })).toBeVisible();
+  await ravi.accepts("Mina would like you to teach Python");
+  await mina.looksAgain();
   await mina.go("Sessions");
-  await expect(mina.page.getByRole("link", { name: "Learn Python with Ravi" })).toBeVisible();
+  await expect(mina.page.getByText("Learn Python with Ravi", { exact: true })).toBeVisible();
 });
 
 test("4.2 a skill with no teacher", async ({ register }) => {
@@ -156,20 +176,24 @@ test("4.2 a skill with no teacher", async ({ register }) => {
   const mina = await register("Mina");
   await together([asha, mina]);
   await mina.go("Find people");
-  await expect(mina.page.getByText("Add a skill you want to learn to see")).toBeVisible();
+  await expect(
+    mina.page.getByRole("heading", { name: "What would you like to learn?" }),
+  ).toBeVisible();
+  await expect(
+    mina.page.getByText("People are suggested for something you want to learn."),
+  ).toBeVisible();
   await mina.wants("Kotlin");
   await mina.go("Find people");
-  await expect(mina.page.getByText("Nobody in this space teaches Kotlin yet")).toBeVisible();
+  await expect(mina.page.getByText("Nobody in this community teaches Kotlin yet")).toBeVisible();
   // Someone who teaches a related skill is offered, and is labelled as such.
   await asha.teaches("Java");
   await mina.page.reload();
-  await expect(mina.page.getByText("Nobody in this space teaches Kotlin yet")).toBeVisible();
-  await expect(mina.suggestion("Asha")).toContainText("teaches Java, related to Kotlin");
-  await expect(mina.suggestion("Asha")).toContainText(
-    "Related skill: teaches Java, related to Kotlin",
-  );
-  await asha.go("Organise");
-  await expect(asha.page.getByRole("row", { name: "Kotlin 1 nobody" })).toBeVisible();
+  await expect(mina.page.getByText("Nobody in this community teaches Kotlin yet")).toBeVisible();
+  await expect(
+    mina.page.getByRole("region", { name: "Asha", exact: true }).getByRole("heading", { level: 2 }),
+  ).toHaveText("Asha teaches Java, close to Kotlin");
+  await asha.go("Skills");
+  await expect(asha.page.getByRole("row", { name: /^Kotlin 1 Nobody$/ })).toBeVisible();
 });
 
 test("answering with another time, declining, and an open seat", async ({ register }) => {
@@ -183,27 +207,32 @@ test("answering with another time, declining, and an open seat", async ({ regist
   await mina.asksFor("Git", asha, inDays(3, "10:00"));
   await asha.go("Requests");
   await asha.press("Suggest another time");
-  await asha.page.getByLabel(/^Another time/).fill(inDays(3, "15:00"));
-  await asha.press("Suggest this time");
-  await mina.accepts("This answers an earlier request");
+  const another = asha.page.getByRole("dialog");
+  await asha.picks(inDays(3, "15:00"), another);
+  await another.getByRole("button", { name: "Suggest this time" }).click();
+  await expect(another).toHaveCount(0);
+  await mina.accepts("Asha suggests another time to teach you Git");
 
-  await asha.opensSession("Teach Git with Mina");
-  await asha.page.getByLabel(/^Seats/).fill("2");
-  await asha.press("Save plan");
+  await asha.opensSession("Teach Mina Git");
+  await asha.page.getByRole("radio", { name: "2", exact: true }).click();
   await expect(asha.page.getByText("1 of 2 seats taken")).toBeVisible();
   await ravi.go("Find people");
-  await ravi.press("Take a seat");
+  await ravi.press("Take a seat in Git");
   await expect(ravi.page.getByText("2 of 2 seats taken")).toBeVisible();
-  await expect(ravi.page.locator(".who")).toContainText("RaviLearner, you");
+  await expect(ravi.page.locator(".who li").filter({ hasText: "Ravi" })).toContainText(
+    "Learns, this is you",
+  );
   await ravi.press("Leave this session");
-  await expect(ravi.page.getByText("The session goes on without you")).toBeVisible();
-  await ravi.press("Leave Git");
-  await expect(ravi.page.getByRole("heading", { name: "Coming sessions" })).toBeVisible();
+  const leaving = ravi.page.getByRole("dialog");
+  await expect(leaving.getByText("The session goes on without you")).toBeVisible();
+  await leaving.getByRole("button", { name: "Leave the session" }).click();
+  await expect(ravi.page.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
+  await expect(ravi.page.getByRole("heading", { name: "No session is planned" })).toBeVisible();
 
   await ravi.asksFor("Git", asha, inDays(5, "10:00"));
   await asha.go("Requests");
   await asha.press("Decline");
-  await expect(asha.request("Git with Ravi", "declined")).toBeVisible();
+  await expect(asha.request("Ravi asked you to teach Git", "Declined")).toBeVisible();
 });
 
 test("text from other people is only ever shown as text", async ({ register }) => {
@@ -215,16 +244,24 @@ test("text from other people is only ever shown as text", async ({ register }) =
   await asha.teaches("Git");
   await mina.wants("Git");
   await mina.asksFor("Git", asha, inDays(3, "10:00"));
-  await asha.accepts("Git with Mina");
-  await asha.opensSession("Teach Git with Mina");
+  await asha.accepts("Mina would like you to teach Git");
+  await asha.opensSession("Teach Mina Git");
   await asha.page.getByLabel("Agenda").fill(`<script>document.title="Attacked"</script>`);
-  await asha.page.getByLabel("Meeting link").fill("https://meet.example.com/room");
-  await asha.press("Save plan");
+  await asha.press("Save for everyone");
+  await expect(asha.page.getByText("Saved for everyone in this session.")).toBeVisible();
+  await asha.press("Use a link of your own");
+  await asha.page.getByLabel("Link to the call").fill("https://meet.example.com/room");
+  await asha.press("Save the link");
+  await expect(asha.page.getByRole("link", { name: /^Join the call/ })).toBeVisible();
   await mina.opensSession(`Learn Git with ${harmful}`);
-  await expect(mina.page.locator(".who")).toContainText(`${harmful}Teacher`);
+  await expect(mina.page.locator(".who li").filter({ hasText: harmful })).toContainText(
+    `${harmful} Teaches`,
+  );
   // The address shows where the link leads, before it is opened.
-  const link = mina.page.getByRole("link", { name: "Open the meeting link on meet.example.com" });
-  await expect(link).toHaveAttribute("rel", "noreferrer noopener");
+  const link = mina.page.getByRole("link", { name: /^Join the call/ });
+  await expect(link).toHaveAttribute("href", "https://meet.example.com/room");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(mina.page.getByText("On meet.example.com")).toBeVisible();
   await expect(mina.page).toHaveTitle("Session | Peerloom");
   await expect(mina.page.locator("img, main script")).toHaveCount(0);
 });
@@ -238,31 +275,31 @@ test("leaving a space, and removing someone", async ({ register }) => {
   await mina.go("People");
   await mina.press("Leave Robotics Club");
   const leaving = mina.page.getByRole("dialog");
-  await expect(leaving).toContainText("Your skills, goals and free time in this space");
+  await expect(leaving).toContainText("Your skills, goals and free time in this community");
   await expect(leaving).toContainText("You need an invite to return");
   await leaving.getByRole("button", { name: "Go back" }).click();
   await expect(leaving).toBeHidden();
   await mina.press("Leave Robotics Club");
-  await leaving.getByRole("button", { name: "Leave Robotics Club" }).click();
-  await expect(mina.page.getByText("You are not in a space yet")).toBeVisible();
+  await leaving.getByRole("button", { name: "Leave", exact: true }).click();
+  await expect(mina.page.getByText("You are not in a community yet")).toBeVisible();
 
   await asha.go("People");
   await asha.page.getByRole("link", { name: "Ravi" }).click();
   await asha.press("Remove Ravi");
   const removing = asha.page.getByRole("dialog");
-  await expect(removing).toContainText("of Ravi in this space will be deleted");
+  await expect(removing).toContainText("of Ravi in Robotics Club will be deleted");
   await asha.page.keyboard.press("Escape");
   await expect(removing).toBeHidden();
-  await expect(asha.page.getByRole("heading", { name: "Ravi" })).toBeVisible();
+  await expect(asha.page.getByRole("heading", { level: 1, name: "Ravi" })).toBeVisible();
   await asha.press("Remove Ravi");
   await removing.getByRole("button", { name: "Remove Ravi" }).click();
-  await expect(asha.page.getByText("1 person", { exact: true })).toBeVisible();
+  await expect(asha.page.getByText(/^1 person\. /)).toBeVisible();
   await expect(asha.page.getByRole("link", { name: "Ravi" })).toHaveCount(0);
 
   // The last organiser is told why, and is not offered a button that would be refused.
   await mina.page.reload();
   await asha.press("Leave Robotics Club");
-  await expect(asha.page.getByRole("dialog")).toContainText("You are the only organiser");
+  await expect(asha.page.getByRole("dialog")).toContainText("You are the only one here");
   await expect(asha.page.getByRole("dialog").getByRole("button")).toHaveText(["Close"]);
 });
 
@@ -271,9 +308,9 @@ test("changing a password, and deleting an account", async ({ register, browser 
   const mina = await register("Mina");
   await together([asha, mina]);
   const second = await newBrowser(browser, [], "Mina");
-  const signIn = async (password: string) => {
+  const signIn = async (word: string) => {
     await second.page.getByLabel("Email").fill(mina.email);
-    await second.page.getByLabel("Password").fill(password);
+    await second.page.getByLabel("Password", { exact: true }).fill(word);
     await second.press("Sign in");
   };
   await second.page.goto("/#/sign-in");
@@ -283,39 +320,45 @@ test("changing a password, and deleting an account", async ({ register, browser 
     second.page.getByRole("heading", { name: "Welcome to Robotics Club" }),
   ).toBeVisible();
 
-  await mina.go("Account");
-  const form = mina.page.locator("form", { hasText: "New password" });
-  await form.getByLabel("Current password").fill("not the password");
-  await form.getByLabel("New password").fill("  a new long password ");
-  await form.getByRole("button").click();
-  await expect(form.getByRole("alert")).toHaveText("The current password is not correct");
-  await form.getByLabel("Current password").fill(PASSWORD);
-  await form.getByRole("button").click();
+  await mina.page.goto("/#/settings/password");
+  const current = password(mina.page, "Current password");
+  const next = password(mina.page, "New password");
+  await current.fill("not the password");
+  await next.fill("  a new long password ");
+  await mina.press("Change password");
+  await expect(mina.page.getByRole("alert")).toHaveText("The current password is not correct");
+  await current.fill(PASSWORD);
+  await next.fill("  a new long password ");
+  await mina.press("Change password");
   await expect(mina.page.getByText("Password changed.")).toBeVisible();
 
   // The other browser is signed out at its next step, and the old password is refused.
-  await second.go("Account");
+  await second.page.goto("/#/settings/devices");
   await second.press("Sign out every other browser");
   await expect(second.page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await signIn(PASSWORD);
   await expect(second.page.getByRole("alert")).toHaveText("The email or password is not correct");
   await signIn("  a new long password ");
-  await expect(second.page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+  await expect(
+    second.page.getByRole("heading", { level: 1, name: "Other browsers" }),
+  ).toBeVisible();
 
+  await mina.page.goto("/#/settings/delete");
+  await expect(mina.page.locator("main")).toContainText("Former member");
   await mina.press("Delete my account");
   const dialog = mina.page.getByRole("dialog");
-  await expect(dialog.getByText("1 space left")).toBeVisible();
-  await expect(dialog.getByText("Former member")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Go back" })).toBeFocused();
-  await dialog.getByLabel("Current password").fill("  a new long password ");
+  await expect(dialog.getByText("You leave 1 community")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Keep my account" })).toBeFocused();
+  await password(dialog.page(), "Current password").fill("  a new long password ");
   await dialog.getByRole("button", { name: "Delete my account for good" }).click();
-  await expect(mina.page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(mina.page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
+  await asha.looksAgain();
   await asha.go("People");
-  await expect(asha.page.getByRole("link", { name: "Asha Organiser, You" })).toBeVisible();
+  await expect(asha.page.getByRole("link", { name: /^Asha\s*You\s*Organiser$/ })).toBeVisible();
   await expect(asha.page.getByRole("link", { name: "Mina" })).toHaveCount(0);
 
   // Nobody else is left, so Asha's account can go and the space is closed.
-  await asha.go("Account");
+  await asha.page.goto("/#/settings/delete");
   await asha.press("Delete my account");
   await expect(asha.page.getByRole("dialog")).toContainText("Robotics Club is closed");
   await asha.page.keyboard.press("Escape");
@@ -332,58 +375,64 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
   await mina.wants("SQL");
   for (const day of [1, 3]) {
     await mina.asksFor("SQL", asha, inDays(day, "18:00"));
-    await asha.accepts("SQL with Mina");
+    await asha.accepts("Mina would like you to teach SQL");
   }
-  await mina.go("Sessions");
-  await mina.page.getByRole("link", { name: "Learn SQL with Asha" }).first().click();
-  await expect(mina.page.getByText("you each have 14 days to say")).toBeVisible();
+  await mina.opensSession("Learn SQL with Asha");
+  // Soft, so that the rest is still checked. The new page says this only after the session.
+  await expect.soft(mina.page.getByText(/14 days/)).toBeVisible();
 
   // The first session is confirmed by both, and the second only by the learner.
   await later(4 * 24);
-  for (const [person, link] of [
-    [mina, "Learn SQL with Asha"],
-    [asha, "Teach SQL with Mina"],
+  for (const [person, other] of [
+    [mina, "Asha"],
+    [asha, "Mina"],
   ] as const) {
     await person.go("Sessions");
-    await expect(person.page.getByText(/Answer by/)).toHaveCount(2);
-    await person.page.getByRole("link", { name: link }).last().click();
-    await expect(person.page.getByText(/The last moment to answer is/)).toBeVisible();
-    await expect(person.page.getByText("An unconfirmed session does not count as")).toBeVisible();
+    await person.page.getByRole("tab", { name: "Past" }).click();
+    await expect(
+      person.page.getByRole("heading", { name: `Did SQL with ${other} take place?` }),
+    ).toHaveCount(2);
+    // Soft: the list of the new page names no last day for an answer.
+    await expect.soft(person.page.getByText(/Answer by|answer until/)).toHaveCount(2);
+    await person.answers("SQL", other, { last: true });
+    await expect(person.page.getByText(/You can answer until/)).toBeVisible();
+    await expect(person.page.getByText(/stays unconfirmed: it does not count as/)).toBeVisible();
     await person.saysItTookPlace();
   }
-  await expect(asha.page.getByText("Took place", { exact: true })).toBeVisible();
-  await mina.go("Sessions");
-  await mina.page.getByRole("link", { name: "Learn SQL with Asha" }).first().click();
+  await expect(badge(asha.page, "Took place")).toBeVisible();
+  await mina.answers("SQL", "Asha");
   await mina.saysItTookPlace("Advanced");
   await expect(mina.page.getByText("You said that it took place")).toBeVisible();
   await later(18 * 24);
-  await expect(mina.page.getByText("Unconfirmed. Nobody settled it within 14 days")).toBeVisible();
+  await expect(badge(mina.page, "Never confirmed")).toBeVisible();
+  await expect(mina.page.getByText("Nobody settled within 14 days")).toBeVisible();
   await mina.go("My skills and time");
   await expect(mina.skill("SQL")).toContainText("New to it");
   await later(0);
 
-  await asha.go("Account");
+  await asha.page.goto("/#/settings/delete");
   await asha.press("Delete my account");
   const dialog = asha.page.getByRole("dialog");
-  await expect(dialog).toContainText("You are the only organiser of these spaces");
+  await expect(dialog).toContainText("You are the only organiser here");
   await expect(dialog.getByRole("button")).toHaveText(["Close"]);
   await dialog.getByRole("link", { name: "Robotics Club" }).click();
   await asha.page.getByRole("link", { name: "Mina" }).click();
   await asha.press("Make Mina an organiser");
   await expect(asha.page.getByText("Organiser of Robotics Club")).toBeVisible();
-  await asha.go("Account");
+  await asha.page.goto("/#/settings/delete");
   await asha.press("Delete my account");
-  await dialog.getByLabel("Current password").fill(PASSWORD);
+  await password(asha.page, "Current password").fill(PASSWORD);
   await dialog.getByRole("button", { name: "Delete my account for good" }).click();
-  await expect(asha.page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(asha.page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
 
   await mina.page.reload();
   await mina.go("Sessions");
-  await expect(mina.page.getByRole("link", { name: "Learn SQL with Former member" })).toHaveCount(
-    2,
-  );
+  await mina.page.getByRole("tab", { name: "Past" }).click();
+  await expect(
+    mina.page.getByText("Learn SQL with Former member", { exact: true }),
+  ).toHaveCount(2);
   await expect(mina.page.getByText("Asha")).toHaveCount(0);
-  await expect(mina.page.getByText("Took place")).toBeVisible();
+  await expect(badge(mina.page, "Took place")).toBeVisible();
   await mina.go("People");
   await expect(mina.page.getByRole("listitem").filter({ hasText: "Former member" })).toHaveCount(0);
 });
@@ -391,8 +440,7 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
 test("the sample space, and an address that does not exist", async ({ browser }) => {
   const faults: string[] = [];
   const visitor = await newBrowser(browser, faults, "Visitor");
-  await visitor.page.goto("/");
-  await visitor.press("Or as an organiser");
+  await visitor.opensSample("organiser");
   await expect(visitor.page.getByText("Sample. Everyone here is invented.")).toBeVisible();
   for (const tab of [
     "Find people",
@@ -401,24 +449,27 @@ test("the sample space, and an address that does not exist", async ({ browser })
     "Connections",
     "My skills and time",
     "People",
-    "Organise",
+    "Skills",
   ]) {
     await visitor.go(tab);
-    await expect(visitor.page.getByText("Loading…")).toHaveCount(0);
+    await expect(visitor.page.locator(".ui-skeleton")).toHaveCount(0);
     await expect(visitor.page.getByRole("alert")).toHaveCount(0);
   }
   // The sample is in Asia/Kolkata. The browser gives that zone another name, and still offers a time.
   await visitor.signsOut();
-  await visitor.press("Enter the sample space as a member");
+  await expect(visitor.page.getByRole("link", { name: "Try as guest" }).first()).toBeVisible();
+  await visitor.opensSample("member");
   // It opens at once, and the way back to the list of spaces works.
   await expect(visitor.page.getByRole("heading", { level: 1 })).toBeVisible();
   await visitor.page.getByRole("button", { name: /^Change community/ }).click();
   await visitor.page.getByRole("link", { name: "Join or start a community" }).click();
-  await expect(visitor.page.getByRole("heading", { name: "Your spaces" })).toBeVisible();
-  await visitor.page.getByRole("link", { name: /Riverside/ }).click();
+  await expect(visitor.page.getByRole("heading", { name: "Your communities" })).toBeVisible();
+  await visitor.page.locator("main").getByRole("link", { name: /Riverside/ }).click();
   await visitor.go("Find people");
-  await visitor.press("Ask Ben to teach me Figma");
-  await expect(visitor.page.getByLabel("When to learn Figma").first()).toHaveValue(/T18:30$/);
+  const ben = await visitor.suggestion("Ben");
+  await ben.getByRole("link", { name: "Find a time with Ben" }).click();
+  await expect(visitor.page.getByRole("heading", { level: 1 })).toHaveText("Learn Figma with Ben");
+  await expect(visitor.page.locator(".ask-send .both-mine")).toContainText(/18:30 to /);
 
   await visitor.page.goto(`/#/space/${crypto.randomUUID()}`);
   await expect(visitor.page.getByRole("alert")).toContainText("There is nothing at this address");
