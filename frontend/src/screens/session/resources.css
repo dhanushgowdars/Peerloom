@@ -1,0 +1,18 @@
+.links-from {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: var(--t-m);
+  letter-spacing: 0;
+}
+.links + .links-from {
+  margin-top: 20px;
+}
+.choose h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-l);
+}
+.choose .ui-tick + h3 {
+  margin-top: 12px;
+}

@@ -1,22 +1,29 @@
 // The two paths for two people who both begin. Each step is one lesson and one thing to do.
+import { useEffect, useId, useRef } from "react";
 import { useMe } from "../../app/session";
-import { setQuery } from "../../app/routes";
+import { setQuery, useRoute } from "../../app/routes";
 import { useLinks, useSpaces } from "../../app/space";
 import type { LearningPath } from "../../contracts";
 import { useData } from "../../lib/data";
 import { firstName, LEVELS } from "../../lib/names";
 import type { Suggestion } from "../../types";
-import { Buttons, LinkButton, Panel, Portrait, Segmented } from "../../ui";
+import { Badge, Buttons, Icon, LinkButton, Panel, Portrait, Segmented } from "../../ui";
 import { useFinding } from "./facts";
 import { Facts, Marks, Outside } from "./lesson";
 
-const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
-
 export function Paths({ items, chosen }: { items: LearningPath[]; chosen: string | null }) {
   const path = items.find((one) => one.path === chosen) ?? items[0];
+  // A link to a path leads to it, and not to the top of the page.
+  const { query } = useRoute();
+  const part = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!query.has("path")) return;
+    part.current?.closest("section")?.scrollIntoView();
+    part.current?.focus({ preventScroll: true });
+  }, []);
   if (!path) return null;
   return (
-    <section className="resources-paths" aria-label="Paths for two">
+    <div className="resources-paths" ref={part} tabIndex={-1}>
       {items.length > 1 && (
         <Segmented
           label="Which path"
@@ -26,7 +33,7 @@ export function Paths({ items, chosen }: { items: LearningPath[]; chosen: string
         />
       )}
       <Path key={path.path} path={path} />
-    </section>
+    </div>
   );
 }
 
@@ -43,18 +50,22 @@ export function Path({ path }: { path: LearningPath }) {
   const partner = fits.data?.items.find((one) => one.relationship === "together")?.person;
   const done = path.steps.filter((step) => step.resource.finished).length;
   const { length } = path.steps;
+  const next = path.steps.find((step) => !step.resource.finished);
+  const bar = useId();
   return (
     <>
-      <Panel tone="cobalt" label={path.title} className="resources-path">
+      <Panel tone="sky" label={path.title} className="resources-path">
         <div>
-          <h2>{path.title.replace(/, together$/, "")}, for two</h2>
-          <p>
-            {NUMBERS[length] ?? length} steps that two people do together. Nobody has to know
-            anything first.
-            {done > 0 && ` You finished ${done} of the ${length} lessons.`}
-          </p>
+          <h3>{path.title.replace(/, together$/, "")}, for two</h3>
+          <p>{length} steps that two people do together. Nobody has to know anything first.</p>
+          <div className="resources-done">
+            <b id={bar}>
+              {done} of {length} steps finished
+            </b>
+            <progress aria-labelledby={bar} max={length} value={done} />
+          </div>
           <Buttons>
-            <LinkButton look="butter" href={finding}>
+            <LinkButton look="main" href={finding}>
               Find someone to learn this with
             </LinkButton>
             {partner && (
@@ -79,23 +90,37 @@ export function Path({ path }: { path: LearningPath }) {
         </div>
       </Panel>
       <ol className="resources-steps">
-        {path.steps.map((step) => (
-          <li key={step.position} className={step.resource.finished ? "is-finished" : undefined}>
-            <span className="resources-number" aria-hidden="true">
-              {step.position}
-            </span>
-            <div>
-              <h3>{step.title}</h3>
-              <p className="resources-do">{step.do_together}</p>
-            </div>
-            <div className="resources-with">
-              <p>Read or watch first</p>
-              <Outside of={step.resource} />
-              <Facts of={step.resource} />
-              <Marks of={step.resource} />
-            </div>
-          </li>
-        ))}
+        {path.steps.map((step) => {
+          const { finished } = step.resource;
+          return (
+            <li
+              key={step.position}
+              className={finished ? "is-finished" : step === next ? "is-next" : undefined}
+              aria-current={step === next ? "step" : undefined}
+            >
+              <span className="resources-number" aria-hidden="true">
+                {finished ? <Icon name="check" size={26} /> : step.position}
+              </span>
+              <div>
+                <p className="resources-where">
+                  Step {step.position}
+                  {finished && <Badge tone="mint">Finished</Badge>}
+                  {step === next && (
+                    <Badge tone="butter">{done ? "Your next step" : "Begin here"}</Badge>
+                  )}
+                </p>
+                <h4>{step.title}</h4>
+                <p>{step.do_together}</p>
+              </div>
+              <div className="resources-with">
+                <p>Read or watch first</p>
+                <Outside of={step.resource} />
+                <Facts of={step.resource} short />
+                <Marks of={step.resource} />
+              </div>
+            </li>
+          );
+        })}
       </ol>
       <p className="soft">
         The path goes from “{LEVELS[path.steps[0]?.resource.level_from ?? 0]}” to “

@@ -121,7 +121,7 @@
 }
 
 /* The name of the community gives way first, then the words of the bar. */
-@media (width < 1240px) {
+@media (width < 1500px) {
   .app-tabs a {
     padding: 0 11px;
   }
@@ -141,12 +141,6 @@
     clip-path: inset(50%);
   }
 }
-@media (width < 860px) {
-  .app-tabs a {
-    padding: 0 8px;
-    font-size: var(--t-s);
-  }
-}
 @media (width < 720px) {
   .app-bar {
     position: static;
@@ -161,6 +155,13 @@
     justify-content: space-between;
     gap: 0 16px;
     padding: 6px var(--gutter) 0;
+  }
+  /* The bar covers this much, so pages, messages and the focus stay above it. */
+  html:root {
+    --dock: calc(92px + env(safe-area-inset-bottom));
+  }
+  html:has(.app-dock) {
+    scroll-padding-bottom: calc(var(--dock) + 12px);
   }
   .app-dock {
     position: fixed;
