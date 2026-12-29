@@ -3,6 +3,7 @@
 import inspect
 from collections.abc import Callable
 from datetime import timedelta
+from importlib.util import find_spec
 from typing import Any
 
 import pytest
@@ -14,7 +15,6 @@ from app.accounts import service as accounts
 from app.accounts.models import User
 from app.guests import service
 from app.models import Base
-from app.network import service as network
 from tests.conftest import Person
 
 ZONE = "Asia/Kolkata"
@@ -26,8 +26,8 @@ needs_open_check = pytest.mark.skipif(
     reason="needs wp/network: app/deps.py must call guests.service.count_change",
 )
 needs_contacts = pytest.mark.skipif(
-    not hasattr(network, "answer_contact_as"),
-    reason="needs wp/network: network.service.answer_contact_as",
+    find_spec("app.network.contacts") is None,
+    reason="needs wp/network: app/network/contacts.py",
 )
 needs_invites = pytest.mark.skipif(
     "sandbox_id" not in inspect.getsource(accounts.accept_invite),

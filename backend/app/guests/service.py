@@ -8,6 +8,8 @@ import logging
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from importlib import import_module
+from typing import Any
 
 from sqlalchemy import and_, case, delete, func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
@@ -20,7 +22,7 @@ from app.errors import Problem, not_found
 from app.events.models import Event
 from app.guests.models import Sandbox
 from app.guests.schemas import Guest, GuestProfile
-from app.network import service as network
+from app.network.models import DiscoveryProfile
 from app.profiles import service as profiles
 from app.profiles.models import Skill
 from app.sessions import asking
@@ -288,8 +290,22 @@ def answer(session: Session, user: User, what: str, id_: uuid.UUID) -> None:
 
 
 def _answer_contact(session: Session, user: User, id_: uuid.UUID) -> None:
-    """Accept as the invented person. The rules for that belong to app/network."""
-    accept = getattr(network, "answer_contact_as", None)
-    if accept is None:
-        raise not_found()
-    accept(session, user, id_)
+    """Agree as the invented person, and give the new pair their free time.
+
+    A real person fills that in, because it is never copied from what they published.
+    """
+    try:
+        contacts: Any = import_module("app.network.contacts")
+    except ModuleNotFoundError:  # Built at the same time as this module
+        raise not_found() from None
+    contact = contacts.get_contact(session, user.id, id_)
+    other = session.get_one(User, ({contact.sender_id, contact.recipient_id} - {user.id}).pop())
+    space_id = contacts.accept(session, other, id_).space_id
+    query = select(Membership).where(
+        Membership.user_id == other.id, Membership.space_id == space_id
+    )
+    published = session.scalar(
+        select(DiscoveryProfile.usual_times).where(DiscoveryProfile.user_id == other.id)
+    )
+    slots = copies.week_from(published or [])
+    profiles.replace_availability(session, session.scalars(query).one(), other.time_zone, slots)

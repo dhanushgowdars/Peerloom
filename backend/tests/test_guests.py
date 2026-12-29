@@ -1,5 +1,6 @@
 """Criteria C25 and C26: guests are apart from everyone, and nothing of them is left behind."""
 
+import os
 import re
 import time
 import uuid
@@ -41,6 +42,7 @@ from tests.guests import (
     check_open,
     count_rows,
     enter,
+    has_route,
     needs_contacts,
     needs_invites,
     needs_open_check,
@@ -232,8 +234,8 @@ def test_guests_can_be_switched_off(app: FastAPI, new_person: NewPerson) -> None
 # --- Apart from everyone (C25) ----------------------------------------------------------
 
 
-def known_ids(db: Session, sandbox: uuid.UUID) -> set[str]:
-    """Every identifier in one copy, including those that were made while it was used."""
+def known_ids(db: Session, sandbox: uuid.UUID) -> dict[str, list[str]]:
+    """Every identifier in one copy, by table."""
     inside = {
         "users": "sandbox_id = :s",
         "spaces": "sandbox_id = :s",
@@ -245,11 +247,11 @@ def known_ids(db: Session, sandbox: uuid.UUID) -> set[str]:
     member = f"membership_id IN (SELECT id FROM memberships WHERE {space})"
     inside |= dict.fromkeys(("memberships", "requests", "swaps", "sessions", "invites"), space)
     inside |= dict.fromkeys(("member_skills", "goals", "availability"), member)
-    found = {str(sandbox)}
+    found = {"sandboxes": [str(sandbox)]}
     for table, condition in inside.items():
         column = "public_id" if table == "discovery_profiles" else "id"
         query = text(f"SELECT {column} FROM {table} WHERE {condition}")
-        found |= {str(id_) for id_ in db.scalars(query, {"s": sandbox})}
+        found[table] = [str(id_) for id_ in db.scalars(query, {"s": sandbox})]
     return found
 
 
@@ -265,19 +267,36 @@ def sandbox_of(db: Session, guest: Person) -> uuid.UUID:
     return found
 
 
-def sampled(ids: list[str]) -> list[str]:
-    """Some of each long list. Every id of a kind is protected by the same query."""
-    return ids[:: max(1, len(ids) // 40)]
+def publish(real: Person) -> None:
+    """Let a real person look for others, with skills that the guest's people have."""
+    skills = [
+        {"skill_id": skill(name), "direction": "learn", "level": 0, "target_level": 1,
+         "study_together": True}
+        for name in ("SQL", "React", "Machine learning")
+    ]  # fmt: skip
+    names = ("country", "city", "institution", "department", "languages")
+    body = {
+        "public_name": "Mina", "show": dict.fromkeys(names, False), "usual_times": [],
+        "skills": skills,
+    }  # fmt: skip
+    response = real.put("/me/discovery", body)
+    assert response.status_code == 200, response.text
 
 
 def test_nobody_reaches_a_guest_through_any_route(
     app: FastAPI, visitor: Visitor, world: World, db: Session
 ) -> None:
     one, two = enter(visitor, "exchange"), enter(visitor, "exchange", 1)
+    if has_route(app, "/me/discovery"):
+        publish(world.organiser)
     theirs = known_ids(db, sandbox_of(db, one))
-    secrets = {*theirs, one.ids["user"]}
+    secrets = {id_ for ids in theirs.values() for id_ in ids}
+    assert one.ids["user"] in secrets
     space = one.ids["space"].removeprefix("/spaces/")
-    ids = sampled(sorted(theirs))
+    # Up to 12 of each kind, because the same query protects them all. PEERLOOM_ALL_IDS=1 tries
+    # every one, which takes minutes.
+    most = None if os.environ.get("PEERLOOM_ALL_IDS") else 12
+    ids = [id_ for kind in theirs.values() for id_ in kind[:most]]
     others = {
         "guest": (two, two.ids["space"].removeprefix("/spaces/")),
         "real": (world.organiser, world.space.removeprefix("/spaces/")),
@@ -302,6 +321,7 @@ def test_nobody_reaches_a_guest_through_any_route(
                     if base == space or rest:
                         assert response.status_code in {404, 422}, (who, url, response.text)
                     assert not secrets & set(re.findall(r"[0-9a-f-]{36}", response.text)), url
+    print(f"\n{tried} reads with {len(ids)} identifiers")
     assert tried > 1000
 
 

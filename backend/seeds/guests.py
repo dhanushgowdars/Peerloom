@@ -225,6 +225,12 @@ def minutes(clock: str) -> int:
     return int(hour) * 60 + int(minute)
 
 
+def week_from(times: list[str]) -> list[tuple[int, int, int]]:
+    """The other way round: whole parts of the day, as minutes."""
+    hours = {part: (first * 60, last * 60) for part, first, last in PARTS}
+    return [(int(day), *hours[part]) for day, part in (time.split("_") for time in times)]
+
+
 def usual_times(slots: Slots) -> list[str]:
     """The parts of a week in which someone is free for at least an hour."""
     return [

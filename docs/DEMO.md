@@ -1,6 +1,8 @@
 # Demonstration
 
-Five minutes with the sample space. Every step was tried with a script in Chromium on 28 December 2026. Windows itself was not tested.
+Five minutes as a guest. Nobody has to register, and everyone in the demonstration is invented.
+
+**What was checked:** automated tests go through these steps with the API. The names of buttons follow the [approved plan](COMPLETE_SCOPE.md#11-guests-and-demo-profiles), and still have to be compared with the finished pages. Windows itself was not tested.
 
 ## Start it on Windows
 
@@ -12,7 +14,7 @@ cd $HOME\Documents
 ```
 
 ```powershell
-git clone --branch design/peerloom-frontend https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
+git clone --branch peerloom-complete https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals.git peerloom
 ```
 
 ```powershell
@@ -34,34 +36,46 @@ docker compose up --build --wait
 
 If you also have the walkthrough of Phase 4 running, stop it first with `docker compose down` in its own folder. The two use the same ports and the same stored data.
 
-To stop, run `docker compose down`. The sample is renewed at every start, and your own accounts are kept.
+To stop, run `docker compose down`. Your own accounts are kept. Guests who are still inside can go on after the next start, until their copy ends.
 
 ## Show it
 
-Use a normal window for Asha, and a private window for Olu.
-
 | Step | Do this | What it shows |
 | --- | --- | --- |
-| 1 | On the first page, press **Amara**, then **Ben** | It is honest when nobody teaches Java, and finds a swap for Ben. This is worked out from the people on the page. |
-| 2 | Press **Enter the sample space as a member** | You are Asha. Home says what matters most now: Ben could teach you Figma. |
-| 3 | Open **Find people** | Six people, each with reasons that can be checked, and no percentage |
-| 4 | Open **Connections**. Under **How am I connected to…**, choose Olu. | A chain of four true sentences, from Asha to Olu |
-| 5 | Under **What if I learned…**, choose Figma and Advanced | Whom she could then help, and that a swap would end. Nothing is saved. |
-| 6 | In **Find people**, choose **Presenting**, and ask Olu for a time two days from now | A request, drawn as a dashed thread |
-| 7 | In the private window, press **Or as an organiser** | Olu's home asks for an answer. Press **Accept**. |
-| 8 | Open the session, press **Cancel this session**, and read the question | It names Asha before anything happens. Then cancel it. |
-| 9 | As Asha, open **Sessions**, then the cancelled session | Other people who can teach Presenting, and whether the time changes |
-| 10 | As Olu, open **Organise** | Which skills are wanted and not offered. It shows counts, never who asked. |
+| 1 | On the first page, press **Try as guest** | Six situations. No form and no email. |
+| 2 | Choose **Swapping skills**, read the profile that is filled in, and press **Enter** | A club of 65 people, made for you alone. It is as busy as a real one: sessions, a request that waits for you, and a board for this week. |
+| 3 | Open **Find people** | Carlos comes first, with reasons that can be checked, and no percentage. He teaches SQL, wants Python, and is free when you are. |
+| 4 | Choose a time that suits both, and send the swap | It waits for an answer. Nothing is agreed yet. |
+| 5 | Press **Demo: let Carlos answer** | Two sessions, one in each direction. The rule for accepting is the real one. Only the person is not. |
+| 6 | Open **Sessions**, and confirm the one that has ended | It counts only when both people say that it took place |
+| 7 | Open your progress | XP and a streak, which are kept apart from what you can do |
+| 8 | Press **Reset demo** | Everything starts again as it was |
+| 9 | Enter again with **Studying across borders** | Someone in another country, with both local times. You connect first, and only then share a private space. |
+
+## The six situations
+
+| Choose | Who should come first | Why |
+| --- | --- | --- |
+| Starting from zero | Chen for Python, or Jia for JavaScript | Knows it well, and is free on the same evenings |
+| Looking for a mentor | Chen for algorithms, or Zain for statistics | Can take you to the level you want |
+| Swapping skills | Carlos: SQL for Python. Jamal: linear algebra for React. | Each has what the other wants |
+| Learning together | Yara for machine learning, or Nadia for React | Also new to it, with a language and times in common |
+| Studying across borders | Lukas in Berlin for React, or Thiago in São Paulo for REST APIs | Found through discovery, not through the club |
+| Helping others | Ibrahim for Java, or Mira for testing | Has already asked you, and waits for an answer |
+
+**Another profile** changes the person and, every second time, the partner. Everything can be edited before entering. If you change the skills or the free time, someone else may come first, because the real engine works it out.
+
+## What to know about guests
+
+- A copy is private. Other guests and real accounts cannot reach it, and it never reaches them.
+- It ends after 2 hours without use, or after 8 hours, and is then deleted by the next guests who enter. To delete ended copies at once, run `docker compose exec api python -m app.cli guests clean`.
+- Up to 200 people can be guests at once, and 20 can enter from one address in an hour. During a class behind one address, that may be too few.
+- Guests cannot change a password or email, join or make other spaces, or invite anyone.
+- The portraits are drawings, and were given to the invented people without regard to where they come from.
+- A public demonstration on the internet has not been approved.
 
 ## For the owner: accept or change the design
 
-The [walkthrough for Phase 4](OWNER_WALKTHROUGH.md) is separate and comes first. It uses the plain interface and decides criteria 4.5 and 4.6. This list is for the design.
+The first design was shown here, and was rejected (D71). Concept A, Portraits, replaced it, with the comparison table and weekly calendar of Concept B.
 
-- [ ] Do the ten steps above, on a computer and on a phone or a narrow window
-- [ ] Look at [both directions](design/directions/README.md), and confirm "Warp and weft", or choose "Lines" (D67)
-- [ ] Is it clear, without explanation, that saffron is offered and petrol is wanted?
-- [ ] Do the woven pictures for people help, or would you leave them out (D68)?
-- [ ] Is there a page where you did not know what to do next?
-- [ ] Is anything written in a way that you would not say to a member of your club?
-
-Write down the step, what you expected and what happened. A screenshot helps.
+The [walkthrough for Phase 4](OWNER_WALKTHROUGH.md) is separate. It has not been done yet, and it decides criteria 4.5 and 4.6.
