@@ -102,6 +102,13 @@ def _read_about(
         )
     }
     facts = about.facts_of(session, users.values(), myself=me.user_id)
+    if me.space.kind == "pair":
+        facts = {
+            user: facts.get(user, about.Facts())
+            if user == me.user_id
+            else network.facts_in_pair(session, user)
+            for user in users.values()
+        }
     studying = sessions.study_counts(session, me, moment, moment + WEEK)
     together: dict[uuid.UUID, set[uuid.UUID]] = {}
     for member, skill in stored.together:
@@ -149,7 +156,7 @@ def take_snapshot(
         if goal.status == "active":
             goals.setdefault(goal.skill_id, []).append(goal.text)
 
-    apart = set() if everyone else network.hidden_from(session, me.user_id)
+    apart = set() if everyone else network.hidden_from(session, me.user_id, "community")
     hidden = _members_of(session, me, apart)
     people = [p for p in accounts.active_members(session, me.space_id) if p[0] not in hidden]
     ids = {id_ for id_, *_ in people}

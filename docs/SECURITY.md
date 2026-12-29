@@ -84,7 +84,8 @@ These limits are known and are not solved:
 
 - **A second account** can compare what it sees with the first one, and so notice a block.
 - **City and college are free text.** They are not checked, so someone can claim any place. A public name cannot hold a link, an email address or a telephone number, but a city or a college is not checked for them here.
-- **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent. The difference in local time, and matching by usual time, are used only for people who show a country or a city.
+- **A block works where it was made** (D85). Someone blocked in discovery can still meet the person in a community that both belong to, and the other way round, because Peerloom does not say that they are the same. Between people who were in a pair it works everywhere. Someone who blocks a former partner can then see which public profile disappears.
+- **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent before both agree. A partner in a pair sees the time zone, and otherwise only what the person shows in discovery (D86). The difference in local time, and matching by usual time, are used only for people who show a country or a city.
 - **A name in a pair is the account name.** The interface must say so before someone agrees.
 - **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
 - **The age of a person is not known.** This needs a decision before any public use.
@@ -162,7 +163,7 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 ## Before any public deployment
 
-Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. It changes nothing.
+Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. A server with `guests_only` never opens a real account, and must hold guests only. It changes nothing.
 
 Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
@@ -174,3 +175,4 @@ Hosting is not approved. It would first need a privacy notice, data export, conf
 | 2026-12-28 | Phase 2, by the developer. Not independent. | One known limit recorded above. See the [evidence](evidence/phase-2/README.md). |
 | 2026-12-28 | Phase 3, by the developer. Not independent. | One more way to infer free time was recorded above. One fault was fixed: a clash caught only by the database gave a general error instead of a clear refusal. See the [evidence](evidence/phase-3/README.md). |
 | 2026-12-28 | Phase 4: the whole backend, by the developer. **Not independent.** | Nine findings, all fixed or recorded as limits. See the [evidence](evidence/phase-4/README.md#security-review). |
+| 2026-12-29 | Everything added by the complete scope in the backend, by a reviewer who had not written it. An automated review, not a professional one. | Eight faults were found, and all are fixed with tests in `tests/test_separate_names.py`, except that the possible deadlock between renaming and blocking was fixed by the order of locks and has no test. The most serious: a guest who finished a resource could not be deleted, a block could show who is behind a public name, and a partner in a pair saw what was hidden in discovery. |

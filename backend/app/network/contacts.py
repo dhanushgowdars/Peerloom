@@ -1,7 +1,7 @@
 """Asking someone in discovery to connect, and the private pair that agreeing makes."""
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import ColumnElement, and_, func, or_, select, update
@@ -101,9 +101,14 @@ def get_contact(session: Session, user_id: uuid.UUID, contact_id: uuid.UUID) -> 
 # --- Asking -----------------------------------------------------------------------------
 
 
-def _check_connected(session: Session, user_id: uuid.UUID, other_id: uuid.UUID) -> None:
-    for _, theirs in accounts.list_pairs(session, user_id):
+def _check_connected(
+    session: Session, user_id: uuid.UUID, other_id: uuid.UUID, since: datetime | None = None
+) -> None:
+    """`since` is when the other person's public profile was made."""
+    for mine, theirs in accounts.list_pairs(session, user_id):
         if theirs.user_id == other_id and theirs.status == "active":
+            if since and mine.space.created_at < since:
+                raise _refused()  # They came back under a new name. Do not say who it is.
             raise Problem(409, "already_connected", "You are already connected")
 
 
@@ -161,7 +166,7 @@ def send(
         raise Problem(409, "already_asked", "You are already waiting for an answer")
     if waiting:
         raise Problem(409, "they_asked_first", "This person has asked you. Answer them instead.")
-    _check_connected(session, user.id, other_id)
+    _check_connected(session, user.id, other_id, profile.created_at)
     _check_offer(session, user.id, other_id, skill_id, kind)
     _check_again(session, user.id, profile)
     _check_mine(session, people[user.id])
@@ -263,11 +268,13 @@ def accept(session: Session, user: Account, contact_id: uuid.UUID) -> Contact:
     # A block, a deletion or switching off closes contacts, so these only guard against a fault.
     if (
         row.sender_id not in people
-        or row.sender_id in service.hidden_from(session, user.id)
+        or row.sender_id in service.hidden_from(session, user.id, "discovery")
         or service.find_profile(session, row.sender_id) is None
         or service.find_profile(session, user.id) is None
     ):
         raise not_found()
+    if row.sender_id in service.hidden_from(session, user.id, "community"):
+        raise _refused()  # One of them blocked the other elsewhere, without knowing who this is.
     _check_connected(session, user.id, row.sender_id)
     _check_offer(session, row.sender_id, user.id, row.skill_id, row.kind)
     _check_room(session, user.id)

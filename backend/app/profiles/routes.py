@@ -56,10 +56,12 @@ def add_skill(body: s.SkillIn, me: SkillManager, db: Db) -> s.SkillOut:
     return _skill(service.add_skill(db, me, name=body.name, area=body.area))
 
 
-def _about(db: Session, me: Membership, member: Membership) -> AboutOut | None:
-    if member.user_id in network.hidden_from(db, me.user_id):
-        return None  # The same answer as when they hide it
-    facts = about.facts_of(db, [member.user_id]).get(member.user_id)
+def _about(db: Session, member: Membership, *, partner: bool) -> AboutOut | None:
+    if partner:
+        # The time zone is always there, because the two have to agree on times.
+        facts: about.Facts | None = network.facts_in_pair(db, member.user_id)
+    else:
+        facts = about.facts_of(db, [member.user_id]).get(member.user_id)
     if facts is None:
         return None
     spoken = [{"code": code, "comfort": comfort} for code, comfort in facts.languages.items()]
@@ -71,17 +73,21 @@ def _about(db: Session, me: Membership, member: Membership) -> AboutOut | None:
 @router.get("/members/{membership_id}", tags=["members"])
 def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileOut:
     """One person and the skills they offer or want. Never their goals or free time."""
+    in_pair = me.space.kind == "pair"  # Read first: looking up oneself unloads the space
     member = accounts.get_member(db, me.space_id, membership_id)
+    # As if they hid everything and took no requests, so that nothing contradicts a refusal
+    apart = member.user_id in network.hidden_from(db, me.user_id, "community")
+    closed = {"open_to_requests": False, "study_together": False} if apart else {}
     return s.MemberProfileOut(
         id=member.id,
         display_name=member.user.display_name,
         portrait=member.user.portrait,
         role=member.role,
         skills=[
-            s.MemberSkillOut(**_my_skill(row).model_dump(exclude={"id"}))
+            s.MemberSkillOut(**{**_my_skill(row).model_dump(exclude={"id"}), **closed})
             for row in service.list_member_skills(db, member.id)
         ],
-        about=_about(db, me, member),
+        about=None if apart else _about(db, member, partner=in_pair and member.id != me.id),
     )
 
 

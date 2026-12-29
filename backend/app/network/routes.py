@@ -177,6 +177,8 @@ def view(public_id: uuid.UUID, user: CurrentUser, db: Db) -> s.PublicPersonOut:
     found = service.view(db, user, public_id)
     facts = found.facts
     between = contacts.current(db, user.id, found.profile.user_id)
+    if between and between.created_at < found.profile.created_at:
+        between = None  # They came back under a new name. An old contact would show who it is.
     return s.PublicPersonOut(
         person=PersonRef(id=public_id, display_name=found.profile.public_name),
         skills=_skills(found.skills),
@@ -288,8 +290,8 @@ def list_pairs(user: CurrentUser, db: Db) -> s.PairsOut:
 @router.post("/blocks", status_code=204)
 def block(body: s.WhoIn, user: CurrentUser, db: Db) -> None:
     """Hide two people from each other, at once and both ways. The other person is not told."""
-    other_id, name, _ = safety.find_target(db, user, **body.model_dump())
-    safety.block(db, user, other_id, name)
+    other_id, name, me = safety.find_target(db, user, **body.model_dump())
+    safety.block(db, user, other_id, name, in_discovery=me is None)
 
 
 @router.get("/blocks")
@@ -315,4 +317,4 @@ def report(body: s.ReportIn, user: CurrentUser, db: Db) -> None:
     other_id, name, me = safety.find_target(db, user, **who, to_report=True)
     safety.report(db, user, other_id, name, me, reason=body.reason, detail=body.detail)
     if body.also_block:
-        safety.block(db, user, other_id, name)
+        safety.block(db, user, other_id, name, in_discovery=me is None)

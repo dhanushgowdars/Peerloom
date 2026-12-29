@@ -89,7 +89,9 @@ def check(settings: Settings) -> tuple[bool, str]:
     """Check that the settings and the database are safe to use. Changes nothing."""
     engine = make_engine(settings.database_url)
     try:
-        checks = check_database(engine, alembic_config(settings.database_url))
+        checks = check_database(
+            engine, alembic_config(settings.database_url), guests_only=settings.guests_only
+        )
     finally:
         engine.dispose()
     lines, ready = [], True

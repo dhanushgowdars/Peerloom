@@ -15,7 +15,7 @@ class Check:
     production_only: bool = False
 
 
-def check_database(engine: Engine, config: Config) -> list[Check]:
+def check_database(engine: Engine, config: Config, *, guests_only: bool = False) -> list[Check]:
     with engine.connect() as connection:
 
         def ask(query: str) -> str:
@@ -46,6 +46,14 @@ def check_database(engine: Engine, config: Config) -> list[Check]:
                 production_only=True,
             ),
         ]
+        if ready and guests_only:
+            found.append(
+                Check(
+                    ask("SELECT EXISTS (SELECT 1 FROM users WHERE sandbox_id IS NULL)") == "False",
+                    "The database holds guests only, because this server is a demonstration",
+                    production_only=True,
+                )
+            )
         if ready:
             found.append(
                 Check(

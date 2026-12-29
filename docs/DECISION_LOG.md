@@ -79,6 +79,8 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D82 | 2026-12-29 | Replaces "no profile pictures". A person may choose one of 24 drawings. Initials are the default, nothing is suggested, and nothing is uploaded. | Approved | A drawing implies looks, faith or gender, so only the person can choose it. |
 | D83 | 2026-12-29 | Replaces the part of D63 that keeps meeting links. The links of a teacher who deletes their account are cleared. | Approved | A personal meeting room can identify someone. |
 | D84 | 2026-12-29 | A production server refuses discovery and guests, unless it states that it holds only guests. | Approved | The safeguards for strangers do not exist yet: confirmed email, someone who handles reports, and advice on younger users. |
+| D85 | 2026-12-29 | A block works where it was made: in discovery or in communities. It works everywhere only between people who were in a pair, because they know both names. | Provisional | Otherwise anyone could find out who is behind a public name by blocking and looking who disappears (independent review). |
+| D86 | 2026-12-29 | A private pair shows a partner only what the person shows in discovery, and the time zone. | Provisional | Agreeing to connect is not agreeing to show what was hidden. Two people cannot agree on times without the time zone. |
 
 ## Template for larger decisions
 

@@ -8,7 +8,7 @@ from sqlalchemy import Select, delete, func, or_, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, joinedload
 
-from app import security
+from app import clock, security
 from app.accounts.models import Invite, KnownDevice, Membership, Space, User, UserSession
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
@@ -162,6 +162,12 @@ def emails_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     return {id_: email for id_, email in rows}
 
 
+def is_temporary(session: Session, user_id: uuid.UUID) -> bool:
+    """Whether everything about this person is deleted with a guest's copy or the sample."""
+    user = session.get(User, user_id)
+    return user is not None and (user.is_sample or user.sandbox_id is not None)
+
+
 def lock_account(session: Session, user: User) -> None:
     """Wait for a change to this account, and stop if it has just been deleted."""
     query = select(User.id).where(User.id == user.id, User.deleted_at.is_(None))
@@ -171,6 +177,9 @@ def lock_account(session: Session, user: User) -> None:
 
 def update_user(session: Session, user: User, changes: dict[str, Any]) -> None:
     _refuse_sample_user(user)
+    if "display_name" in changes:  # Before the account, as when someone leaves or blocks
+        for mine, _ in sorted(list_pairs(session, user.id), key=lambda pair: pair[0].space_id):
+            lock_space(session, mine.space_id)
     lock_account(session, user)
     if apply_changes(user, changes):
         record(session, "user.updated", actor_id=user.id, subject_id=user.id)
@@ -311,6 +320,7 @@ def create_pair(session: Session, me: User, other: User) -> tuple[Membership, Me
         sandbox_id=me.sandbox_id,
         # The history of a guest's copy has to be deleted with it. See the trigger on events.
         is_sample=me.sandbox_id is not None,
+        created_at=clock.now(),  # Compared with when a public profile was made
     )
     first, second = (
         Membership(user=user, space=space, role="member", status="active", weekly_limit=3)

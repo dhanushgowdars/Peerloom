@@ -195,7 +195,7 @@ def _not_offered() -> Problem:
 
 def _blocked(session: Session, a: Membership, b: Membership) -> bool:
     """Whether either blocked the other. Always answer as for something ordinary."""
-    return b.user_id in network.hidden_from(session, a.user_id)
+    return b.user_id in network.hidden_from(session, a.user_id, "community")
 
 
 def _check_offer(

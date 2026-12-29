@@ -150,7 +150,9 @@ def mark(
     row.finished_at = (row.finished_at or now) if finished else None
     session.flush()
     if newly_finished:
-        record(session, "resource.finished", actor_id=user_id, subject_id=id_)
+        # Only the first time, because events are kept for ever and this can be switched freely.
+        if not activity.has_finished(session, user_id, id_):
+            record(session, "resource.finished", actor_id=user_id, subject_id=id_)
         activity.award_resource(session, user_id, time_zone, id_, resource.skill_id)
     return Shown(resource, saved, finished)
 

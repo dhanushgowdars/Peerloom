@@ -7,12 +7,13 @@ accounts, as everywhere else.
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import delete, func, or_, select, union, update
 from sqlalchemy.orm import Session, joinedload
 
 from app import clock
+from app.about import service as about
 from app.accounts import service as accounts
 from app.accounts.service import Account
 from app.errors import Problem, not_found
@@ -25,6 +26,8 @@ from app.profiles.models import Skill
 
 PAGE = 20
 PAGES = 5
+Place = Literal["discovery", "community"]
+
 # From wide to narrow, with the fact that each one compares
 SCOPES: dict[Scope, str] = {
     "worldwide": "",
@@ -35,13 +38,17 @@ SCOPES: dict[Scope, str] = {
 }
 
 
-def hidden_from(session: Session, user_id: uuid.UUID) -> set[uuid.UUID]:
-    """Everyone this person blocked, and everyone who blocked them. Never say which."""
+def hidden_from(session: Session, user_id: uuid.UUID, place: Place) -> set[uuid.UUID]:
+    """Everyone this person blocked there, and everyone who blocked them. Never say which.
+
+    A pair is part of "community", because account names are known in both.
+    """
+    here = Block.place.in_([place, "everywhere"])
     return set(
         session.scalars(
             union(
-                select(Block.blocked_id).where(Block.blocker_id == user_id),
-                select(Block.blocker_id).where(Block.blocked_id == user_id),
+                select(Block.blocked_id).where(Block.blocker_id == user_id, here),
+                select(Block.blocker_id).where(Block.blocked_id == user_id, here),
             )
         )
     )
@@ -188,7 +195,7 @@ def search(
     asked = Search(
         user_id=user.id,
         people=accounts.reachable(user),
-        hidden=frozenset(hidden_from(session, user.id)),
+        hidden=frozenset(hidden_from(session, user.id, "discovery")),
         me=me,
         shown=facts,
         scope=scope,
@@ -247,6 +254,22 @@ def _public_names(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]
     return {public_id: name for public_id, name in rows}
 
 
+def facts_in_pair(session: Session, user_id: uuid.UUID) -> about.Facts:
+    """What a partner may see: what this person shows in discovery, and no more.
+
+    They agreed to connect, not to show what they had hidden.
+    """
+    facts = read_shown(session, {user_id}).get(user_id, Facts())
+    return about.Facts(
+        institution_id=facts.institution_id,
+        institution=facts.institution,
+        department=facts.department,
+        country_code=facts.country_code,
+        city=facts.city,
+        languages=facts.languages,
+    )
+
+
 def minutes_ahead(user: Account, someone: Someone, moment: datetime) -> int | None:
     if not someone.time_zone:
         return None
@@ -272,10 +295,12 @@ def find_public(
         .execution_options(populate_existing=True)
     )
     if blocked_by_me:
-        mine = select(Block.blocker_id).where(Block.blocked_id == user.id)
+        mine = select(Block.blocker_id).where(
+            Block.blocked_id == user.id, Block.place != "community"
+        )
         hidden = set(session.scalars(mine))
     else:
-        hidden = hidden_from(session, user.id)
+        hidden = hidden_from(session, user.id, "discovery")
     if profile is None or profile.user_id in hidden:
         raise not_found()
     return profile
@@ -286,7 +311,7 @@ def visible_profiles(
 ) -> dict[uuid.UUID, DiscoveryProfile]:
     """The profiles, by account, that this person may see among these accounts."""
     people = accounts.reachable(user).subquery("people")
-    hidden = hidden_from(session, user.id)
+    hidden = hidden_from(session, user.id, "discovery")
     query = (
         select(DiscoveryProfile)
         .join(people, people.c.id == DiscoveryProfile.user_id)

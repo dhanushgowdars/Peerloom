@@ -114,6 +114,7 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0010` | Complete scope | `sandboxes`, and triggers that keep guest copies apart |
 | `0011` | Complete scope | `blocks.seen_name`, so that a person can recognise whom they blocked |
 | `0012` | Complete scope | Indexes that make deleting a guest copy fast |
+| `0013` | Complete scope | `blocks.place`: where someone was blocked (D85) |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

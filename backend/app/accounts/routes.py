@@ -105,6 +105,8 @@ def sign_in(
         count_attempt(request, "sign_in_account", body.email)
         count_attempt(request, "sign_in_account_address", body.email, address)
     user = service.check_sign_in(db, email=body.email, password=body.password)
+    if settings.guests_only and not user.is_sample:
+        raise Problem(403, "guests_only", "This is a demonstration. Try it as a guest.")
     forget_attempts(db, "sign_in_account_address", body.email, address)
     forget_attempts(db, "sign_in_known_device", body.email, device or "")
     return _sign_in(request, response, db, settings, user)

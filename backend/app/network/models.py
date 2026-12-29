@@ -110,8 +110,9 @@ class Block(HasId, Base):
 
     __tablename__ = "blocks"
     __table_args__ = (
-        UniqueConstraint("blocker_id", "blocked_id"),
+        UniqueConstraint("blocker_id", "blocked_id", "place"),
         CheckConstraint("blocker_id <> blocked_id", name="not_oneself"),
+        CheckConstraint("place IN ('everywhere', 'discovery', 'community')", name="place"),
         Index(None, "blocked_id"),
     )
 
@@ -119,6 +120,9 @@ class Block(HasId, Base):
     blocked_id: Mapped[uuid.UUID] = _person()
     # The name shown when blocking. Looking one up later could tie a public name to a member.
     seen_name: Mapped[str | None]
+    # A block in discovery does not hide the same person in a community, and the other way
+    # round. If it did, blocking would show who is behind a public name.
+    place: Mapped[str] = mapped_column(server_default=text("'everywhere'"), default="everywhere")
 
 
 class Report(HasId, Base):

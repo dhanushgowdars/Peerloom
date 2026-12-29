@@ -34,7 +34,9 @@ def current_user(
 ) -> User:
     token = request.cookies.get(settings.session_cookie)
     user = accounts.find_session_user(db, token) if token else None
-    if token is None or user is None or not guests.still_open(db, user):
+    # A demonstration never opens a real account, even if its database holds one.
+    real = user is not None and settings.guests_only and not user.is_sample
+    if token is None or user is None or real or not guests.still_open(db, user):
         raise Problem(401, "not_signed_in", "Sign in to continue")
     if request.method not in SAFE_METHODS and not security.tokens_match(
         x_csrf_token or "", security.csrf_token(token)

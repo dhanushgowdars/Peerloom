@@ -204,7 +204,7 @@ def list_open(
         .order_by(s.starts_at, s.id)
         .limit(limit)
     )
-    if hidden := network.hidden_from(session, me.user_id):
+    if hidden := network.hidden_from(session, me.user_id, "community"):
         # Neither the teacher nor anyone who has a seat may be someone they blocked.
         apart = select(Membership.id).where(
             Membership.space_id == me.space_id, Membership.user_id.in_(hidden)
@@ -473,7 +473,7 @@ def join(session: Session, me: Membership, id_: uuid.UUID) -> LearningSession:
 
 def _refuse_blocked(session: Session, me: Membership, others: set[uuid.UUID]) -> None:
     """Someone who blocked this person, or was blocked, has no session that they can find."""
-    if hidden := network.hidden_from(session, me.user_id):
+    if hidden := network.hidden_from(session, me.user_id, "community"):
         users = select(Membership.user_id).where(Membership.id.in_(others))
         if hidden & set(session.scalars(users)):
             raise not_found()
