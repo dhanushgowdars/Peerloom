@@ -13,5 +13,5 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["src", "concepts", "tests", "*.ts"]
+  "include": ["src", "kit", "concepts", "tests", "*.ts"]
 }

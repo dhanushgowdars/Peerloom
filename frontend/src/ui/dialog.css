@@ -1,0 +1,119 @@
+@layer ui {
+  .ui-dialog {
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    background: var(--paper);
+    border: 0;
+    border-radius: var(--r-panel);
+    color: inherit;
+    transition:
+      opacity var(--slow) ease,
+      transform var(--slow) var(--out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .ui-dialog::backdrop {
+    background: rgb(25 20 49 / 0.5);
+    transition: background-color var(--slow) ease;
+    @starting-style {
+      background: transparent;
+    }
+  }
+  .ui-dialog.is-middle {
+    width: min(100vw - 32px, 560px);
+    margin: auto;
+  }
+  .ui-dialog.is-middle.is-s {
+    width: min(100vw - 32px, 450px);
+  }
+  .ui-dialog.is-middle.is-l {
+    width: min(100vw - 32px, 860px);
+  }
+  .ui-dialog.is-side {
+    width: min(100vw - 24px, 440px);
+    height: calc(100dvh - 24px);
+    margin: 12px 12px 12px auto;
+    @starting-style {
+      transform: translateX(40px);
+    }
+  }
+  .ui-dialog.is-side.is-l {
+    width: min(100vw - 24px, 620px);
+  }
+  .ui-dialog-in {
+    display: flex;
+    max-height: calc(100dvh - 48px);
+    flex-direction: column;
+  }
+  .ui-dialog.is-side .ui-dialog-in {
+    height: 100%;
+    max-height: none;
+  }
+  .ui-dialog header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 26px 28px 10px;
+  }
+  .ui-dialog header h2 {
+    padding-top: 5px;
+    font-size: 1.5625rem;
+  }
+  .ui-dialog header .ui-icon-button {
+    margin-right: -10px;
+  }
+  .ui-dialog-body {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px 28px 28px;
+  }
+  .ui-dialog footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 4px 28px 26px;
+  }
+  .ui-dialog:has(footer) .ui-dialog-body {
+    padding-bottom: 20px;
+  }
+  .ui-confirm {
+    display: grid;
+    gap: 14px;
+  }
+  @media (width < 720px) {
+    .ui-dialog:is(.is-middle, .is-side):is(.is-s, .is-m, .is-l) {
+      width: 100vw;
+      height: auto;
+      max-height: calc(100dvh - 32px);
+      margin: auto 0 0;
+      border-radius: 28px 28px 0 0;
+      @starting-style {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+    }
+    .ui-dialog .ui-dialog-in {
+      height: auto;
+      max-height: calc(100dvh - 32px);
+    }
+    .ui-dialog header {
+      padding: 20px 20px 8px;
+    }
+    .ui-dialog-body {
+      padding: 6px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+    .ui-dialog footer {
+      flex-wrap: wrap-reverse;
+      padding: 4px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .ui-dialog footer > * {
+      flex: 1 1 auto;
+    }
+  }
+}

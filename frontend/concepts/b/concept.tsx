@@ -1,7 +1,7 @@
 // Concept B, "Evenings". Time leads: the week is the home page, and people are compared side by side.
 import { type ReactNode, useEffect } from "react";
-import { Icon, type IconName } from "../../src/icons";
-import { Messages } from "../../src/ui";
+import { Icon, type IconName } from "../../src/ui/icon";
+import { Messages } from "../../src/old/ui";
 import { useBoard, WithBoard } from "../data";
 import { Portrait } from "../portraits";
 import "./base.css";

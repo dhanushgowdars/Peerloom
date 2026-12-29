@@ -1,0 +1,179 @@
+@layer ui {
+  .ui-segmented {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    background: var(--well);
+    border-radius: var(--r-control);
+  }
+  .ui-segmented.is-wide {
+    display: flex;
+  }
+  .ui-segmented.is-wide button {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .ui-segmented button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 18px;
+    background: none;
+    border: 0;
+    border-radius: var(--r-tag);
+    color: var(--ink-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ui-segmented button[data-state="on"] {
+    background: var(--paper);
+    box-shadow: var(--lift-small);
+    color: var(--ink);
+  }
+  .ui-segmented button:disabled {
+    color: #8a86a0;
+    cursor: default;
+  }
+
+  .ui-tab-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 26px;
+    /* Room for the focus ring, which would be cut off otherwise */
+    padding: 4px 4px 0;
+    margin: 0 -4px;
+    box-shadow: inset 0 -1.5px 0 var(--line);
+    scrollbar-width: none;
+  }
+  .ui-tab {
+    display: flex;
+    min-height: 48px;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--ink-2);
+    font-size: var(--t-l);
+    font-weight: 600;
+  }
+  .ui-tab[data-state="active"] {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .ui-tab:focus-visible {
+    border-radius: 8px;
+    outline-offset: -1px;
+  }
+  .ui-tab-content {
+    padding-top: var(--s6);
+  }
+
+  .ui-chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 0 13px;
+    background: var(--paper);
+    border: 0;
+    border-radius: var(--r-control);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    font-weight: 600;
+  }
+  .ui-chip .icon {
+    color: var(--ink-2);
+  }
+  .ui-chip[aria-pressed="true"] {
+    background: var(--ink);
+    box-shadow: none;
+    color: #fff;
+  }
+  .ui-chip[aria-pressed="true"] .icon {
+    color: var(--butter);
+  }
+  .ui-chip:disabled {
+    background: var(--well);
+    box-shadow: none;
+    color: var(--off-ink);
+    cursor: default;
+  }
+
+  .ui-steps p {
+    display: none;
+  }
+  .ui-steps ol {
+    display: flex;
+    gap: 6px;
+  }
+  .ui-steps li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ui-steps li > * {
+    display: flex;
+    min-height: 44px;
+    align-items: start;
+    gap: 5px;
+    padding-top: 12px;
+    border-top: 6px solid var(--off);
+    border-radius: 3px;
+    color: var(--ink-2);
+    font-size: var(--t-s);
+    font-weight: 550;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .ui-steps .icon {
+    margin-top: 2px;
+    stroke-width: 3;
+  }
+  .ui-steps .is-done > * {
+    border-color: var(--ink);
+  }
+  .ui-steps .is-now > * {
+    border-color: var(--butter);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-segmented button:not(:disabled, [data-state="on"]):hover,
+    .ui-tab:hover {
+      color: var(--ink);
+    }
+    .ui-chip:not(:disabled, [aria-pressed="true"]):hover {
+      background: var(--well);
+    }
+    .ui-steps a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+  }
+  @media (width < 960px) {
+    .ui-steps p {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--ink-2);
+      font-size: var(--t-s);
+      font-weight: 550;
+    }
+    .ui-steps p b {
+      color: var(--ink);
+    }
+    .ui-steps li > * {
+      min-height: 20px;
+      padding: 0;
+      font-size: 0;
+    }
+    .ui-steps li .icon {
+      display: none;
+    }
+  }
+}

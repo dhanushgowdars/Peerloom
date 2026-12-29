@@ -1,6 +1,6 @@
 // Everything on the signed-in pages is read from the Peerloom API, with the same rules as the app.
 import { createContext, type ReactNode, useContext } from "react";
-import { all, get, keepToken, post, Refusal } from "../src/api";
+import { all, get, keepToken, post, Refusal } from "../src/lib/api";
 import type {
   Goal,
   MySkill,
@@ -15,7 +15,7 @@ import type {
   User,
   Week,
 } from "../src/types";
-import { type Loaded, useLoad } from "../src/ui";
+import { type Loaded, useLoad } from "../src/old/ui";
 
 export type Board = {
   user: User;

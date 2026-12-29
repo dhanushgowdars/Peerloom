@@ -1,5 +1,5 @@
-import { Icon } from "../../src/icons";
-import { DAYS } from "../../src/ui";
+import { Icon } from "../../src/ui/icon";
+import { DAYS } from "../../src/old/ui";
 import type { Facts } from "../data";
 import { first } from "../data";
 import { Portrait } from "../portraits";

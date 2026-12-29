@@ -1,8 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { useRef, useState } from "react";
-import { Icon } from "../../src/icons";
-import { count, DAYS, LEVELS } from "../../src/ui";
+import { Icon } from "../../src/ui/icon";
+import { count, DAYS, LEVELS } from "../../src/old/ui";
 import { type Facts, facts, first, useBoard } from "../data";
 import { Portrait } from "../portraits";
 import { toMinutes } from "../time";

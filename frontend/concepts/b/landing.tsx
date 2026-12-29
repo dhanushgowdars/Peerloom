@@ -1,7 +1,7 @@
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { useState } from "react";
-import { Icon } from "../../src/icons";
-import { DAYS } from "../../src/ui";
+import { Icon } from "../../src/ui/icon";
+import { DAYS } from "../../src/old/ui";
 import { Portrait } from "../portraits";
 import { PEOPLE } from "../sample";
 import { clock } from "../time";
