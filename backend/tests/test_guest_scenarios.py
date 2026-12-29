@@ -32,7 +32,7 @@ from seeds import guests as copies
 from seeds.sample import everyone
 from seeds.skills import SKILLS, skill_id
 from tests.conftest import Clock, Person, skill
-from tests.guests import CODES, ZONE, enter, has_route
+from tests.guests import CODES, ZONE, enter
 
 WEEKS = [date(2027, 1, 4) + timedelta(weeks=n) for n in range(52)]
 ZONES = (ZONE, "America/Toronto", "Europe/London", "Pacific/Auckland")
@@ -258,11 +258,7 @@ def test_the_best_person_abroad_is_the_named_one(
 
 
 @pytest.mark.parametrize("variant", [0, 1])
-def test_the_person_abroad_through_the_api(
-    visitor: Callable[[], Person], app: FastAPI, variant: int
-) -> None:
-    if not has_route(app, "/discover"):
-        pytest.skip("needs wp/network: GET /discover")
+def test_the_person_abroad_through_the_api(visitor: Callable[[], Person], variant: int) -> None:
     guest = enter(visitor, "international", variant)
     shown = guest.get("/discover?scope=worldwide").json()["items"]
     assert shown[0]["person"]["id"] == guest.ids["partner"]

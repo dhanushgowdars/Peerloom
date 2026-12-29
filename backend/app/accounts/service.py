@@ -65,7 +65,7 @@ def find_demo_user(session: Session, role: Role) -> User:
         select(User)
         .join(Membership, Membership.user_id == User.id)
         .join(Space, Space.id == Membership.space_id)
-        .where(User.is_sample, Space.is_sample)
+        .where(User.is_sample, Space.is_sample, User.sandbox_id.is_(None))
         .where(Membership.role == role, Membership.status == "active")
         .order_by(User.email)
         .limit(1)
@@ -663,6 +663,8 @@ def accept_invite(session: Session, user: User, code: str) -> Membership:
         raise refused
     lock_space(session, invite.space_id)
     lock_account(session, user)
+    if session.get_one(Space, invite.space_id).sandbox_id != user.sandbox_id:
+        raise refused  # A guest's copy is closed to everyone else.
 
     membership = session.scalar(
         select(Membership)

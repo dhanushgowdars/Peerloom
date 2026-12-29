@@ -57,52 +57,52 @@ STRANGERS = (
     Stranger(
         "Lukas", "Europe/Berlin", "Berlin", (("React", 3),), (("Python", 0, 2),),
         (("de", "fluent"), ("en", "comfortable")), ((1, 17, 20), (5, 14, 18)),
-        "cse", 6, ("web", "open_source"),
+        "cse", 6, ("web_apps", "open_source"),
     ),
     Stranger(
         "Thiago", "America/Sao_Paulo", "São Paulo", (("JavaScript", 3), ("REST APIs", 3)),
         (("Machine learning", 1, 2),), (("pt", "fluent"), ("en", "comfortable")),
-        ((2, 18, 21), (5, 9, 12)), "it", 7, ("startups", "ai"),
+        ((2, 18, 21), (5, 9, 12)), "it", 7, ("small_business", "research"),
     ),
     Stranger(
         "Naledi", "Africa/Johannesburg", "Johannesburg", (("Git", 3), ("REST APIs", 2)),
         (("Statistics", 1, 2),), (("en", "fluent"), ("zu", "fluent")),
-        ((0, 18, 20), (3, 18, 20)), "data_science", 5, ("data", "open_source"),
+        ((0, 18, 20), (3, 18, 20)), "data_science", 5, ("data_stories", "open_source"),
     ),
     Stranger(
         "Haruto", "Asia/Tokyo", "Tokyo", (("Machine learning", 3), ("Statistics", 2)),
         (("Presenting", 0, 2),), (("ja", "fluent"), ("en", "conversational")),
-        ((2, 20, 22), (6, 9, 12)), "aiml", 8, ("ai", "robotics"),
+        ((2, 20, 22), (6, 9, 12)), "aiml", 8, ("research", "robotics"),
     ),
     Stranger(
         "Camila", "America/Argentina/Buenos_Aires", "Buenos Aires", (("SQL", 3), ("Excel", 3)),
         (("Machine learning", 0, 1),), (("es", "fluent"), ("en", "comfortable")),
-        ((1, 19, 21), (6, 10, 13)), "data_science", 4, ("data", "design"),
+        ((1, 19, 21), (6, 10, 13)), "data_science", 4, ("data_stories", "design"),
     ),
     Stranger(
         "Linh", "Asia/Ho_Chi_Minh", "Hanoi", (("C++", 3), ("React", 2)), (("Algorithms", 2, 3),),
         (("vi", "fluent"), ("en", "comfortable")), ((2, 19, 22), (5, 15, 18)),
-        "cse", 5, ("competitive_programming", "games"),
+        "cse", 5, ("competitive", "games"),
     ),
     Stranger(
         "Mateo", "America/Mexico_City", "Mexico City", (("Java", 3), ("REST APIs", 2)),
         (("Testing", 1, 3),), (("es", "fluent"), ("en", "comfortable")),
-        ((3, 9, 12), (5, 8, 11)), "ise", 7, ("mobile", "startups"),
+        ((3, 9, 12), (5, 8, 11)), "ise", 7, ("mobile", "small_business"),
     ),
     Stranger(
         "Freya", "Europe/Copenhagen", "Copenhagen", (("Figma", 3), ("React", 2)),
         (("JavaScript", 0, 1),),
         (("da", "fluent"), ("en", "fluent")), ((2, 16, 19), (6, 11, 14)),
-        "other", 3, ("design", "web"),
+        "other", 3, ("design", "web_apps"),
     ),
     Stranger(
         "Sloane", None, "near", (("Linear algebra", 2),), (("Python", 0, 1),),
-        (("en", "fluent"),), ((1, 18, 21), (6, 15, 18)), "ece", 2, ("robotics", "ai"),
+        (("en", "fluent"),), ((1, 18, 21), (6, 15, 18)), "ece", 2, ("robotics", "research"),
     ),
     Stranger(
         "Marlow", None, None, (("Photography", 2),), (("Machine learning", 0, 2),),
         (("en", "comfortable"), ("hi", "comfortable")), ((3, 18, 20), (5, 10, 12)),
-        "bca", 4, ("ai", "web"),
+        "bca", 4, ("research", "web_apps"),
     ),
 )  # fmt: skip
 
@@ -113,13 +113,13 @@ DEPARTMENTS = (
     "cse", "ise", "aiml", "cse", "data_science", "ece", "it", "cyber", "mca", "cse", "bca",
 )  # fmt: skip
 INTERESTS = (
-    ("web", "design"),
-    ("ai", "data"),
-    ("games", "music"),
-    ("open_source", "security"),
-    ("mobile", "startups"),
-    ("robotics", "competitive_programming"),
-    ("data", "research"),
+    ("web_apps", "design"),
+    ("research", "data_stories"),
+    ("games", "writing"),
+    ("open_source", "security_games"),
+    ("mobile", "small_business"),
+    ("robotics", "competitive"),
+    ("data_stories", "climate"),
 )
 STYLES = (("videos",), ("exercises", "projects"), ("reading", "discussion"), ("projects",))
 # Handed out by number, never by name. An empty one says that nothing was entered.

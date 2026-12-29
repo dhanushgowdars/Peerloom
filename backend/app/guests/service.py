@@ -8,8 +8,6 @@ import logging
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from importlib import import_module
-from typing import Any
 
 from sqlalchemy import and_, case, delete, func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
@@ -22,6 +20,7 @@ from app.errors import Problem, not_found
 from app.events.models import Event
 from app.guests.models import Sandbox
 from app.guests.schemas import Guest, GuestProfile
+from app.network import contacts
 from app.network.models import DiscoveryProfile
 from app.profiles import service as profiles
 from app.profiles.models import Skill
@@ -294,10 +293,6 @@ def _answer_contact(session: Session, user: User, id_: uuid.UUID) -> None:
 
     A real person fills that in, because it is never copied from what they published.
     """
-    try:
-        contacts: Any = import_module("app.network.contacts")
-    except ModuleNotFoundError:  # Built at the same time as this module
-        raise not_found() from None
     contact = contacts.get_contact(session, user.id, id_)
     other = session.get_one(User, ({contact.sender_id, contact.recipient_id} - {user.id}).pop())
     space_id = contacts.accept(session, other, id_).space_id

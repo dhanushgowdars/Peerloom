@@ -242,11 +242,11 @@ SITUATIONS: dict[ScenarioCode, tuple[Situation, Situation]] = {
     ),
 }
 INTERESTS = (
-    ("web", "open_source"),
-    ("ai", "data"),
+    ("web_apps", "open_source"),
+    ("research", "data_stories"),
     ("games", "design"),
-    ("security", "competitive_programming"),
-    ("mobile", "startups"),
+    ("security_games", "competitive"),
+    ("mobile", "small_business"),
 )
 STYLES = (("videos", "exercises"), ("projects", "discussion"), ("reading", "exercises"))
 

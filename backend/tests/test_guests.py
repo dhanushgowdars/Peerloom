@@ -16,6 +16,8 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
 from app import cli, ratelimit, security
+from app.accounts import service as accounts
+from app.accounts.models import Role
 from app.guests import service
 from app.main import create_app
 from app.models import (
@@ -23,6 +25,7 @@ from app.models import (
     Event,
     Institution,
     Invite,
+    LearnerProfile,
     LearningLog,
     LearningSession,
     Membership,
@@ -40,13 +43,8 @@ from tests.booking import free, offers, wants
 from tests.conftest import Clock, NewPerson, Person, World, code_of, invite, make_settings, skill
 from tests.guests import (
     CODES,
-    check_open,
     count_rows,
     enter,
-    has_route,
-    needs_contacts,
-    needs_invites,
-    needs_open_check,
     no_limits,
     profile,
     remember,
@@ -58,8 +56,8 @@ HOUR = timedelta(hours=1)
 
 
 @pytest.fixture(autouse=True)
-def prepared(clock: Clock, monkeypatch: pytest.MonkeyPatch) -> None:
-    check_open(monkeypatch)
+def prepared(clock: Clock) -> None:
+    pass
 
 
 # --- Entering ---------------------------------------------------------------------------
@@ -223,6 +221,8 @@ def test_a_profile_follows_the_usual_rules(
 
 
 def test_an_institution_is_only_ever_looked_up(visitor: Visitor, db: Session) -> None:
+    before = count_rows(db)["institutions"]
+    db.rollback()
     with db.begin():
         db.add(Institution(name="River College", country_code="IN"))
     about = profile(visitor())["about"]
@@ -230,7 +230,25 @@ def test_an_institution_is_only_ever_looked_up(visitor: Visitor, db: Session) ->
         enter(visitor, about={**about, "institution_name": name})
     query = text("SELECT count(*) FROM learner_profiles WHERE institution_id IS NOT NULL")
     assert db.scalar(query) == 1
-    assert db.scalar(select(func.count()).select_from(Institution)) == 1
+    assert db.scalar(select(func.count()).select_from(Institution)) == before + 1
+
+
+def test_what_everyone_says_about_themselves_is_on_the_lists(visitor: Visitor, db: Session) -> None:
+    rules = pytest.importorskip("app.about.schemas", reason="needs wp/matching")
+    for code in CODES:
+        enter(visitor, code)
+    names = [c.key for c in LearnerProfile.__table__.columns]
+    rows = list(db.scalars(select(LearnerProfile)))
+    assert len(rows) > 300
+    for row in rows:
+        fields = {name: getattr(row, name) for name in names}
+        kept = {k: v for k, v in fields.items() if k in rules.LearnerProfileIn.model_fields}
+        rules.LearnerProfileIn.model_validate(kept)
+    about = profile(visitor())["about"]
+    for change in ({"interests": ["nothing"]}, {"department": "zz"}, {"country_code": "ZZ"}):
+        person = visitor()
+        response = person.post("/auth/guest", {**profile(person), "about": {**about, **change}})
+        assert code_of(response) == (422, "invalid_input")
 
 
 def test_a_few_resources_are_saved(visitor: Visitor, db: Session) -> None:
@@ -338,8 +356,7 @@ def test_nobody_reaches_a_guest_through_any_route(
 ) -> None:
     no_limits(monkeypatch)
     one, two = enter(visitor, "exchange"), enter(visitor, "exchange", 1)
-    if has_route(app, "/me/discovery"):
-        publish(world.organiser)
+    publish(world.organiser)
     theirs = known_ids(db, sandbox_of(db, one))
     secrets = {id_ for ids in theirs.values() for id_ in ids}
     assert one.ids["user"] in secrets
@@ -451,18 +468,23 @@ def test_a_real_person_cannot_join_a_copy(
     guest, real = enter(visitor), new_person()
     before = count_rows(db)
     code = invite_into(db, guest)
-    assert real.post("/invites/accept", {"code": code}).status_code != 200
+    response = real.post("/invites/accept", {"code": code})
+    assert code_of(response) == (404, "invite_not_valid")
     assert real.get("/spaces").json()["items"] == []
     assert count_rows(db) == {**before, "invites": 1}
 
 
-@needs_invites
-def test_an_invite_to_a_copy_is_just_not_valid(
-    visitor: Visitor, new_person: NewPerson, db: Session
+@pytest.mark.parametrize("role", ["member", "organiser"])
+def test_the_shared_demo_never_opens_a_copy(
+    app: FastAPI, visitor: Visitor, db: Session, role: Role
 ) -> None:
-    code = invite_into(db, enter(visitor))
-    response = new_person().post("/invites/accept", {"code": code})
-    assert code_of(response) == (404, "invite_not_valid")
+    enter(visitor)
+    with pytest.raises(service.Problem, match="has not been loaded"):
+        accounts.find_demo_user(db, role)
+    with app.state.session_factory.begin() as session:
+        sample.load_sample(session)
+    db.rollback()
+    assert accounts.find_demo_user(db, role).sandbox_id is None
 
 
 def test_the_shared_sample_and_guests_do_not_touch(
@@ -582,7 +604,6 @@ def test_only_a_guest_gets_answers_and_only_about_their_own_things(
     assert code_of(answer(one, "request", theirs["id"])) == (403, "not_allowed")
 
 
-@needs_contacts
 def test_someone_abroad_agrees_to_connect(visitor: Visitor, app: FastAPI, db: Session) -> None:
     before = count_rows(db)
     guest = enter(visitor, "international")
@@ -702,8 +723,6 @@ def test_what_me_says_about_a_guest(
     other = db.scalars(select(User).where(User.email == real.email)).one()
     assert service.guest_of(db, other) is None
     assert service.still_open(db, other)
-    if "guest" not in guest.get("/me").json():
-        pytest.skip("needs wp/network: GET /me gains guest")
     assert guest.get("/me").json()["guest"]["scenario"] == "mentor"
     assert real.get("/me").json()["guest"] is None
 
@@ -795,7 +814,6 @@ def test_changes_of_one_guest_are_counted(visitor: Visitor, db: Session) -> None
     service.count_change(db, two)
 
 
-@needs_open_check
 def test_changes_of_one_guest_are_limited(
     visitor: Visitor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
