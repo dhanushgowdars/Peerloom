@@ -1,0 +1,611 @@
+/* Left: one question. Right: a field of colour that shows the answers. */
+.welcome {
+  display: grid;
+  min-height: 100dvh;
+  column-gap: 0;
+  grid-template: "head scene" auto "steps scene" auto "question scene" 1fr "foot scene" auto / minmax(0, 1.22fr) minmax(0, 1fr);
+}
+.welcome-ask {
+  display: contents;
+}
+.welcome-ask > :is(header, nav, section, footer) {
+  width: 100%;
+  max-width: 860px;
+  padding-inline: clamp(24px, 4vw, 60px);
+  justify-self: end;
+}
+.welcome-ask > header {
+  display: flex;
+  height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  grid-area: head;
+}
+.welcome-ask > header a:not(.welcome-logo),
+.welcome-ready header a:last-child {
+  padding: 11px 0;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.welcome-logo,
+.welcome-ready header a:first-child {
+  padding: 8px 0;
+  text-decoration: none;
+}
+.welcome-ask > nav {
+  grid-area: steps;
+}
+/* Eight names need the room. The dark line above says that a step is done. */
+.welcome-ask .ui-steps li .icon {
+  display: none;
+}
+.welcome-ask .ui-steps li {
+  flex: 1 1 auto;
+}
+.welcome-question {
+  padding-block: clamp(14px, 3.4vh, 44px) 24px;
+  grid-area: question;
+}
+.welcome-question h1 {
+  max-width: 17ch;
+  font-size: clamp(2rem, 1.2rem + 2.1vw, 3rem);
+  line-height: 1.04;
+}
+.welcome-question:has(.profile-week) h1,
+.welcome-question:has(.profile-portraits) h1,
+.welcome-question:has(.profile-chips) h1 {
+  max-width: none;
+}
+.welcome-text {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--t-l);
+  line-height: 1.45;
+}
+.welcome-text b {
+  color: var(--ink);
+}
+.welcome-private {
+  font-size: var(--t-m);
+}
+.welcome-private .icon {
+  display: inline-block;
+  vertical-align: -3px;
+}
+.welcome-answer {
+  margin-top: clamp(16px, 2.8vh, 28px);
+}
+.welcome-ask > footer {
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-block: 14px 20px;
+  background: var(--paper);
+  grid-area: foot;
+}
+.welcome-ask > footer > span {
+  flex: 1;
+}
+.welcome-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* The answers */
+.welcome-stack,
+.welcome-ways {
+  display: grid;
+  max-width: 560px;
+  gap: 18px;
+}
+.welcome-stack.is-wide {
+  max-width: none;
+  gap: 22px;
+}
+.welcome-line {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.welcome-line .ui-form-refused {
+  grid-column: 1 / -1;
+}
+.welcome-line .ui-input {
+  min-height: 58px;
+  font-size: var(--t-l);
+}
+.welcome-line .ui-button {
+  min-height: 58px;
+}
+.welcome-line .ui-field:has(.ui-error) {
+  grid-column: 1 / -1;
+}
+.welcome-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.welcome-quick button,
+.welcome-other {
+  min-height: 54px;
+  padding: 6px 20px;
+  background: var(--cobalt-tint);
+  border: 0;
+  border-radius: 16px;
+  color: var(--cobalt-deep);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.welcome-other {
+  min-height: 44px;
+  font-size: var(--t-m);
+  letter-spacing: 0;
+}
+.welcome-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.welcome-paths {
+  display: grid;
+  gap: 10px;
+}
+.welcome-paths button {
+  padding: 16px 20px 18px;
+  background: var(--cobalt-tint);
+  border: 0;
+  border-radius: 20px;
+  text-align: left;
+}
+.welcome-paths button b {
+  display: block;
+  color: var(--cobalt-deep);
+  font-size: var(--t-h2);
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.welcome-paths button:disabled {
+  background: var(--well);
+}
+.welcome-paths button:disabled b {
+  color: var(--off-ink);
+}
+.welcome-taught {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.welcome-taught .ui-skill {
+  padding: 9px 16px;
+  font-size: var(--t-l);
+}
+
+/* The scene */
+.welcome-scene {
+  position: sticky;
+  top: 0;
+  display: grid;
+  overflow: hidden;
+  height: 100dvh;
+  align-content: space-between;
+  align-self: start;
+  padding: clamp(28px, 7vh, 72px) clamp(24px, 3vw, 52px) 0;
+  grid-area: scene;
+  grid-template-rows: auto minmax(0, 1fr);
+  transition: background-color var(--slow) ease;
+}
+.welcome-scene.is-butter {
+  background: var(--butter);
+}
+.welcome-scene.is-cobalt {
+  background: var(--cobalt);
+  color: #fff;
+}
+.welcome-scene.is-sky {
+  background: var(--sky);
+}
+.welcome-scene.is-mint {
+  background: var(--mint);
+}
+.welcome-scene.is-soft {
+  background: var(--butter-soft);
+}
+.welcome-scene.is-ink {
+  background: var(--ink);
+  color: #fff;
+}
+.welcome-words {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  font-size: var(--t-l);
+  font-weight: 550;
+  line-height: 1.4;
+}
+.welcome-big {
+  max-width: 14ch;
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.25rem);
+  font-stretch: 108%;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.welcome-sign {
+  padding: 0.02em 0.22em 0.09em;
+  background: var(--cobalt);
+  border-radius: 0.24em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: #fff;
+  line-height: 1.28;
+}
+.welcome-people {
+  display: flex;
+  min-height: 0;
+  align-items: end;
+  justify-content: center;
+  gap: 2%;
+  /* The names stand on a dark edge from side to side. */
+  margin: 20px calc(-1 * clamp(24px, 3vw, 52px)) 0;
+  padding-inline: 20px;
+  box-shadow: inset 0 -48px 0 var(--ink);
+}
+.welcome-people li {
+  position: relative;
+  display: flex;
+  width: min(74%, 46vh);
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+}
+.welcome-people.has-2 li {
+  width: min(49%, 36vh);
+}
+.welcome-people.has-3 li {
+  width: min(33%, 30vh);
+}
+:is(.is-cobalt, .is-ink, .welcome-ready) .profile-figure i {
+  background: var(--butter);
+}
+.welcome-people b {
+  overflow: hidden;
+  width: 100%;
+  height: 48px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+  line-height: 48px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-ink .welcome-people {
+  box-shadow: inset 0 -48px 0 var(--cobalt);
+}
+.is-ink .welcome-people b {
+  background: var(--cobalt);
+}
+.welcome-says {
+  max-width: 100%;
+  padding: 9px 15px 10px;
+  margin-bottom: 14px;
+  background: var(--paper);
+  border-radius: 16px 16px 16px 4px;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.welcome-people li + li .welcome-says {
+  background: var(--ink);
+  border-radius: 16px 16px 4px;
+  color: #fff;
+}
+.welcome-times {
+  display: grid;
+  gap: 14px;
+  font-size: clamp(1.25rem, 0.8rem + 1vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.welcome-times b {
+  display: block;
+  font-size: 1.4em;
+  font-stretch: 108%;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.welcome-languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 30px;
+}
+.welcome-languages b {
+  display: block;
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.welcome-languages .is-fluent b {
+  font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.5rem);
+}
+.welcome-languages .is-conversational b {
+  font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+}
+.welcome-languages small {
+  display: block;
+}
+.welcome-icons {
+  display: flex;
+  gap: 10px;
+}
+.welcome-icons span {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  background: var(--paper);
+  border-radius: 18px;
+  place-items: center;
+}
+.welcome-kind {
+  margin-top: 24px;
+}
+.welcome-scene:has(.welcome-kind) .welcome-people {
+  box-shadow: none;
+}
+.welcome-facts {
+  display: grid;
+  gap: 10px;
+}
+.welcome-facts li {
+  display: flex;
+  gap: 10px;
+}
+.welcome-facts .icon {
+  margin-top: 3px;
+}
+
+/* The end: one person, one button */
+.welcome-ready {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 100dvh;
+  padding: 0 clamp(20px, 4vw, 60px);
+  background: var(--cobalt);
+  color: #fff;
+  grid-template-rows: 84px 1fr;
+}
+.welcome-ready :focus-visible {
+  outline-color: var(--butter);
+}
+.welcome-ready > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome-ready .ui-logo circle {
+  fill: #fff;
+}
+.welcome-ready-words {
+  position: relative;
+  z-index: 1;
+  max-width: 660px;
+  padding: clamp(10px, 7vh, 90px) 0 0;
+}
+.welcome-ready h1 {
+  font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5.5rem);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.welcome-ready-words p {
+  max-width: 44ch;
+  margin-top: 22px;
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+.welcome-ready-words > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 30px;
+}
+.welcome-ready-words > div > a:not(.ui-button) {
+  padding: 10px 0;
+  font-weight: 650;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.welcome-ready-words .ui-button {
+  min-height: 60px;
+  padding-inline: 28px;
+  font-size: var(--t-l);
+}
+.welcome-ready-people {
+  position: absolute;
+  right: 1vw;
+  bottom: 0;
+  display: flex;
+  width: 54vw;
+  align-items: end;
+  justify-content: flex-end;
+}
+.welcome-ready-people > * {
+  width: min(31vw, 66vh);
+}
+.welcome-ready-people > * + * {
+  width: min(24vw, 50vh);
+  margin-left: -5vw;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .welcome-quick button:hover,
+  .welcome-paths button:not(:disabled):hover,
+  .welcome-other:hover {
+    background: #d3dbff;
+  }
+  .welcome-back:hover span {
+    text-decoration: underline;
+  }
+}
+@media (width < 960px) {
+  .welcome {
+    align-content: start;
+    grid-template: "head" auto "steps" auto "scene" auto "question" 1fr "foot" auto / minmax(0, 1fr);
+  }
+  .welcome-ask > :is(header, nav, section, footer) {
+    max-width: none;
+    padding-inline: var(--gutter);
+    justify-self: stretch;
+  }
+  .welcome-ask > header {
+    height: 60px;
+  }
+  .welcome-scene {
+    position: relative;
+    height: 172px;
+    align-items: end;
+    padding: 0;
+    margin-top: 12px;
+    grid-template: 1fr / minmax(0, 1fr) auto;
+  }
+  .welcome-words {
+    align-self: center;
+    padding: 14px 0 14px var(--gutter);
+    gap: 6px;
+    font-size: var(--t-s);
+    line-height: 1.3;
+  }
+  .welcome-big {
+    max-width: 16ch;
+    font-size: 1.375rem;
+    line-height: 1.08;
+  }
+  .welcome-big ~ p:not(.welcome-icons) {
+    display: none;
+  }
+  .welcome-people,
+  .is-ink .welcome-people {
+    height: 100%;
+    gap: 0;
+    padding: 0 8px 0 0;
+    margin: 0;
+    box-shadow: none;
+  }
+  .welcome-people li,
+  .welcome-people.has-2 li,
+  .welcome-people.has-3 li {
+    width: 132px;
+  }
+  .welcome-people.has-2 li,
+  .welcome-people.has-3 li {
+    width: 98px;
+  }
+  .welcome-people li:nth-child(3),
+  .welcome-people b,
+  .welcome-says {
+    display: none;
+  }
+  .welcome-times {
+    gap: 6px;
+    font-size: var(--t-m);
+  }
+  .welcome-times b {
+    font-size: 1.2em;
+  }
+  .welcome-languages {
+    gap: 2px 16px;
+  }
+  .welcome-languages b,
+  .welcome-languages .is-fluent b,
+  .welcome-languages .is-conversational b {
+    font-size: 1.375rem;
+  }
+  .welcome-languages .is-fluent b {
+    font-size: 1.875rem;
+  }
+  .welcome-icons span {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .welcome-icons svg {
+    width: 22px;
+  }
+  .welcome-kind {
+    display: none;
+  }
+  .welcome-facts {
+    gap: 2px;
+  }
+  .welcome-facts .icon {
+    width: 16px;
+    margin-top: 0;
+  }
+  .welcome-ask > footer {
+    padding-block: 10px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+  }
+}
+@media (width < 720px) {
+  .welcome-question h1 {
+    font-size: 1.75rem;
+  }
+  .welcome-text {
+    margin-top: 6px;
+    font-size: var(--t-m);
+  }
+  .welcome-ask > footer {
+    gap: 12px;
+  }
+  .welcome-ask > footer:has(.is-soft) .is-text {
+    display: none;
+  }
+  .welcome-back span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .welcome-back {
+    min-width: 44px;
+  }
+  .welcome-quick button {
+    min-height: 48px;
+    padding: 4px 16px;
+    font-size: var(--t-l);
+  }
+  .welcome-ready {
+    grid-template-rows: 64px auto 1fr;
+  }
+  .welcome-ready-people {
+    right: -4vw;
+    width: 104vw;
+    justify-content: center;
+  }
+  .welcome-ready-people > * {
+    width: min(58vw, 38vh);
+  }
+  .welcome-ready-people > * + * {
+    width: min(46vw, 30vh);
+    margin-left: -8vw;
+  }
+  }
