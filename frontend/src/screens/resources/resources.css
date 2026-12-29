@@ -486,3 +486,8 @@
     justify-content: space-between;
   }
 }
+
+/* Two people without a portrait can have the same colour. A ring keeps them apart. */
+.resources-two > .has-initials {
+  box-shadow: 0 0 0 5px var(--cobalt);
+}
