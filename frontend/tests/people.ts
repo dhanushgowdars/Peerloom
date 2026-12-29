@@ -44,9 +44,10 @@ export class Person {
         .click();
       await expect(page.locator("dialog:modal, [role=menu]")).toHaveCount(0);
     }
-    // Someone who does not organise the community has no tabs there.
+    // Someone who does not organise the community has no tabs there, and can leave it.
     const tab = page.getByRole("tab", { name: new RegExp(`^${part}`) });
-    if (part) await expect(page.getByRole("tab").or(page.getByRole("heading", { level: 1 })).first()).toBeVisible();
+    const leave = page.getByRole("button", { name: /^Leave / });
+    if (part) await expect(place === "Sessions" ? tab : tab.or(leave).or(page.getByRole("alert")).first()).toBeVisible();
     if (part && (await tab.isVisible())) await tab.click();
     await noSidewaysScrolling(page);
   }
