@@ -6,7 +6,8 @@
     background: var(--paper);
     border: 0;
     border-radius: var(--r-panel);
-    color: inherit;
+    color: var(--ink);
+    outline-color: var(--cobalt);
     transition:
       opacity var(--slow) ease,
       transform var(--slow) var(--out);

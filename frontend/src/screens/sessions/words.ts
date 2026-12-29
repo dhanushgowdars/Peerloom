@@ -56,15 +56,16 @@ export function stateOf(session: Session): {
 
 // --- Links to a call ------------------------------------------------------------------
 
-/** The same places that the server allows in a private pair. */
+/** A private pair is between strangers, so the server allows only these places there. */
 const CALLS =
   /^https:\/\/(meet\.jit\.si|meet\.google\.com|([a-z0-9-]+\.)+zoom\.us|teams\.microsoft\.com|teams\.live\.com)\/[^\\]*$/i;
 export const CALL_PLACES = "Jitsi, Google Meet, Zoom or Microsoft Teams";
-export function callAt(link: string | null): { href?: string; host: string } | null {
+/** Where a link leads. In a community any https address opens, and the page names its host. */
+export function callAt(link: string | null, isPair: boolean): { href?: string; host: string } | null {
   if (!link) return null;
   try {
     const { host, protocol } = new URL(link);
-    return CALLS.test(link) && protocol === "https:" ? { href: link, host } : { host };
+    return protocol === "https:" && (!isPair || CALLS.test(link)) ? { href: link, host } : { host };
   } catch {
     return { host: "an address that cannot be read" };
   }

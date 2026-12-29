@@ -317,7 +317,7 @@ function Next({ session }: { session: Session }) {
   const links = useLinks();
   const zone = useMe().user.time_zone;
   const others = othersIn(session, space.my_membership_id);
-  const call = callAt(session.meeting_link);
+  const call = callAt(session.meeting_link, space.isPair);
   // From a quarter of an hour before it begins, joining is the thing to do.
   const soon = new Date(session.starts_at).getTime() - Date.now() < 15 * 60_000;
   return (

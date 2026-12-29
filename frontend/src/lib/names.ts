@@ -40,3 +40,6 @@ export const countryName = (code: string) => (/^[A-Z]{2}$/.test(code) ? display(
 /** The name for a code of GET /lists, or a readable form of it while the lists are loading. */
 export const nameIn = (list: { code: string; name: string }[] | undefined, code: string) =>
   list?.find((one) => one.code === code)?.name ?? code.replaceAll("_", " ");
+
+/** The bar at the top already says that this is a sample. */
+export const placeName = (name: string) => name.replace(/^Sample: /, "");

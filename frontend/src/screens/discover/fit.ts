@@ -165,5 +165,4 @@ export function aheadWords(minutes: number | null): string | null {
   return `Their clock is ${words} ${minutes > 0 ? "ahead of" : "behind"} yours`;
 }
 
-/** The line above every page says already that this is a sample. */
-export const placeName = (name: string) => name.replace(/^Sample: /, "");
+export { placeName } from "../../lib/names";

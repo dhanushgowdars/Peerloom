@@ -121,6 +121,9 @@ function useEntry<T>(key: string | null, read: Entry["read"] | null): Loaded<T> 
         if (mine.readers.size === 0 && mine.running) {
           mine.running.stop.abort();
           mine.running = undefined;
+          // It was being read because it may have changed, so what is here cannot be trusted.
+          mine.shown = WAITING;
+          mine.at = 0;
         }
       };
     },

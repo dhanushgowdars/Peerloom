@@ -66,7 +66,9 @@ export const newRoom = () => `https://meet.jit.si/Peerloom-${crypto.randomUUID()
 export function Call({ part }: { part: Part }) {
   const { session } = part;
   const { error, run } = useAction();
-  const call = callAt(session.meeting_link);
+  const { isPair } = useSpace();
+  const call = callAt(session.meeting_link, isPair);
+  const from = isPair ? CALL_PLACES : `${CALL_PLACES}, or another place that you know`;
   const host = isHost(part);
   const save = (meeting_link: string | null) => change(part, session.version, { meeting_link });
   return (
@@ -102,11 +104,11 @@ export function Call({ part }: { part: Part }) {
             done="Link saved."
             action={(data) => {
               const link = String(data.get("meeting_link") ?? "").trim();
-              if (!callAt(link)?.href)
+              if (!callAt(link, isPair)?.href)
                 throw new Refusal(422, "invalid", "Check the link", [
                   {
                     field: "meeting_link",
-                    message: `Use an https link from ${CALL_PLACES}`,
+                    message: isPair ? `Use an https link from ${CALL_PLACES}` : "Use a full link that begins with https://",
                   },
                 ]);
               return save(link);
@@ -115,7 +117,7 @@ export function Call({ part }: { part: Part }) {
             <TextField
               name="meeting_link"
               label="Link to the call"
-              hint={`From ${CALL_PLACES}`}
+              hint={`From ${from}`}
               inputMode="url"
               autoComplete="off"
               defaultValue={session.meeting_link ?? ""}

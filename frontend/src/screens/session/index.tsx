@@ -235,7 +235,7 @@ function Stage(props: {
 function Join({ part, running }: { part: Part; running: boolean }) {
   const { session } = part;
   const space = useSpace();
-  const call = callAt(session.meeting_link);
+  const call = callAt(session.meeting_link, space.isPair);
   const host = isHost(part);
   const { busy, error, run } = useAction();
   if (space.ended) return null;

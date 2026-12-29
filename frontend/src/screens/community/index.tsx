@@ -4,7 +4,7 @@ import { go, replace, useRoute } from "../../app/routes";
 import { useLinks, useSpace, useSpaces } from "../../app/space";
 import { get, patch, remove } from "../../lib/api";
 import { useAll, useData } from "../../lib/data";
-import { count, firstName, listOf } from "../../lib/names";
+import { count, firstName, listOf, placeName } from "../../lib/names";
 import type { Direction, Leaving, Member, SkillRef } from "../../types";
 import {
   Badge,
@@ -28,7 +28,6 @@ import { Invites, Settings, Skills } from "./organise";
 import "./community.css";
 
 type Part = "people" | "skills" | "invites" | "settings";
-const shortName = (name: string) => name.replace(/^Sample: /, "");
 
 export default function Community() {
   const space = useSpace();
@@ -108,13 +107,13 @@ function Head({ members, small }: { members?: Member[]; small: boolean }) {
   if (small)
     return (
       <header className="community-small">
-        <h1>{shortName(space.name)}</h1>
+        <h1>{placeName(space.name)}</h1>
       </header>
     );
   return (
     <header className={"community-head"}>
       <div>
-        <h1>{shortName(space.name)}</h1>
+        <h1>{placeName(space.name)}</h1>
         {text}
         {space.isOrganiser && (
           <LinkButton look="ink" icon="plus" href={links.community("invites")}>
@@ -383,7 +382,7 @@ function MyPlace({ members }: { members: Member[] }) {
   const path = `${space.api}/members/${space.my_membership_id}`;
   const last =
     space.isOrganiser && members.filter((one) => one.role === "organiser").length === 1;
-  const name = shortName(space.name);
+  const name = placeName(space.name);
   const only: ReactNode =
     members.length === 1 ? (
       <p>

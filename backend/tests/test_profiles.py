@@ -274,6 +274,6 @@ def test_the_skills_of_everyone_come_at_once_without_levels(world: World) -> Non
     body = {"skill_id": skill["id"], "direction": "teach", "level": 2}
     assert world.member.post(space + "/me/skills", body).status_code == 201
     items = world.organiser.get(space + "/member-skills").json()["items"]
-    mine = next(one for one in items if one["id"] == world.member.ids[space])
+    mine = next(one for one in items if one["id"] == world.member.ids["membership"])
     assert mine["skills"] == [{"skill": skill, "direction": "teach"}]
-    assert code_of(world.outsider.get(space + "/member-skills")) == (404, "not_found")
+    assert code_of(world.stranger.get(space + "/member-skills")) == (404, "not_found")
