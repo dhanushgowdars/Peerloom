@@ -31,6 +31,9 @@ LIMITS: dict[str, tuple[int, timedelta]] = {
     "register_address": (100, timedelta(hours=1)),
     "invite_address": (300, timedelta(minutes=15)),
     "demo_address": (100, timedelta(minutes=15)),
+    "guest_address": (20, timedelta(hours=1)),
+    "guest_reset_address": (60, timedelta(hours=1)),
+    "guest_changes": (120, timedelta(minutes=10)),
 }
 
 

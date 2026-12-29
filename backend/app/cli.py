@@ -18,6 +18,7 @@ from app.accounts import service as accounts
 from app.accounts.schemas import Password
 from app.db import make_engine, make_session_factory
 from app.errors import Problem
+from app.guests.service import remove_expired
 from app.main import create_app
 from app.readiness import check_database
 from app.settings import Settings, get_settings
@@ -58,6 +59,16 @@ def sample(settings: Settings) -> str:
     return f"The sample space is ready, with {count} invented members."
 
 
+def clean_guests(settings: Settings) -> str:
+    """Remove every guest copy whose time is over. Entering guests also remove a few."""
+    engine = make_engine(settings.database_url)
+    try:
+        count = remove_expired(make_session_factory(engine))
+    finally:
+        engine.dispose()
+    return f"Removed {count} expired guest {'copy' if count == 1 else 'copies'}."
+
+
 def reset_password(settings: Settings, email: str) -> str:
     """Set a new password, and sign the person out everywhere."""
     password = TypeAdapter(Password).validate_python(getpass.getpass("New password: "))
@@ -93,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help=setup.__doc__)
     commands.add_parser("sample", help=sample.__doc__)
+    guests = commands.add_parser("guests", help="Look after the private copies of guests.")
+    guests.add_subparsers(dest="what", required=True).add_parser("clean", help=clean_guests.__doc__)
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
     commands.add_parser("check", help=check.__doc__)
     commands.add_parser("describe", help=describe.__doc__)
@@ -103,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
             print(setup(settings))
         elif args.command == "sample":
             print(sample(settings))
+        elif args.command == "guests":
+            print(clean_guests(settings))
         elif args.command == "describe":
             print(describe(settings))
         elif args.command == "check":
