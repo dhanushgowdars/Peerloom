@@ -203,7 +203,7 @@
     right: 0;
     left: 0;
     height: 3px;
-    background: var(--danger);
+    background: var(--ink);
   }
   .ui-agenda {
     display: grid;

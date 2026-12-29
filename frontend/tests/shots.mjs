@@ -72,11 +72,25 @@ for (const [width, height] of SIZES) {
   const page = await context.newPage();
   const faults = [];
   page.on("pageerror", (error) => faults.push(error.message));
-  page.on("console", (one) => one.type() === "error" && faults.push(one.text()));
+  page.on("response", (one) => one.status() > 399 && faults.push(`${one.status()} ${one.url()}`));
+  page.on("console", (one) => {
+    if (one.type() === "error" && !one.text().startsWith("Failed to load")) faults.push(one.text());
+  });
   await page.goto(address);
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(400);
+  if (full) {
+    // Pictures that load only when they come into view.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+        scrollTo(0, y);
+        await new Promise((done) => setTimeout(done, 40));
+      }
+      scrollTo(0, 0);
+    });
+    await page.waitForLoadState("networkidle");
+  }
   const file = `${folder}/${name}-${width}x${height}.png`;
   await page.screenshot({ path: file, fullPage: full });
   const extra = await page.evaluate(

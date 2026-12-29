@@ -6,10 +6,11 @@
   height: var(--bar);
   align-items: center;
   gap: 16px;
-  padding: 0 var(--gutter);
+  /* Its ends stand above the ends of the page. */
+  padding: 0 max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, auto) auto minmax(max-content, 1fr);
 }
 .app-bar-start,
 .app-bar-end {
@@ -151,6 +152,9 @@
     position: static;
     border: 0;
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .app-sample .ui-button {
+    padding: 0;
   }
   .app-sample {
     justify-content: space-between;

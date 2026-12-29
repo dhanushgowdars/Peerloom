@@ -66,6 +66,30 @@ export function MultiCombobox(
   );
 }
 
+/**
+ * cmdk tells a screen reader the option that was marked before the search, not the one marked now.
+ * This says the right one, each time that the list changes.
+ */
+function namesMarkedOption(list: HTMLElement | null) {
+  if (!list) return;
+  const say = () => {
+    const marked = list.querySelector('[cmdk-item][aria-selected="true"]')?.id;
+    for (const part of list.querySelectorAll("[cmdk-input], [cmdk-list]")) {
+      if (part.getAttribute("aria-activedescendant") === (marked ?? null)) continue;
+      if (marked) part.setAttribute("aria-activedescendant", marked);
+      else part.removeAttribute("aria-activedescendant");
+    }
+  };
+  const watch = new MutationObserver(say);
+  watch.observe(list, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["aria-selected", "aria-activedescendant"],
+  });
+  say();
+  return () => watch.disconnect();
+}
+
 function useSearch(props: Common, words: string, open: boolean) {
   const { search } = props;
   const [found, setFound] = useState<{ items: Option[]; busy: boolean; failed?: string }>({
@@ -181,6 +205,7 @@ function Base(
             aria-labelledby={`${id}-label`}
           >
             <Command
+              ref={namesMarkedOption}
               label={typeof label === "string" ? label : undefined}
               shouldFilter={!props.search}
               loop

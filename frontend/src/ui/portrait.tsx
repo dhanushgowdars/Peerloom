@@ -9,8 +9,8 @@ const DRAWINGS = /^peeps-(0[1-9]|1\d|2[0-4])$/;
 
 /** One of four grounds, so that a person keeps the same colour on every page. */
 export function groundOf(name: string): 0 | 1 | 2 | 3 {
-  let sum = 7;
-  for (const letter of name) sum = (sum * 31 + letter.charCodeAt(0)) % 9973;
+  let sum = 14;
+  for (const letter of name) sum = (sum * 33 + letter.charCodeAt(0)) % 9973;
   return (sum % 4) as 0 | 1 | 2 | 3;
 }
 
