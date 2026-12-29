@@ -106,8 +106,8 @@ def as_guests(db: Session, *people: Person) -> None:
     sandbox = uuid.uuid4()
     db.execute(
         text(
-            "INSERT INTO sandboxes (id, scenario, variant, profile, expires_at)"
-            " VALUES (:id, 'x', 0, '{}', '2030-01-01')"
+            "INSERT INTO sandboxes (id, scenario, variant, profile, last_used_at, expires_at)"
+            " VALUES (:id, 'beginner', 0, '{}', '2029-12-31', '2030-01-01')"
         ),
         {"id": sandbox},
     )
