@@ -6,7 +6,7 @@ import time
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -298,7 +298,8 @@ def test_guests_can_be_switched_off(app: FastAPI, new_person: NewPerson) -> None
     body = profile(new_person())
     person = Person(TestClient(off))
     try:
-        assert person.get("/demo/scenarios").json() == {"available": False, "items": []}
+        nothing = {"available": False, "guests_only": False, "items": []}
+        assert person.get("/demo/scenarios").json() == nothing
         for response in (
             person.get("/demo/profile?scenario=beginner"),
             person.post("/auth/guest", body),
@@ -878,6 +879,53 @@ def test_entering_is_fast_with_200_guests(
     assert slow < 2
 
 
+def test_visitors_behind_a_proxy_are_counted_apart(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without this, everyone behind a host's proxy would share one limit."""
+    monkeypatch.setitem(ratelimit.LIMITS, "guest_address", (1, timedelta(hours=1)))
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://demo.example")
+    settings = make_settings(
+        environment="production",
+        guests_only=True,
+        guest_mode=True,
+        address_header="CF-Connecting-IP",
+    )
+    assert settings.allowed_origins == ["https://demo.example"]
+    assert settings.discovery is False  # Off, unless someone switches it on.
+    demo = create_app(settings)
+
+    def enters(address: str, forwarded: str) -> int:
+        client = TestClient(demo, base_url="https://demo.example")
+        body = client.get(API + "/demo/profile?scenario=exchange").json()
+        headers = {
+            "CF-Connecting-IP": address,
+            "X-Forwarded-For": forwarded,  # Anyone can write this one, so it is not used.
+            "Origin": "https://demo.example",
+        }
+        return client.post(API + "/auth/guest", json=body, headers=headers).status_code
+
+    assert enters("192.0.2.1", "198.51.100.1") == 201
+    assert enters("192.0.2.1", "198.51.100.2") == 429
+    assert enters("192.0.2.2", "198.51.100.1") == 201
+    demo.state.engine.dispose()
+
+
+def test_counts_of_addresses_are_deleted_without_a_sign_in(
+    app: FastAPI, visitor: Visitor, db: Session
+) -> None:
+    """The privacy page promises it, and a server for guests only has no sign-in to do it."""
+    r = ratelimit.RateLimit
+    old, fresh = b"old", b"fresh"
+    with db.begin():
+        now = datetime.now(UTC)
+        db.add(r(key_hash=old, window_start=now - timedelta(hours=25), count=1))
+        db.add(r(key_hash=fresh, window_start=now - timedelta(hours=1), count=1))
+    enter(visitor)
+    left = set(db.scalars(select(r.key_hash).where(r.key_hash.in_([old, fresh]))))
+    assert left == {fresh}
+
+
 def test_a_demonstration_server_has_no_real_accounts(app: FastAPI) -> None:
     """The only production setting that allows guests, so nobody real can be among them."""
     demo = create_app(
@@ -893,5 +941,6 @@ def test_a_demonstration_server_has_no_real_accounts(app: FastAPI) -> None:
     body = {"display_name": "A", "email": "a@example.com", "password": PASSWORD}
     refused = client.post(API + "/auth/register", json=body)
     assert (refused.status_code, refused.json()["code"]) == (403, "guests_only")
-    assert client.get(API + "/demo/scenarios").json()["available"] is True
+    offered = client.get(API + "/demo/scenarios").json()
+    assert (offered["available"], offered["guests_only"]) == (True, True)
     demo.state.engine.dispose()

@@ -108,8 +108,8 @@ class Membership(HasId, HasUpdatedAt, Base):
     # Nobody is on a leaderboard until they join it.
     on_leaderboard: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
 
-    # Only in a pair: the name that this person chose for discovery (D90). Empty in a community,
-    # after the account is deleted, and in a few pairs that are older than this rule.
+    # Only in a pair: the name that this person chose for discovery (D90). Empty in a community
+    # and after the account is deleted.
     shown_name: Mapped[str | None]
 
     user: Mapped[User] = relationship(lazy="raise")

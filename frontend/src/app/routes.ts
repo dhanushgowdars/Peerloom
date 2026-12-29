@@ -7,6 +7,7 @@ import { withQuery } from "../lib/api";
 export const SCREENS = {
   landing: { title: "", load: () => import("../screens/landing") },
   how: { title: "How it works", load: () => import("../screens/how") },
+  privacy: { title: "Privacy", load: () => import("../screens/privacy") },
   entry: { title: "Sign in", load: () => import("../screens/entry") },
   guest: { title: "Try as guest", load: () => import("../screens/guest") },
   welcome: { title: "Welcome", load: () => import("../screens/welcome") },
@@ -27,8 +28,8 @@ export const SCREENS = {
 } as const;
 export type ScreenName = keyof typeof SCREENS;
 
-/** These have their own frame, without the navigation. Everyone may open the first four. */
-export const PUBLIC: ScreenName[] = ["landing", "how", "entry", "guest"];
+/** These have their own frame, without the navigation. Everyone may open the first five. */
+export const PUBLIC: ScreenName[] = ["landing", "how", "privacy", "entry", "guest"];
 export const BARE: ScreenName[] = [...PUBLIC, "welcome"];
 /** These are about me and not about a community, so they also work without one. */
 export const NEEDS_NO_SPACE: ScreenName[] = [
@@ -53,6 +54,7 @@ export type Route = {
 
 const TOP: Record<string, ScreenName> = {
   "how-it-works": "how",
+  privacy: "privacy",
   "sign-in": "entry",
   register: "entry",
   demo: "guest",
@@ -132,6 +134,7 @@ export function linksFor(spaceId: string | null) {
   return {
     landing: "#/",
     how: "#/how-it-works",
+    privacy: "#/privacy",
     signIn: "#/sign-in",
     register: "#/register",
     guest: "#/demo",

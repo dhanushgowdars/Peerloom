@@ -16,7 +16,7 @@ import {
   SubmitButton,
   TextField,
 } from "../../ui";
-import { PublicBar } from "../landing/public";
+import { PublicBar, useGuestsOnly } from "../landing/public";
 import "./entry.css";
 
 type Way = "sign-in" | "register";
@@ -28,13 +28,13 @@ const CROWD = [
 ];
 
 /** This server has no accounts at all, so there is nothing to fill in. */
-function GuestsOnly() {
+function GuestsOnly({ sent }: { sent: boolean }) {
   return (
     <div className="entry-only" role="alert">
       <h1>This is a demonstration</h1>
       <p>
-        It has no accounts, so you cannot sign in or create one here. What you wrote was not kept.
-        You can enter as a guest, without an email.
+        It has no accounts, so you cannot sign in or create one here.
+        {sent && " What you wrote was not kept."} You can enter as a guest, without an email.
       </p>
       <LinkButton href={links.guest}>Try as guest</LinkButton>
     </div>
@@ -47,7 +47,8 @@ export default function Entry() {
   const invited = key.startsWith("join/") ? arg : null;
   const [way, setWay] = useState<Way>(key === "register" || invited ? "register" : "sign-in");
   const [email, setEmail] = useState("");
-  const [guestsOnly, setGuestsOnly] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const guestsOnly = useGuestsOnly() || refused;
   const creating = way === "register";
 
   async function send(data: FormData) {
@@ -63,7 +64,7 @@ export default function Entry() {
       // Someone who came for another page goes there first. The others are shown around.
       enter(answer, creating && screen === "entry" ? links.welcome() : undefined);
     } catch (problem) {
-      if (asRefusal(problem).code === "guests_only") setGuestsOnly(true);
+      if (asRefusal(problem).code === "guests_only") setRefused(true);
       else throw problem;
     }
   }
@@ -74,7 +75,7 @@ export default function Entry() {
         <PublicBar here="entry" />
         <main tabIndex={-1}>
           {guestsOnly ? (
-            <GuestsOnly />
+            <GuestsOnly sent={refused} />
           ) : me ? (
             <div className="entry-only">
               <h1>You are signed in as {me.user.display_name}</h1>
@@ -143,6 +144,12 @@ export default function Entry() {
                   maxLength={128}
                   autoComplete={creating ? "new-password" : "current-password"}
                 />
+                {creating && (
+                  <p className="entry-small">
+                    By creating an account, you agree to the{" "}
+                    <a href={links.privacy}>privacy notice</a>.
+                  </p>
+                )}
                 <SubmitButton wide>{creating ? "Create account" : "Sign in"}</SubmitButton>
               </Form>
               <p className="entry-small">

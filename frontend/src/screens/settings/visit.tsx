@@ -6,6 +6,7 @@ import { get, post } from "../../lib/api";
 import { clock, read } from "../../lib/time";
 import type { SignedIn } from "../../types";
 import { Button, ConfirmDialog, LinkButton, Panel, Refused, say } from "../../ui";
+import { useGuestsOnly } from "../landing/public";
 
 /** For a guest, and for the sample account that every visitor shares. */
 export function Visit() {
@@ -13,6 +14,7 @@ export function Visit() {
   const { enter, signOut } = useSession();
   const { busy, error, run } = useAction();
   const links = linksFor(null);
+  const guestsOnly = useGuestsOnly();
   const createReal = () =>
     void run(async () => {
       await signOut();
@@ -53,17 +55,19 @@ export function Visit() {
           </LinkButton>
         </div>
       </Panel>
-      <section>
-        <h2>Use it for real</h2>
-        <p>
-          With an account of your own you can change your name, email and password, join real
-          communities and delete everything again. You start empty: nothing from here is taken along.
-        </p>
-        <Button look="soft" busy={busy} onClick={createReal}>
-          Create a real account
-        </Button>
-        <Refused error={error} />
-      </section>
+      {!guestsOnly && (
+        <section>
+          <h2>Use it for real</h2>
+          <p>
+            With an account of your own you can change your name, email and password, join real
+            communities and delete everything again. You start empty: nothing from here is taken along.
+          </p>
+          <Button look="soft" busy={busy} onClick={createReal}>
+            Create a real account
+          </Button>
+          <Refused error={error} />
+        </section>
+      )}
     </>
   );
 }

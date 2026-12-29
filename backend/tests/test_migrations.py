@@ -92,6 +92,13 @@ def test_older_blocks_and_pairs_follow_the_new_rules() -> None:
     assert run("SELECT name FROM spaces ORDER BY id") == [("Ana and Breal",), ("Club",)]
     shown = "SELECT user_id::text, space_id::text FROM memberships WHERE shown_name IS NOT NULL"
     assert run(shown) == [(a, pair)]
+
+    # Migration 0016: nobody's account name is left in a pair (D92). The club is not touched.
+    command.upgrade(config, "0016")
+    assert run("SELECT name FROM spaces ORDER BY id") == [("Ana and Study partner",), ("Club",)]
+    names = "SELECT shown_name FROM memberships WHERE shown_name IS NOT NULL ORDER BY 1"
+    assert run(names) == [("Ana",), ("Study partner",)]
+
     command.downgrade(config, "0014")
     assert run("SELECT seen_name, place FROM blocks") == [("Cy", "everywhere")]
     engine.dispose()

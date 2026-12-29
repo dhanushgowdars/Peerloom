@@ -127,6 +127,12 @@ def remove_expired(factory: sessionmaker[Session], limit: int | None = None) -> 
     A copy that is locked, or that cannot be removed, is left for later. Nobody has to wait for
     it, and the person who is entering is never refused because of it.
     """
+    try:  # Also the counts of their attempts: without accounts, nobody signs in to clear them.
+        with factory.begin() as session:
+            session.execute(text("SET LOCAL lock_timeout = '500ms'"))
+            ratelimit.forget_old(session)
+    except SQLAlchemyError as error:
+        log.error("Old counts could not be removed: %s", type(error).__name__)
     removed, failed = 0, set[uuid.UUID]()
     while limit is None or (removed < limit and len(failed) < 20):
         now, id_ = clock.now(), None

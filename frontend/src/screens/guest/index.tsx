@@ -10,7 +10,7 @@ import { useData } from "../../lib/data";
 import { HERE } from "../../lib/time";
 import type { SignedIn } from "../../types";
 import { Button, ErrorState, Icon, LinkButton, Notice, Portrait } from "../../ui";
-import { PublicBar, PublicFoot } from "../landing/public";
+import { PublicBar, PublicFoot, useGuestsOnly } from "../landing/public";
 import { EditProfile } from "./edit";
 import { freeTime, learned, levelWords, says, taught } from "./profile";
 import { SharedSample } from "./sample";
@@ -112,6 +112,7 @@ function Chooser({ items }: { items: Scenario[] }) {
   const variant = variantOf(scenario.code);
   const key = `${scenario.code} ${variant}`;
   const read = useData<GuestProfile>(pathOf(scenario.code, variant));
+  const guestsOnly = useGuestsOnly();
   const edited = edits[key];
   const profile = edited ?? read.data;
   const name = profile?.name.trim();
@@ -164,6 +165,9 @@ function Chooser({ items }: { items: Scenario[] }) {
                 Change the profile
               </Button>
             </div>
+            <p className="guest-agree">
+              By entering, you agree to the <a href={links.privacy}>privacy notice</a>.
+            </p>
             {error && (
               <Notice
                 tone="danger"
@@ -183,8 +187,14 @@ function Chooser({ items }: { items: Scenario[] }) {
                 {error.fields.map((one) => one.message).join(". ")}
                 {(error.code === "demo_full" || error.code === "too_many_attempts") && (
                   <>
-                    Until then, you can <a href={links.how}>read how it works</a> or{" "}
-                    <a href={links.register}>create an account</a>.
+                    Until then, you can <a href={links.how}>read how it works</a>
+                    {!guestsOnly && (
+                      <>
+                        {" "}
+                        or <a href={links.register}>create an account</a>
+                      </>
+                    )}
+                    .
                   </>
                 )}
               </Notice>

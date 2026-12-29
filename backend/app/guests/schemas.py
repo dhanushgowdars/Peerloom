@@ -26,6 +26,7 @@ class ScenarioOut(Output):
 
 class ScenariosOut(Output):
     available: bool = Field(description="Whether this service takes guests")
+    guests_only: bool = Field(description="Whether this service has no accounts at all")
     items: list[ScenarioOut]
 
 

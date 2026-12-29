@@ -4646,6 +4646,11 @@
             "title": "Available",
             "type": "boolean"
           },
+          "guests_only": {
+            "description": "Whether this service has no accounts at all",
+            "title": "Guests Only",
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ScenarioOut"
@@ -4656,6 +4661,7 @@
         },
         "required": [
           "available",
+          "guests_only",
           "items"
         ],
         "title": "ScenariosOut",

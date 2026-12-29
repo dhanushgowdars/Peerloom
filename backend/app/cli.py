@@ -4,6 +4,7 @@ import argparse
 import csv
 import getpass
 import json
+import os
 import sys
 import uuid
 from collections.abc import Iterator
@@ -11,6 +12,7 @@ from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
+import uvicorn
 from alembic import command
 from alembic.config import Config
 from pydantic import TypeAdapter, ValidationError
@@ -121,6 +123,19 @@ def check(settings: Settings) -> tuple[bool, str]:
     return ready, "\n".join(lines)
 
 
+def host(settings: Settings) -> None:
+    """Prepare the database, remove what is too old, report the check, and start the server.
+
+    One command, because a free host starts often, slowly, and has no other place for these steps.
+    """
+    print(setup(settings))
+    print(clean_guests(settings))
+    print(check(settings)[1], flush=True)
+    # The list of requests would hold addresses of visitors, so it is not kept.
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(create_app(settings), host="0.0.0.0", port=port, access_log=False)  # noqa: S104
+
+
 def list_reports(settings: Settings) -> str:
     """Show the reports that wait for you, and delete resolved ones after 90 days."""
     with transaction(settings) as session:
@@ -193,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help=setup.__doc__)
     commands.add_parser("sample", help=sample.__doc__)
+    commands.add_parser("host", help=host.__doc__)
     guests = commands.add_parser("guests", help="Look after the private copies of guests.")
     guests.add_subparsers(dest="what", required=True).add_parser("clean", help=clean_guests.__doc__)
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
@@ -216,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
         settings = get_settings()
         if args.command == "setup":
             print(setup(settings))
+        elif args.command == "host":
+            host(settings)
         elif args.command == "sample":
             print(sample(settings))
         elif args.command == "guests":

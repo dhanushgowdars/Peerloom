@@ -32,10 +32,10 @@ Welcome = Depends(_guests_welcome)
 def list_scenarios(settings: AppSettings) -> s.ScenariosOut:
     """The situations that a guest can choose from."""
     if not settings.guest_mode:
-        return s.ScenariosOut(available=False, items=[])
+        return s.ScenariosOut(available=False, guests_only=False, items=[])
     # Without discovery there is nobody abroad to find.
     items = [i for i in SCENARIOS if settings.discovery or i.code != "international"]
-    return s.ScenariosOut(available=True, items=items)
+    return s.ScenariosOut(available=True, guests_only=settings.guests_only, items=items)
 
 
 @router.get("/demo/profile", dependencies=[Welcome])

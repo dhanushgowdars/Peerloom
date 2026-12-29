@@ -120,6 +120,38 @@ test("the guest page says why someone cannot enter, and the way that is left", a
   expect(faults).toEqual([]);
 });
 
+test("a server without accounts never asks for an email, and has a privacy page", async ({
+  browser,
+}) => {
+  const { person, faults } = await visitor(browser);
+  const { page } = person;
+  await page.route("**/api/v1/demo/scenarios", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), guests_only: true } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Try as guest" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await page.goto("/#/register");
+  await expect(heading(page, "This is a demonstration")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+
+  await page.goto("/#/demo");
+  await page.getByRole("link", { name: "privacy notice" }).click();
+  await expect(heading(page, "Privacy")).toBeVisible();
+  const main = page.locator("main");
+  await expect(main).toContainText("Peerloom uses YouTube API Services");
+  await expect(main.getByRole("link", { name: /^Google Privacy Policy/ })).toHaveAttribute(
+    "href",
+    "https://policies.google.com/privacy",
+  );
+  await expect(main.getByRole("link", { name: /^YouTube Terms of Service/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.context().close();
+  expect(faults).toEqual([]);
+});
+
 test("an invite code is kept while someone creates an account", async ({ browser }) => {
   const { person: owner, faults } = await visitor(browser, "Asha Rao");
   await owner.page.goto("/#/register");
@@ -272,6 +304,8 @@ test("the keyboard alone is enough to enter as a guest and to sign in", async ({
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Looking for a mentor" })).toBeChecked();
   await expect(page.getByRole("button", { name: /^Enter as / })).toBeEnabled();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("link", { name: "privacy notice" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "Change the profile" })).toBeFocused();
   await page.keyboard.press("Enter");

@@ -224,7 +224,7 @@ export type Notice = {
 // --- Guests --------------------------------------------------------------------------------
 export type ScenarioCode = "beginner" | "mentor" | "exchange" | "two_beginners" | "international" | "helper";
 export type Scenario = { code: ScenarioCode; title: string; summary: string };
-// GET /demo/scenarios → {available: boolean; items: Scenario[]}   (public)
+// GET /demo/scenarios → {available: boolean; guests_only: boolean; items: Scenario[]}   (public)
 // GET /demo/profile?scenario=&variant=&time_zone= → GuestProfile   (public; variant 0, 1, 2 …)
 export type GuestProfile = {
   scenario: ScenarioCode;

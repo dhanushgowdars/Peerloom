@@ -1,5 +1,6 @@
 """Settings, read from environment variables that start with PEERLOOM_."""
 
+import os
 from functools import lru_cache
 from typing import Any, Literal, Self
 
@@ -11,6 +12,18 @@ LOCAL_DATABASE_URL = "postgresql+psycopg://peerloom:peerloom@localhost:5432/peer
 
 def _is_local(data: dict[str, Any]) -> bool:
     return bool(data.get("environment", "local") != "production")
+
+
+def _own_addresses() -> list[str]:
+    # Render tells each service its own https address.
+    if hosted := os.environ.get("RENDER_EXTERNAL_URL"):
+        return [hosted]
+    return [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
 
 
 class Settings(BaseSettings):
@@ -40,12 +53,10 @@ class Settings(BaseSettings):
     # YouTube allows 100 a day for each project.
     youtube_daily_searches: int = Field(default=90, ge=0, le=100)
     # Browser addresses that may send changes to the API.
-    allowed_origins: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
-    ]
+    allowed_origins: list[str] = Field(default_factory=_own_addresses)
+    # Behind a proxy, the header in which it writes the visitor's address, for the limits on
+    # attempts. Only for a header that the proxy always replaces: visitors can write any other.
+    address_header: str | None = None
 
     @field_validator("youtube_api_key")
     @classmethod

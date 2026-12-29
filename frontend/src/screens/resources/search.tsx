@@ -1,7 +1,7 @@
 // Searching for any subject. YouTube is asked only when Search is pressed, because everyone here
 // shares a small number of searches a day.
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { go, useRoute } from "../../app/routes";
+import { go, linksFor, useRoute } from "../../app/routes";
 import { useMe } from "../../app/session";
 import { useLinks } from "../../app/space";
 import type { FoundVideos, Resource, Video, VideoIdea, VideoLevel } from "../../contracts";
@@ -136,7 +136,8 @@ export const Terms = () => (
   <p className="resources-terms">
     The words of your search go to YouTube, and its pictures load from there.{" "}
     <Away href="https://www.youtube.com/t/terms">YouTube Terms of Service</Away>{" "}
-    <Away href="https://policies.google.com/privacy">Google Privacy Policy</Away>
+    <Away href="https://policies.google.com/privacy">Google Privacy Policy</Away>{" "}
+    <a href={linksFor(null).privacy}>Privacy in Peerloom</a>
   </p>
 );
 

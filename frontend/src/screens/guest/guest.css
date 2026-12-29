@@ -67,6 +67,13 @@
 .guest-field .guest-actions {
   margin-top: 22px;
 }
+.guest-agree {
+  margin-top: 12px;
+  font-size: var(--t-s);
+}
+.guest-agree a {
+  color: inherit;
+}
 .guest-field .ui-button.is-butter {
   min-height: 56px;
   padding: 8px 28px;
