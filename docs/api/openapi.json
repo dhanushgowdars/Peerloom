@@ -17,6 +17,52 @@
         "title": "AcceptIn",
         "type": "object"
       },
+      "AchievementOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "first_session",
+              "first_taught",
+              "exchange",
+              "together",
+              "streak_7",
+              "steady_4_weeks",
+              "partners_3",
+              "contributor"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "earned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earned On"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "done",
+          "needed",
+          "earned_on"
+        ],
+        "title": "AchievementOut",
+        "type": "object"
+      },
       "AnotherTimeIn": {
         "additionalProperties": false,
         "properties": {
@@ -188,6 +234,43 @@
           "i_teach"
         ],
         "title": "ConnectionOut",
+        "type": "object"
+      },
+      "DayOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "profile",
+                "log",
+                "resource",
+                "goal",
+                "learned",
+                "taught",
+                "together",
+                "swap"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "xp",
+          "kinds"
+        ],
+        "title": "DayOut",
         "type": "object"
       },
       "DeleteAccountIn": {
@@ -660,6 +743,68 @@
         "title": "InvitesOut",
         "type": "object"
       },
+      "JoinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joined"
+        ],
+        "title": "JoinIn",
+        "type": "object"
+      },
+      "LeaderboardOut": {
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyPlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Top",
+            "type": "array"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "joined",
+          "week_start",
+          "shown",
+          "needed",
+          "top",
+          "me"
+        ],
+        "title": "LeaderboardOut",
+        "type": "object"
+      },
       "LeavingOut": {
         "properties": {
           "people_affected": {
@@ -719,6 +864,108 @@
           "target"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "LogEntryOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "minutes",
+          "skill",
+          "note"
+        ],
+        "title": "LogEntryOut",
+        "type": "object"
+      },
+      "LogIn": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "maximum": 720.0,
+            "minimum": 15.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "skill_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Id"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "title": "LogIn",
+        "type": "object"
+      },
+      "MarkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved",
+          "finished"
+        ],
+        "title": "MarkIn",
         "type": "object"
       },
       "MemberOut": {
@@ -902,6 +1149,24 @@
           "weekly_limit"
         ],
         "title": "MembershipPatch",
+        "type": "object"
+      },
+      "MyPlaceOut": {
+        "properties": {
+          "place": {
+            "title": "Place",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place",
+          "xp"
+        ],
+        "title": "MyPlaceOut",
         "type": "object"
       },
       "MyReflection": {
@@ -1163,6 +1428,139 @@
         "title": "NewInviteOut",
         "type": "object"
       },
+      "NoticeOut": {
+        "properties": {
+          "achievement": {
+            "anyOf": [
+              {
+                "enum": [
+                  "first_session",
+                  "first_taught",
+                  "exchange",
+                  "together",
+                  "streak_7",
+                  "steady_4_weeks",
+                  "partners_3",
+                  "contributor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "request_received",
+              "request_accepted",
+              "request_declined",
+              "session_cancelled",
+              "seat_taken",
+              "please_confirm",
+              "session_completed",
+              "contact_received",
+              "contact_accepted",
+              "achievement"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read": {
+            "title": "Read",
+            "type": "boolean"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Id"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "space_id",
+          "subject_id",
+          "person",
+          "skill",
+          "achievement",
+          "read",
+          "created_at"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
+      "NoticesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unread"
+        ],
+        "title": "NoticesOut",
+        "type": "object"
+      },
       "OpenSessionOut": {
         "properties": {
           "ends_at": {
@@ -1364,41 +1762,47 @@
         "title": "PasswordIn",
         "type": "object"
       },
-      "PathOut": {
-        "description": "The shortest connection. `nodes` runs from you to the person or skill.",
+      "PathStepOut": {
         "properties": {
-          "connected": {
-            "title": "Connected",
-            "type": "boolean"
+          "do_together": {
+            "title": "Do Together",
+            "type": "string"
           },
-          "links": {
-            "items": {
-              "$ref": "#/components/schemas/LinkOut"
-            },
-            "title": "Links",
-            "type": "array"
+          "position": {
+            "title": "Position",
+            "type": "integer"
           },
-          "nodes": {
+          "resource": {
+            "$ref": "#/components/schemas/ResourceOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "title",
+          "do_together",
+          "resource"
+        ],
+        "title": "PathStepOut",
+        "type": "object"
+      },
+      "PathsOut": {
+        "properties": {
+          "items": {
             "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PersonRef"
-                },
-                {
-                  "$ref": "#/components/schemas/SkillRef"
-                }
-              ]
+              "$ref": "#/components/schemas/app__resources__schemas__PathOut"
             },
-            "title": "Nodes",
+            "title": "Items",
             "type": "array"
           }
         },
         "required": [
-          "connected",
-          "nodes",
-          "links"
+          "items"
         ],
-        "title": "PathOut",
+        "title": "PathsOut",
         "type": "object"
       },
       "PersonRef": {
@@ -1430,6 +1834,28 @@
           "display_name"
         ],
         "title": "PersonRef",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "place": {
+            "title": "Place",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place",
+          "person",
+          "xp"
+        ],
+        "title": "PlaceOut",
         "type": "object"
       },
       "ProblemOut": {
@@ -1476,6 +1902,131 @@
           "code"
         ],
         "title": "ProblemOut",
+        "type": "object"
+      },
+      "ProgressOut": {
+        "properties": {
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementOut"
+            },
+            "title": "Achievements",
+            "type": "array"
+          },
+          "daily_limit": {
+            "title": "Daily Limit",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "log": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogEntryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "$ref": "#/components/schemas/RankOut"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/RecentOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakOut"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          },
+          "xp_today": {
+            "title": "Xp Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "xp",
+          "rank",
+          "xp_today",
+          "daily_limit",
+          "today",
+          "streak",
+          "days",
+          "recent",
+          "achievements",
+          "log"
+        ],
+        "title": "ProgressOut",
+        "type": "object"
+      },
+      "RankOut": {
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "integer"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "from",
+          "next"
+        ],
+        "title": "RankOut",
+        "type": "object"
+      },
+      "ReadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          }
+        },
+        "title": "ReadIn",
         "type": "object"
       },
       "ReasonOut": {
@@ -1536,6 +2087,51 @@
           "code"
         ],
         "title": "ReasonOut",
+        "type": "object"
+      },
+      "RecentOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "profile",
+              "log",
+              "resource",
+              "goal",
+              "learned",
+              "taught",
+              "together",
+              "swap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "points",
+          "skill"
+        ],
+        "title": "RecentOut",
         "type": "object"
       },
       "ReflectionIn": {
@@ -1869,6 +2465,129 @@
         "title": "RequestOut",
         "type": "object"
       },
+      "ResourceListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "search_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A web search. Nobody reviewed what it finds.",
+            "title": "Search Url"
+          }
+        },
+        "required": [
+          "items",
+          "search_url"
+        ],
+        "title": "ResourceListOut",
+        "type": "object"
+      },
+      "ResourceOut": {
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "finished": {
+            "description": "Only what the person said",
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "playlist",
+              "course",
+              "article",
+              "reference",
+              "exercises"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level_from": {
+            "title": "Level From",
+            "type": "integer"
+          },
+          "level_to": {
+            "title": "Level To",
+            "type": "integer"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "kind",
+          "skill",
+          "level_from",
+          "level_to",
+          "language",
+          "checked_on",
+          "saved",
+          "finished"
+        ],
+        "title": "ResourceOut",
+        "type": "object"
+      },
+      "ResourcesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ResourcesOut",
+        "type": "object"
+      },
       "RoleIn": {
         "additionalProperties": false,
         "properties": {
@@ -2109,6 +2828,25 @@
           "version"
         ],
         "title": "SessionPatch",
+        "type": "object"
+      },
+      "SessionResourcesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "resource_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Resource Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_ids"
+        ],
+        "title": "SessionResourcesIn",
         "type": "object"
       },
       "SharedTime": {
@@ -2486,6 +3224,34 @@
           "items"
         ],
         "title": "SpacesOut",
+        "type": "object"
+      },
+      "StreakOut": {
+        "properties": {
+          "active_today": {
+            "title": "Active Today",
+            "type": "boolean"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "grace_left": {
+            "title": "Grace Left",
+            "type": "boolean"
+          },
+          "longest": {
+            "title": "Longest",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "current",
+          "longest",
+          "active_today",
+          "grace_left"
+        ],
+        "title": "StreakOut",
         "type": "object"
       },
       "SuggestionOut": {
@@ -2966,6 +3732,73 @@
           "ended_swaps"
         ],
         "title": "WhatIfOut",
+        "type": "object"
+      },
+      "app__discovery__schemas__PathOut": {
+        "description": "The shortest connection. `nodes` runs from you to the person or skill.",
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PersonRef"
+                },
+                {
+                  "$ref": "#/components/schemas/SkillRef"
+                }
+              ]
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connected",
+          "nodes",
+          "links"
+        ],
+        "title": "PathOut",
+        "type": "object"
+      },
+      "app__resources__schemas__PathOut": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "title",
+          "skill",
+          "steps"
+        ],
+        "title": "PathOut",
         "type": "object"
       }
     }
@@ -3671,6 +4504,207 @@
         ]
       }
     },
+    "/api/v1/me/learning-log/{date}": {
+      "put": {
+        "description": "What you worked on, today or yesterday by your own clock.",
+        "operationId": "write_log_api_v1_me_learning_log__date__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogEntryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Write Log",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/me/notifications": {
+      "get": {
+        "operationId": "list_notifications_api_v1_me_notifications_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Notifications",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/read": {
+      "post": {
+        "operationId": "read_notifications_api_v1_me_notifications_read_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Read Notifications",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
     "/api/v1/me/password": {
       "post": {
         "description": "Change your password. Every other browser is signed out, and this one gets a new token.",
@@ -3738,6 +4772,326 @@
         "summary": "Change Password",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/me/progress": {
+      "get": {
+        "description": "Your own XP, streak and achievements. Nobody else can read them.",
+        "operationId": "get_progress_api_v1_me_progress_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Progress",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/paths": {
+      "get": {
+        "operationId": "list_paths_api_v1_paths_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Paths",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
+    "/api/v1/resources": {
+      "get": {
+        "description": "Checked links. With `skill_id`, also a web search for when none of them suits.",
+        "operationId": "list_resources_api_v1_resources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skill_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saved",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Saved",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Resources",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
+    "/api/v1/resources/{resource_id}/mark": {
+      "put": {
+        "operationId": "mark_resource_api_v1_resources__resource_id__mark_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Mark Resource",
+        "tags": [
+          "resources"
         ]
       }
     },
@@ -4164,7 +5518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PathOut"
+                  "$ref": "#/components/schemas/app__discovery__schemas__PathOut"
                 }
               }
             },
@@ -4493,6 +5847,155 @@
         "summary": "Cancel Invite",
         "tags": [
           "invites"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/leaderboard": {
+      "get": {
+        "description": "This week, for those who joined. Shown once enough people take part.",
+        "operationId": "get_leaderboard_api_v1_spaces__space_id__leaderboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Leaderboard",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/leaderboard/me": {
+      "put": {
+        "operationId": "set_leaderboard_api_v1_spaces__space_id__leaderboard_me_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Set Leaderboard",
+        "tags": [
+          "activity"
         ]
       }
     },
@@ -7340,6 +8843,172 @@
         "tags": [
           "discovery",
           "sessions"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/sessions/{session_id}/resources": {
+      "get": {
+        "operationId": "get_session_resources_api_v1_spaces__space_id__sessions__session_id__resources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Session Resources",
+        "tags": [
+          "resources"
+        ]
+      },
+      "put": {
+        "operationId": "set_session_resources_api_v1_spaces__space_id__sessions__session_id__resources_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionResourcesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Set Session Resources",
+        "tags": [
+          "resources"
         ]
       }
     },
