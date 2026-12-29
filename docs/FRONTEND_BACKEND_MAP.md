@@ -44,7 +44,7 @@ The eight pages in the [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) ar
 
 ## Rules for talking to the API
 
-[`frontend/src/api.ts`](../frontend/src/api.ts) follows all of these and can be kept.
+[`frontend/src/lib/api.ts`](../frontend/src/lib/api.ts) follows all of these and can be kept.
 
 1. Keep `csrf_token` in memory, and send it with every change. Replace it whenever an answer contains a new one.
 2. Give each action one `Idempotency-Key`, and use the same key when repeating it after a lost connection or `try_again`.
