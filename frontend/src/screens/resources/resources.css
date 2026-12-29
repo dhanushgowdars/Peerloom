@@ -1,0 +1,493 @@
+.page-resources .ui-head {
+  margin-bottom: 20px;
+}
+.page-resources .ui-head-text a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.resources-pick {
+  width: 300px;
+}
+.resources-small {
+  margin-top: 40px;
+  font-size: var(--t-s);
+}
+
+/* --- What I am learning ---------------------------------------------------------------- */
+.resources-mine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 36px;
+  margin-bottom: 18px;
+}
+.resources-mine a {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-top: 8px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.resources-mine b {
+  color: var(--ink);
+  font-size: var(--t-l);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* --- The paths ------------------------------------------------------------------------- */
+.resources-paths {
+  display: grid;
+  gap: 14px;
+}
+.resources-paths > .ui-segmented {
+  justify-self: start;
+}
+.resources-path {
+  display: grid;
+  min-height: 336px;
+  overflow: hidden;
+  padding: 0;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.resources-path > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 34px;
+  gap: 18px;
+}
+.resources-path h2 {
+  max-width: 11em;
+  font-size: var(--t-show);
+  line-height: 1;
+}
+.resources-path p {
+  max-width: 34em;
+  font-size: var(--t-l);
+  font-weight: 550;
+}
+.resources-path .ui-buttons {
+  margin-top: auto;
+}
+.resources-two {
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  padding-right: 34px;
+}
+.resources-two > .ui-portrait {
+  width: 262px;
+  flex: none;
+}
+.resources-two > * + .ui-portrait {
+  margin-left: -56px;
+}
+.resources-two > .has-initials {
+  width: 184px;
+  margin-bottom: 60px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+/* The place of a person who is not found yet. */
+.resources-nobody {
+  display: grid;
+  width: 184px;
+  flex: none;
+  margin: 0 0 60px -22px;
+  aspect-ratio: 1;
+  border: 4px dashed var(--butter);
+  border-radius: 50%;
+  color: var(--butter);
+  font-size: 5rem;
+  font-weight: 700;
+  place-items: center;
+}
+.resources-steps {
+  margin: 14px 0 6px;
+}
+.resources-steps > li {
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: 10px 32px;
+  padding: 26px 0 30px;
+  grid-template-columns: 76px minmax(0, 1.2fr) minmax(0, 1fr);
+}
+/* One line leads from step to step. */
+.resources-steps > li:not(:last-child)::before {
+  position: absolute;
+  top: 60px;
+  bottom: -30px;
+  left: 36px;
+  width: 4px;
+  background: var(--cobalt-tint);
+  content: "";
+}
+.resources-number {
+  position: relative;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  background: var(--cobalt-tint);
+  border-radius: 50%;
+  color: var(--cobalt);
+  font-size: 2.25rem;
+  font-weight: 750;
+  place-items: center;
+}
+.is-finished > .resources-number {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.resources-steps h3 {
+  font-size: var(--t-h2);
+}
+.resources-do {
+  max-width: 30em;
+  margin-top: 8px;
+  font-size: var(--t-l);
+}
+.resources-with {
+  display: grid;
+  justify-items: start;
+  padding-top: 8px;
+}
+.resources-with > p:first-child {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+
+/* --- One lesson ------------------------------------------------------------------------ */
+.resources-outside {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.resources-outside .icon {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+.resources-facts {
+  color: var(--ink-2);
+}
+.resources-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.resources-lesson h3 .resources-outside {
+  padding: 10px 0 11px;
+  line-height: 1.25;
+}
+.resources-marks [aria-pressed="true"] {
+  color: var(--mint-ink);
+}
+.resources-lesson {
+  display: grid;
+  align-items: center;
+  gap: 6px 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.resources-lesson h3 {
+  font-size: var(--t-l);
+}
+.resources-lesson p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+
+/* --- One skill ------------------------------------------------------------------------- */
+.resources-next {
+  display: flex;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: start;
+  gap: 14px;
+  padding: 32px 34px 34px;
+}
+.resources-next h2 {
+  max-width: 19em;
+  font-size: var(--t-show);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+.resources-next p {
+  font-size: var(--t-l);
+  font-weight: 550;
+}
+.resources-next .ui-buttons {
+  padding-top: 12px;
+  margin-top: auto;
+}
+/* My place on the way from new to it to advanced. The list below says the same in words. */
+.resources-next {
+  position: relative;
+}
+.resources-next > :not(.resources-stairs) {
+  max-width: calc(100% - 500px);
+}
+.resources-stairs {
+  position: absolute;
+  right: 34px;
+  bottom: 0;
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+.resources-stairs > span {
+  position: relative;
+  width: 112px;
+  height: 48px;
+  background: color-mix(in oklab, var(--ink) 30%, var(--cobalt));
+  border-radius: 14px 14px 0 0;
+}
+.resources-stairs > :nth-child(2) {
+  height: 92px;
+}
+.resources-stairs > :nth-child(3) {
+  height: 136px;
+}
+.resources-stairs > :nth-child(4) {
+  height: 180px;
+}
+.resources-stairs > .is-now {
+  background: var(--butter);
+  color: var(--ink);
+}
+.resources-stairs > .is-aim {
+  background: var(--paper);
+  color: var(--ink);
+}
+.resources-stairs i {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 100%;
+  font-size: var(--t-s);
+  font-style: normal;
+  font-weight: 650;
+  text-align: center;
+}
+.resources-stairs .ui-portrait {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 112px;
+}
+.resources-stairs .has-initials {
+  left: 16px;
+  width: 80px;
+  margin-bottom: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1.75rem;
+}
+.resources-more {
+  margin-top: 24px;
+}
+.resources-to-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 16px 34px;
+  margin-top: 12px;
+  background: var(--butter-soft);
+  border-radius: var(--r-panel);
+  text-decoration: none;
+}
+.resources-to-path b {
+  font-size: var(--t-l);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.resources-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 52px;
+}
+.resources-filter > div {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.resources-filter .ui-field {
+  width: 210px;
+}
+.resources-levels > li {
+  display: grid;
+  align-items: start;
+  gap: 4px 40px;
+  padding-top: 28px;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.resources-levels > li > h3 {
+  padding: 14px 18px;
+  background: var(--well);
+  border-radius: var(--r-row);
+  font-size: var(--t-xl);
+}
+.resources-levels > .is-now > h3 {
+  background: var(--butter);
+}
+.resources-levels > li > h3 small {
+  display: block;
+  font-size: var(--t-s);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.resources-levels > li > p {
+  padding: 16px 0;
+}
+.resources-end {
+  display: grid;
+  gap: 32px 64px;
+  margin-top: 60px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.resources-end > div {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* --- All skills ------------------------------------------------------------------------ */
+.resources-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 32px;
+}
+.resources-skills a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-xl);
+  font-weight: 650;
+  text-decoration: none;
+}
+.resources-skills b {
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.resources-skills span {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+
+@media (width < 1180px) {
+  .resources-two > .ui-portrait {
+    width: 210px;
+  }
+  .resources-two > .has-initials,
+  .resources-nobody {
+    width: 140px;
+  }
+}
+@media (width < 960px) {
+  .resources-next > :not(.resources-stairs) {
+    max-width: none;
+  }
+  .resources-stairs {
+    display: none;
+  }
+  .resources-steps > li {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .resources-with {
+    grid-column: 2;
+  }
+  .resources-lesson {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 720px) {
+  .resources-pick {
+    width: 100%;
+  }
+  .page-resources .ui-head-aside {
+    width: 100%;
+  }
+  .resources-path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resources-path > div:first-child {
+    padding: 24px 22px 0;
+    gap: 14px;
+  }
+  .resources-two {
+    justify-content: center;
+    padding: 16px 20px 0;
+  }
+  .resources-two > .ui-portrait {
+    width: 150px;
+  }
+  .resources-two > * + .ui-portrait {
+    margin-left: -30px;
+  }
+  .resources-two > .has-initials,
+  .resources-nobody {
+    width: 96px;
+    margin-bottom: 20px;
+  }
+  .resources-nobody {
+    font-size: 2.5rem;
+  }
+  .resources-steps > li {
+    gap: 12px 16px;
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .resources-number {
+    width: 48px;
+    height: 48px;
+    font-size: 1.5rem;
+  }
+  .resources-steps > li:not(:last-child)::before {
+    top: 46px;
+    left: 22px;
+  }
+  .resources-next {
+    min-height: 0;
+    padding: 24px 22px;
+  }
+  .resources-to-path {
+    padding: 16px 22px;
+  }
+  .resources-levels > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resources-levels > li > h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+/* Two people without a portrait can have the same colour. A ring keeps them apart. */
+.resources-two > .has-initials {
+  box-shadow: 0 0 0 5px var(--cobalt);
+}

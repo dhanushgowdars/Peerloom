@@ -1,0 +1,414 @@
+.page-progress .ui-head {
+  margin-bottom: 22px;
+}
+.progress-top {
+  display: grid;
+  gap: 24px 44px;
+  grid-template-columns: minmax(290px, 0.78fr) minmax(0, 2fr);
+}
+
+/* --- Today ----------------------------------------------------------------------------- */
+.progress-today {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 14px;
+}
+.progress-today h2 {
+  font-size: var(--t-h2);
+}
+.progress-today h2 b {
+  display: block;
+  font-size: clamp(5rem, 3rem + 5vw, 7.5rem);
+  font-stretch: 114%;
+  letter-spacing: -0.06em;
+  line-height: 0.82;
+  margin-bottom: 12px;
+}
+.progress-today .is-words {
+  font-size: var(--t-show);
+  line-height: 1;
+}
+.progress-today .ui-buttons {
+  margin-top: auto;
+}
+.progress-entry > p:first-child,
+.progress-counts {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+.progress-entry .icon,
+.progress-counts .icon {
+  margin-top: 3px;
+}
+.progress-entry > p + p {
+  overflow-wrap: anywhere;
+}
+.progress-log,
+.progress-log form {
+  display: grid;
+  gap: 18px;
+}
+.progress-warns {
+  display: flex;
+  gap: 8px;
+}
+.progress-warns .icon {
+  margin-top: 3px;
+}
+.progress-minutes {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.progress-small {
+  font-size: var(--t-s);
+}
+
+/* --- Calendar -------------------------------------------------------------------------- */
+.progress-calendar {
+  min-width: 0;
+}
+.progress-calendar > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+.progress-weeks {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 30px repeat(26, minmax(0, 1fr));
+}
+.progress-weeks > * {
+  min-width: 0;
+}
+.progress-month,
+.progress-weekday {
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.progress-month {
+  height: 18px;
+}
+.progress-weekday {
+  align-self: center;
+}
+.progress-day {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--off);
+  border-radius: 26%;
+}
+.progress-day.is-1 {
+  background: color-mix(in oklab, var(--cobalt) 45%, var(--paper));
+}
+.progress-day.is-2 {
+  background: color-mix(in oklab, var(--cobalt) 72%, var(--paper));
+}
+.progress-day.is-3 {
+  background: var(--cobalt);
+}
+.progress-day.is-4 {
+  background: color-mix(in oklab, var(--cobalt) 45%, var(--ink));
+}
+/* A day off that did not end the row: it is held by a line, not filled. */
+.progress-day.is-rest {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2.5px color-mix(in oklab, var(--cobalt) 66%, var(--paper));
+}
+.progress-day.is-today {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 1.5px;
+}
+.progress-day.is-over {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 0;
+}
+.progress-under {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.progress-under b {
+  color: var(--ink);
+}
+.progress-key {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.progress-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.progress-key li:last-child:not(:nth-child(7)) {
+  margin-left: 12px;
+}
+.progress-key .progress-day {
+  width: 16px;
+}
+.progress-table {
+  overflow: auto;
+  max-height: 352px;
+  border-radius: var(--r-control);
+}
+
+/* --- XP -------------------------------------------------------------------------------- */
+.progress-xp {
+  display: grid;
+  gap: 32px 64px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+.progress-xp > div {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  justify-items: start;
+}
+.progress-rank {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.progress-rank b {
+  font-size: var(--t-xl);
+}
+.progress-rank svg {
+  width: 100%;
+  height: 16px;
+  margin-top: 6px;
+  border-radius: 8px;
+}
+.progress-rank .is-way {
+  fill: var(--cobalt-tint);
+}
+.progress-rank .is-done {
+  fill: var(--cobalt);
+}
+.progress-honest {
+  font-size: var(--t-l);
+  font-weight: 550;
+}
+.progress-recent {
+  width: 100%;
+}
+.progress-recent li,
+.progress-open li {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+:is(.progress-recent, .progress-open) b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.35;
+}
+:is(.progress-recent, .progress-open) small {
+  display: block;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.progress-points {
+  font-weight: 700;
+}
+.progress-points.is-none {
+  color: var(--ink-2);
+  font-weight: 550;
+}
+.progress-rules {
+  width: 100%;
+}
+.progress-rules summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.progress-rules summary::-webkit-details-marker {
+  display: none;
+}
+.progress-rules[open] summary .icon {
+  rotate: 180deg;
+}
+.progress-rules > p {
+  margin-top: 16px;
+}
+.progress-rules .ui-table {
+  max-width: 860px;
+  margin-top: 8px;
+}
+
+/* --- Achievements ---------------------------------------------------------------------- */
+.progress-earned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 44px;
+}
+.progress-earned li {
+  display: grid;
+  justify-items: start;
+}
+.progress-earned i {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 12px;
+  background: var(--mint);
+  border-radius: 34%;
+  color: var(--mint-ink);
+  place-items: center;
+}
+.progress-earned li:nth-child(even) i {
+  border-radius: 50%;
+}
+.progress-earned b {
+  font-size: var(--t-l);
+}
+.progress-earned span {
+  color: var(--ink-2);
+}
+.progress-open-title {
+  margin: 34px 0 8px;
+}
+.progress-open-title:first-child {
+  margin-top: 0;
+}
+.progress-open {
+  display: grid;
+  gap: 0 64px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.progress-open .icon {
+  color: var(--ink-2);
+}
+.progress-far {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* --- Leaderboard ----------------------------------------------------------------------- */
+.progress-board {
+  display: grid;
+  align-items: start;
+  gap: 28px 64px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.progress-board > div:first-child {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.progress-waits {
+  display: grid;
+  gap: 8px;
+  padding: 24px 28px;
+  background: var(--well);
+  border-radius: var(--r-panel);
+}
+.progress-seen {
+  display: grid;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 24px 28px;
+  background: var(--cobalt-wash);
+  border-radius: var(--r-panel);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.progress-seen > h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+.progress-seen > b {
+  font-size: var(--t-l);
+  overflow-wrap: anywhere;
+}
+.progress-seen .ui-portrait {
+  grid-row: span 2;
+}
+.progress-seen > b {
+  align-self: end;
+}
+.progress-seen > span:last-child {
+  align-self: start;
+}
+.progress-places li {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 16px 6px 12px;
+  border-radius: var(--r-control);
+  grid-template-columns: 28px auto minmax(0, 1fr) auto;
+}
+.progress-places .is-me {
+  background: var(--cobalt-tint);
+}
+.progress-places .is-apart {
+  margin-top: 10px;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+}
+.progress-place {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (width < 1080px) {
+  .progress-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 860px) {
+  .progress-xp,
+  .progress-board,
+  .progress-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 720px) {
+  .progress-today h2 b {
+    display: inline;
+    margin: 0 4px 0 0;
+    font-size: 4.25rem;
+  }
+  .progress-weeks {
+    gap: 4px;
+    grid-template-columns: 24px repeat(13, minmax(0, 1fr));
+  }
+  .progress-weeks + .progress-weeks {
+    margin-top: 16px;
+  }
+  .progress-minutes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .progress-earned {
+    display: grid;
+    gap: 24px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
