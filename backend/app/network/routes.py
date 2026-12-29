@@ -288,16 +288,15 @@ def list_pairs(user: CurrentUser, db: Db) -> s.PairsOut:
 @router.post("/blocks", status_code=204)
 def block(body: s.WhoIn, user: CurrentUser, db: Db) -> None:
     """Hide two people from each other, at once and both ways. The other person is not told."""
-    other_id, _, _ = safety.find_target(db, user, **body.model_dump())
-    safety.block(db, user, other_id)
+    other_id, name, _ = safety.find_target(db, user, **body.model_dump())
+    safety.block(db, user, other_id, name)
 
 
 @router.get("/blocks")
 def list_blocks(user: CurrentUser, db: Db) -> s.BlockedListOut:
-    # Names are not stored. Looking one up now could tie a public name to a community member.
     return s.BlockedListOut(
         items=[
-            s.BlockedOut(id=row.id, name=f"Blocked on {row.created_at.day} {row.created_at:%B %Y}")
+            s.BlockedOut(id=row.id, name=row.seen_name or "Someone")
             for row in safety.list_blocks(db, user.id)
         ]
     )
@@ -316,4 +315,4 @@ def report(body: s.ReportIn, user: CurrentUser, db: Db) -> None:
     other_id, name, me = safety.find_target(db, user, **who, to_report=True)
     safety.report(db, user, other_id, name, me, reason=body.reason, detail=body.detail)
     if body.also_block:
-        safety.block(db, user, other_id)
+        safety.block(db, user, other_id, name)

@@ -54,7 +54,7 @@ def find_target(
 # --- Blocking ---------------------------------------------------------------------------
 
 
-def block(session: Session, user: Account, other_id: uuid.UUID) -> None:
+def block(session: Session, user: Account, other_id: uuid.UUID, seen_name: str) -> None:
     """Hide two people from each other, close what waits between them and end their pair.
 
     I leave the pair, so the other person sees exactly what they would see if I had only left.
@@ -70,7 +70,13 @@ def block(session: Session, user: Account, other_id: uuid.UUID) -> None:
     service.close_waiting(session, user.id, other_id)
     session.execute(
         insert(Block)
-        .values(id=uuid.uuid4(), blocker_id=user.id, blocked_id=other_id, created_at=clock.now())
+        .values(
+            id=uuid.uuid4(),
+            blocker_id=user.id,
+            blocked_id=other_id,
+            seen_name=seen_name,
+            created_at=clock.now(),
+        )
         .on_conflict_do_nothing(index_elements=["blocker_id", "blocked_id"])
     )
 

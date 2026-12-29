@@ -783,7 +783,7 @@ def test_blocking_from_discovery_works_both_ways(ana: Person, ben: Person) -> No
     assert code_of(ben.post(f"/contacts/{id_}/accept")) == (409, "already_closed")
     assert ok(ana.get("/blocks"))["items"] == []  # The blocked person is not told.
     blocks = ok(ben.get("/blocks"))["items"]
-    assert [b["name"] for b in blocks] == ["Blocked on 11 January 2027"]
+    assert [b["name"] for b in blocks] == ["Ana"]
     assert code_of(ana.delete(f"/blocks/{blocks[0]['id']}")) == (404, "not_found")
     assert ben.delete(f"/blocks/{blocks[0]['id']}").status_code == 204
     assert found(ana) == ["Ben"]
@@ -820,7 +820,8 @@ def test_blocking_in_a_community_only_hides(world: World, db: Session) -> None:
     assert mina.post("/blocks", body).status_code == 204
     assert db.scalar(select(func.count()).select_from(Block)) == 1
     assert len(ok(olu.get(f"{world.space}/members"))["items"]) == 2
-    assert "Olu" not in mina.get("/blocks").text
+    # The name that Mina saw, so that the right person can be unblocked
+    assert [b["name"] for b in ok(mina.get("/blocks"))["items"]] == ["Olu"]
 
 
 @pytest.mark.parametrize("path", ["/blocks", "/reports"])
