@@ -805,6 +805,36 @@
         "title": "LeaderboardOut",
         "type": "object"
       },
+      "LearningPathOut": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "title",
+          "skill",
+          "steps"
+        ],
+        "title": "LearningPathOut",
+        "type": "object"
+      },
       "LeavingOut": {
         "properties": {
           "people_affected": {
@@ -1762,6 +1792,43 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PathOut": {
+        "description": "The shortest connection. `nodes` runs from you to the person or skill.",
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PersonRef"
+                },
+                {
+                  "$ref": "#/components/schemas/SkillRef"
+                }
+              ]
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connected",
+          "nodes",
+          "links"
+        ],
+        "title": "PathOut",
+        "type": "object"
+      },
       "PathStepOut": {
         "properties": {
           "do_together": {
@@ -1793,7 +1860,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/app__resources__schemas__PathOut"
+              "$ref": "#/components/schemas/LearningPathOut"
             },
             "title": "Items",
             "type": "array"
@@ -3733,73 +3800,6 @@
         ],
         "title": "WhatIfOut",
         "type": "object"
-      },
-      "app__discovery__schemas__PathOut": {
-        "description": "The shortest connection. `nodes` runs from you to the person or skill.",
-        "properties": {
-          "connected": {
-            "title": "Connected",
-            "type": "boolean"
-          },
-          "links": {
-            "items": {
-              "$ref": "#/components/schemas/LinkOut"
-            },
-            "title": "Links",
-            "type": "array"
-          },
-          "nodes": {
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PersonRef"
-                },
-                {
-                  "$ref": "#/components/schemas/SkillRef"
-                }
-              ]
-            },
-            "title": "Nodes",
-            "type": "array"
-          }
-        },
-        "required": [
-          "connected",
-          "nodes",
-          "links"
-        ],
-        "title": "PathOut",
-        "type": "object"
-      },
-      "app__resources__schemas__PathOut": {
-        "properties": {
-          "path": {
-            "title": "Path",
-            "type": "string"
-          },
-          "skill": {
-            "$ref": "#/components/schemas/SkillRef"
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/PathStepOut"
-            },
-            "title": "Steps",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "required": [
-          "path",
-          "title",
-          "skill",
-          "steps"
-        ],
-        "title": "PathOut",
-        "type": "object"
       }
     }
   },
@@ -5518,7 +5518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__discovery__schemas__PathOut"
+                  "$ref": "#/components/schemas/PathOut"
                 }
               }
             },

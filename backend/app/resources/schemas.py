@@ -45,7 +45,7 @@ class PathStepOut(Output):
     resource: ResourceOut
 
 
-class PathOut(Output):
+class LearningPathOut(Output):
     path: str
     title: str
     skill: SkillRef
@@ -53,7 +53,7 @@ class PathOut(Output):
 
 
 class PathsOut(Output):
-    items: list[PathOut]
+    items: list[LearningPathOut]
 
 
 class SessionResourcesIn(Input):
