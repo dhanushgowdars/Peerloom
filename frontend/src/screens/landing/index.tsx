@@ -90,7 +90,7 @@ export default function Landing() {
   const links = linksFor(null);
   return (
     <div className="landing">
-      <div className="landing-hero">
+      <div className="landing-top">
         <PublicBar>
           <button
             type="button"
@@ -104,7 +104,9 @@ export default function Landing() {
             For organisers
           </button>
         </PublicBar>
-        <main tabIndex={-1} className="landing-first">
+      </div>
+      <main tabIndex={-1}>
+        <div className="landing-hero">
           <div className="landing-words">
             <h1>
               Someone in your group already knows{" "}
@@ -122,121 +124,121 @@ export default function Landing() {
             </div>
           </div>
           <Crowd at={at} onPick={setAt} />
-        </main>
-      </div>
-      <p className="landing-note">
-        Choose anyone to see who could teach them. These people are invented.
-      </p>
+        </div>
+        <p className="landing-note">
+          Choose anyone to see who could teach them. These people are invented.
+        </p>
 
-      <section className="landing-why">
-        <h2>It tells you why, in plain words</h2>
-        <Exchange other={BEN} me={ASHA} learns="Figma" gives="SQL" big />
-        <div className="landing-facts">
-          <Fact icon="level">Three levels above Asha in Figma, by Ben’s own account.</Fact>
-          <Fact icon="goal">It fits Asha’s goal: “Design my own portfolio site”.</Fact>
-          <Fact icon="clock">Both are free on Tuesday from 18:30 to 21:00.</Fact>
-        </div>
-        <p className="landing-end">No score and no stars. You read the reasons, and you decide.</p>
-      </section>
+        <section className="landing-why">
+          <h2>It tells you why, in plain words</h2>
+          <Exchange other={BEN} me={ASHA} learns="Figma" gives="SQL" big />
+          <div className="landing-facts">
+            <Fact icon="level">Three levels above Asha in Figma, by Ben’s own account.</Fact>
+            <Fact icon="goal">It fits Asha’s goal: “Design my own portfolio site”.</Fact>
+            <Fact icon="clock">Both are free on Tuesday from 18:30 to 21:00.</Fact>
+          </div>
+          <p className="landing-end">No score and no stars. You read the reasons, and you decide.</p>
+        </section>
 
-      <section className="landing-together">
-        <div>
-          <h2>New to it? You can start together</h2>
-          <p>
-            You do not need anything to teach. Say that you would like to learn a skill with someone,
-            and Peerloom shows people at about your level who said the same. Nobody has to be the
-            teacher.
-          </p>
-        </div>
-        <div className="landing-two">
-          <p className="landing-shared">
-            <Icon name="together" /> Machine learning
-          </p>
-          <figure>
-            <figcaption className="landing-bubble">
-              Kai <span>I am new to it</span>
-            </figcaption>
-            <Portrait of={KAI} size="fill" shape="bare" />
-          </figure>
-          <figure>
-            <figcaption className="landing-bubble">
-              Yara <span>Me too</span>
-            </figcaption>
-            <Portrait of={YARA} size="fill" shape="bare" />
-          </figure>
-        </div>
-      </section>
+        <section className="landing-together">
+          <div>
+            <h2>New to it? You can start together</h2>
+            <p>
+              You do not need anything to teach. Say that you would like to learn a skill with someone,
+              and Peerloom shows people at about your level who said the same. Nobody has to be the
+              teacher.
+            </p>
+          </div>
+          <div className="landing-two">
+            <p className="landing-shared">
+              <Icon name="together" /> Machine learning
+            </p>
+            <figure>
+              <figcaption className="landing-bubble">
+                Kai <span>I am new to it</span>
+              </figcaption>
+              <Portrait of={KAI} size="fill" shape="bare" />
+            </figure>
+            <figure>
+              <figcaption className="landing-bubble">
+                Yara <span>Me too</span>
+              </figcaption>
+              <Portrait of={YARA} size="fill" shape="bare" />
+            </figure>
+          </div>
+        </section>
 
-      <section className="landing-hour">
-        <div className="landing-hour-words">
-          <h2>An hour of yours for an hour of theirs</h2>
-          <p>
-            When each of you can teach the other, Peerloom offers a swap. Both hours are agreed
-            together, and a swap is always optional.
-          </p>
-        </div>
-        <ol>
-          <li>
-            <span>
-              <b>18:30 to 19:30</b> Ben teaches Figma
-            </span>
-            <Portrait of={BEN} size="fill" shape="bare" />
-          </li>
-          <li>
-            <Portrait of={ASHA} size="fill" shape="bare" />
-            <span>
-              <b>19:30 to 20:30</b> Asha teaches SQL
-            </span>
-          </li>
-        </ol>
-      </section>
+        <section className="landing-hour">
+          <div className="landing-hour-words">
+            <h2>An hour of yours for an hour of theirs</h2>
+            <p>
+              When each of you can teach the other, Peerloom offers a swap. Both hours are agreed
+              together, and a swap is always optional.
+            </p>
+          </div>
+          <ol>
+            <li>
+              <span>
+                <b>18:30 to 19:30</b> Ben teaches Figma
+              </span>
+              <Portrait of={BEN} size="fill" shape="bare" />
+            </li>
+            <li>
+              <Portrait of={ASHA} size="fill" shape="bare" />
+              <span>
+                <b>19:30 to 20:30</b> Asha teaches SQL
+              </span>
+            </li>
+          </ol>
+        </section>
 
-      <section className="landing-far">
-        <div>
-          <h2>Another country, the same hour</h2>
-          <p>
-            If you both choose to be found outside your own group, you can meet someone far away.
-            Each of you sees the time on your own clock and on theirs.
-          </p>
-          <p>
-            You can also say which languages you can learn in. Before you ask, Peerloom says that you
-            both speak English, for example, or that you have no language in common.
-          </p>
-        </div>
-        <TwoClocks />
-      </section>
+        <section className="landing-far">
+          <div>
+            <h2>Another country, the same hour</h2>
+            <p>
+              If you both choose to be found outside your own group, you can meet someone far away.
+              Each of you sees the time on your own clock and on theirs.
+            </p>
+            <p>
+              You can also say which languages you can learn in. Before you ask, Peerloom says that you
+              both speak English, for example, or that you have no language in common.
+            </p>
+          </div>
+          <TwoClocks />
+        </section>
 
-      <section className="landing-gaps" id="organisers" tabIndex={-1}>
-        <div>
-          <h2>Organisers see what nobody teaches yet</h2>
-          <p>
-            In the sample club, people want to learn Java and 3D modelling, and nobody teaches
-            either. Dina teaches Kotlin, which is close to Java, so Peerloom says that too.
-          </p>
-        </div>
-        <ul>
-          <li>
-            <b>Java</b>
-            <span>
-              <Portrait of={DINA} size="s" shape="round" /> Dina teaches Kotlin, a related skill
-            </span>
-          </li>
-          <li>
-            <b>3D modelling</b>
-            <span>Nobody teaches this yet</span>
-          </li>
-        </ul>
-      </section>
+        <section className="landing-gaps" id="organisers" tabIndex={-1}>
+          <div>
+            <h2>Organisers see what nobody teaches yet</h2>
+            <p>
+              In the sample club, people want to learn Java and 3D modelling, and nobody teaches
+              either. Dina teaches Kotlin, which is close to Java, so Peerloom says that too.
+            </p>
+          </div>
+          <ul>
+            <li>
+              <b>Java</b>
+              <span>
+                <Portrait of={DINA} size="s" shape="round" /> Dina teaches Kotlin, a related skill
+              </span>
+            </li>
+            <li>
+              <b>3D modelling</b>
+              <span>Nobody teaches this yet</span>
+            </li>
+          </ul>
+        </section>
 
-      <section className="landing-last">
-        <h2>Start with one skill that you want, or one that you can share</h2>
-        <div>
-          <Begin />
-          <LinkButton look="text" href={links.how}>
-            Read how it works
-          </LinkButton>
-        </div>
-      </section>
+        <section className="landing-last">
+          <h2>Start with one skill that you want, or one that you can share</h2>
+          <div>
+            <Begin />
+            <LinkButton look="text" href={links.how}>
+              Read how it works
+            </LinkButton>
+          </div>
+        </section>
+      </main>
       <PublicFoot />
     </div>
   );

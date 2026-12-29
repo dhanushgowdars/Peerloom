@@ -7,7 +7,6 @@ import type { GuestEntered, GuestProfile, Scenario, ScenarioCode } from "../../c
 import { useAction } from "../../lib/action";
 import { get, post, withQuery } from "../../lib/api";
 import { useData } from "../../lib/data";
-import { listOf } from "../../lib/names";
 import { HERE } from "../../lib/time";
 import type { SignedIn } from "../../types";
 import { Button, ErrorState, Icon, LinkButton, Notice, Portrait } from "../../ui";
@@ -140,112 +139,109 @@ function Chooser({ items }: { items: Scenario[] }) {
   return (
     <>
       <div className="guest-field">
-        <PublicBar dark />
-        <main tabIndex={-1} className="guest-first">
-          <div className="guest-top">
-            <div className="guest-words">
-              <h1 className={(name?.length ?? 0) > 14 ? "is-long" : undefined}>
-                Try Peerloom as{" "}
-                <span className="guest-name" key={key}>
-                  {name || "…"}
-                </span>
-              </h1>
-              <p className="guest-summary">{scenario.summary}</p>
-              <div className="guest-actions">
-                <Button look="butter" busy={busy || !profile} onClick={() => void go()}>
-                  {real ? `Sign out and enter as ${name ?? "a guest"}` : `Enter as ${name ?? "a guest"}`}
-                </Button>
-                <Button
-                  look="clear"
-                  icon="reload"
-                  disabled={busy}
-                  onClick={() => choose(scenario.code, variant >= LAST_VARIANT ? 0 : variant + 1)}
-                >
-                  Someone else
-                </Button>
-                <Button look="text" disabled={busy || !profile} onClick={() => setEditing(true)}>
-                  Change the profile
-                </Button>
-              </div>
-              {error && (
-                <Notice
-                  tone="danger"
-                  title={error.message}
-                  action={
-                    error.code === "signed_in" ? (
-                      <Button look="soft" size="s" onClick={() => location.reload()}>
-                        Load this page again
-                      </Button>
-                    ) : error.status === 422 ? (
-                      <Button look="soft" size="s" onClick={() => setEditing(true)}>
-                        Change the profile
-                      </Button>
-                    ) : undefined
-                  }
-                >
-                  {error.fields.map((one) => one.message).join(". ")}
-                  {(error.code === "demo_full" || error.code === "too_many_attempts") && (
-                    <>
-                      Until then, you can <a href={links.how}>read how it works</a> or{" "}
-                      <a href={links.register}>create an account</a>.
-                    </>
-                  )}
-                </Notice>
-              )}
-              {!error && real && (
-                <p className="guest-small">
-                  You are signed in as {me.user.display_name}. Guests enter without an account, so
-                  you are signed out first. <a href={links.landing}>Go to Home instead</a>
-                </p>
-              )}
-              {!error && me?.guest && (
-                <p className="guest-small">
-                  You are inside already as {me.user.display_name}. Entering again deletes that copy.{" "}
-                  <a href={linksFor(me.guest.space_id).home}>
-                    Go back in as {me.user.display_name}
-                  </a>
-                </p>
-              )}
-              {!error && !real && !me?.guest && (
-                <p className="guest-small">
-                  No email needed. Everyone inside is invented, and the club is a private copy that
-                  only you can see. It is deleted afterwards.
-                </p>
-              )}
+        <div className="guest-top">
+          <div className="guest-words">
+            <h1 className={(name?.length ?? 0) > 14 ? "is-long" : undefined}>
+              Try Peerloom as{" "}
+              <span className="guest-name" key={key}>
+                {name || "…"}
+              </span>
+            </h1>
+            <p className="guest-summary">{scenario.summary}</p>
+            <div className="guest-actions">
+              <Button look="butter" busy={busy || !profile} onClick={() => void go()}>
+                {real ? `Sign out and enter as ${name ?? "a guest"}` : `Enter as ${name ?? "a guest"}`}
+              </Button>
+              <Button
+                look="clear"
+                icon="reload"
+                disabled={busy}
+                onClick={() => choose(scenario.code, variant >= LAST_VARIANT ? 0 : variant + 1)}
+              >
+                Someone else
+              </Button>
+              <Button look="text" disabled={busy || !profile} onClick={() => setEditing(true)}>
+                Change the profile
+              </Button>
             </div>
-            {profile ? (
-              <Facts profile={profile} />
-            ) : (
-              read.error && (
-                <Notice
-                  tone="danger"
-                  title={read.error.message}
-                  action={
-                    <Button look="soft" size="s" onClick={() => void read.reload()}>
-                      Try again
+            {error && (
+              <Notice
+                tone="danger"
+                title={error.message}
+                action={
+                  error.code === "signed_in" ? (
+                    <Button look="soft" size="s" onClick={() => location.reload()}>
+                      Load this page again
                     </Button>
-                  }
-                />
-              )
+                  ) : error.status === 422 ? (
+                    <Button look="soft" size="s" onClick={() => setEditing(true)}>
+                      Change the profile
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {error.fields.map((one) => one.message).join(". ")}
+                {(error.code === "demo_full" || error.code === "too_many_attempts") && (
+                  <>
+                    Until then, you can <a href={links.how}>read how it works</a> or{" "}
+                    <a href={links.register}>create an account</a>.
+                  </>
+                )}
+              </Notice>
+            )}
+            {!error && real && (
+              <p className="guest-small">
+                You are signed in as {me.user.display_name}. Guests enter without an account, so
+                you are signed out first. <a href={links.landing}>Go to Home instead</a>
+              </p>
+            )}
+            {!error && me?.guest && (
+              <p className="guest-small">
+                You are inside already as {me.user.display_name}. Entering again deletes that copy.{" "}
+                <a href={linksFor(me.guest.space_id).home}>
+                  Go back in as {me.user.display_name}
+                </a>
+              </p>
+            )}
+            {!error && !real && !me?.guest && (
+              <p className="guest-small">
+                No email needed. Everyone inside is invented, and the club is a private copy that
+                only you can see. It is deleted afterwards.
+              </p>
             )}
           </div>
-          <fieldset className="guest-crowd">
-            <legend>Or choose another situation</legend>
-            {items.map((one) => {
-              const who = variantOf(one.code);
-              return (
-                <Figure
-                  key={one.code}
-                  scenario={one}
-                  variant={who}
-                  edited={edits[`${one.code} ${who}`]}
-                  chosen={one === scenario}
-                  onChoose={() => choose(one.code, who)}
-                />
-              );
-            })}
-          </fieldset>
-        </main>
+          {profile ? (
+            <Facts profile={profile} />
+          ) : (
+            read.error && (
+              <Notice
+                tone="danger"
+                title={read.error.message}
+                action={
+                  <Button look="soft" size="s" onClick={() => void read.reload()}>
+                    Try again
+                  </Button>
+                }
+              />
+            )
+          )}
+        </div>
+        <fieldset className="guest-crowd">
+          <legend>Or choose another situation</legend>
+          {items.map((one) => {
+            const who = variantOf(one.code);
+            return (
+              <Figure
+                key={one.code}
+                scenario={one}
+                variant={who}
+                edited={edits[`${one.code} ${who}`]}
+                chosen={one === scenario}
+                onChoose={() => choose(one.code, who)}
+              />
+            );
+          })}
+        </fieldset>
       </div>
       {profile && (
         <EditProfile
@@ -266,22 +262,19 @@ function Chooser({ items }: { items: Scenario[] }) {
 
 function Closed() {
   return (
-    <div className="guest-field">
-      <PublicBar dark />
-      <main tabIndex={-1} className="guest-closed">
-        <h1>Guests cannot enter here</h1>
-        <p className="guest-summary">
-          This copy of Peerloom takes only people with an account. You can still read how it works.
-        </p>
-        <div className="guest-actions">
-          <LinkButton look="butter" href={links.register}>
-            Create an account
-          </LinkButton>
-          <LinkButton look="clear" href={links.how}>
-            Read how it works
-          </LinkButton>
-        </div>
-      </main>
+    <div className="guest-field guest-closed">
+      <h1>Guests cannot enter here</h1>
+      <p className="guest-summary">
+        This copy of Peerloom takes only people with an account. You can still read how it works.
+      </p>
+      <div className="guest-actions">
+        <LinkButton look="butter" href={links.register}>
+          Create an account
+        </LinkButton>
+        <LinkButton look="clear" href={links.how}>
+          Read how it works
+        </LinkButton>
+      </div>
     </div>
   );
 }
@@ -292,45 +285,46 @@ export default function GuestEntry() {
   const open = data?.available && data.items.length > 0;
   return (
     <div className="guest">
-      {!data ? (
-        <div className={scenarios.error ? undefined : "guest-field"}>
-          <PublicBar dark={!scenarios.error} />
-          <main tabIndex={-1} className="guest-closed">
-            <h1>Try Peerloom as a guest</h1>
-            {scenarios.error ? (
-              <ErrorState error={scenarios.error} retry={scenarios.reload} />
-            ) : (
-              <p className="guest-summary" role="status">
-                Finding someone for you
-              </p>
-            )}
-          </main>
-        </div>
-      ) : open ? (
-        <Chooser items={data.items} />
-      ) : (
-        <Closed />
-      )}
-      {open && (
-        <section className="guest-more">
-          <h2>What you find inside</h2>
-          <div>
-            <p>
-              <b>A club of invented people.</b> {listOf(["Skills", "free time", "sessions"])} are
-              made up. The rules that decide who fits you are the real ones.
-            </p>
-            <p>
-              <b>Nobody is really there.</b> You press a button, marked as a demo, to let someone
-              answer you.
-            </p>
-            <p>
-              <b>Your own copy.</b> No other visitor can see what you do. It closes after two hours
-              without use, and after eight hours at the latest.
-            </p>
+      <div className="guest-bar">
+        <PublicBar dark />
+      </div>
+      <main tabIndex={-1}>
+        {scenarios.error && !data ? (
+          <div className="guest-closed">
+            <h1 className="unseen">Try Peerloom as a guest</h1>
+            <ErrorState error={scenarios.error} retry={scenarios.reload} />
           </div>
-        </section>
-      )}
-      {data && <SharedSample />}
+        ) : !data ? (
+          <div className="guest-field guest-closed" role="status">
+            <h1>Try Peerloom as a guest</h1>
+            <p className="guest-summary">Finding someone for you</p>
+          </div>
+        ) : open ? (
+          <Chooser items={data.items} />
+        ) : (
+          <Closed />
+        )}
+        {open && (
+          <section className="guest-more">
+            <h2>What you find inside</h2>
+            <div>
+              <p>
+                <b>A club of invented people.</b> Skills, free time and sessions are made up. The
+                rules that decide who fits you are the real ones.
+              </p>
+              <p>
+                <b>Nobody is really there.</b> You press a button, marked as a demo, to let someone
+                answer you.
+              </p>
+              <p>
+                <b>Your own copy.</b> No other visitor can see what you do. It closes after two
+                hours without use, and after eight hours at the latest.
+              </p>
+            </div>
+          </section>
+        )}
+        {data && <SharedSample />}
+      </main>
       <PublicFoot />
     </div>
   );

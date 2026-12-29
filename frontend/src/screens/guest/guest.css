@@ -5,18 +5,16 @@
 /* A guest is about to act, so the field is cobalt. */
 .guest-field {
   display: flex;
-  min-height: min(100svh, 940px);
+  min-height: calc(min(100svh, 940px) - 80px);
   flex-direction: column;
   background: var(--cobalt);
   color: #fff;
 }
+.guest-bar {
+  background: var(--cobalt);
+}
 .guest-field :focus-visible {
   outline-color: var(--butter);
-}
-.guest-first {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
 }
 .guest-top {
   display: grid;
@@ -351,6 +349,9 @@
   }
 }
 @media (width < 720px) {
+  .guest-field {
+    min-height: calc(100svh - 68px);
+  }
   .guest-top {
     gap: 6px;
   }
@@ -393,5 +394,14 @@
   }
   .guest-says {
     display: none;
+  }
+}
+/* Both smaller choices stay in one row. */
+@media (width < 385px) {
+  .guest-field .guest-actions .ui-button.is-clear .icon {
+    display: none;
+  }
+  .guest-field .guest-actions .ui-button:is(.is-clear, .is-text) {
+    padding-inline: 8px;
   }
 }

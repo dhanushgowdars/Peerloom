@@ -1,11 +1,11 @@
 import { linksFor } from "../../app/routes";
 import { useMe, useSession } from "../../app/session";
 import type { GuestEntered } from "../../contracts";
-import { post } from "../../lib/api";
+import { useAction } from "../../lib/action";
+import { get, post } from "../../lib/api";
 import { clock, read } from "../../lib/time";
 import type { SignedIn } from "../../types";
 import { Button, ConfirmDialog, LinkButton, Panel, Refused, say } from "../../ui";
-import { useAction } from "../../lib/action";
 
 /** For a guest, and for the sample account that every visitor shares. */
 export function Visit() {
@@ -41,8 +41,9 @@ export function Visit() {
               keep="Keep going"
               harmless
               act={async () => {
-                const answer = await post<GuestEntered>("/demo/reset");
-                enter(answer as unknown as SignedIn, linksFor(answer.space_id).home);
+                const { space_id } = await post<GuestEntered>("/demo/reset");
+                // Read again, because this answer does not say that it is a guest.
+                enter(await get<SignedIn>("/me"), linksFor(space_id).home);
                 say("The demo is as it was at the start.");
               }}
             />

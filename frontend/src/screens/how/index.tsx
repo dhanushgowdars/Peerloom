@@ -190,21 +190,21 @@ export default function How() {
 
         <section className="how-rules">
           <div>
-            <h3>Who can be suggested to teach you</h3>
+            <h2>Who can be suggested to teach you</h2>
             <p>
               Someone in the same community who takes requests for the skill, says that they are at
               least one level above you, and has room in their week.
             </p>
           </div>
           <div>
-            <h3>If nobody teaches it</h3>
+            <h2>If nobody teaches it</h2>
             <p>
               Peerloom says so. You may see someone who teaches a related skill, and that is always
               labelled.
             </p>
           </div>
           <div>
-            <h3>If someone is asked a lot</h3>
+            <h2>If someone is asked a lot</h2>
             <p>
               People who already teach this week move down, so that the same few are not always asked
               first.

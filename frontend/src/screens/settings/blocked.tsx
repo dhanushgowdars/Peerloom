@@ -50,7 +50,6 @@ export function Blocked() {
           ) : (
             <EmptyState
               title="You have not blocked anyone"
-              small
               action={
                 <LinkButton look="soft" href={links.discover()}>
                   Go to Discover
