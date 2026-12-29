@@ -10,8 +10,8 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
 - **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner rejected how it looks (D71). Its behaviour and tests are kept.
-- **Concept A is the chosen design** (D74), as four working pages on `design/peerloom-v2`. See the [second round](design/v2/README.md).
-- **The [complete scope](COMPLETE_SCOPE.md) is approved** (D75) and being built on `peerloom-complete`. See its [progress](phases/COMPLETE_SCOPE_PROGRESS.md).
+- **Concept A is the chosen design** (D74). See the [second round](design/v2/README.md).
+- **The [complete scope](COMPLETE_SCOPE.md) is approved** (D75) and being built on `peerloom-complete`. Its backend is merged. The screens are being built on `wp/f1` to `wp/f5`. See the [progress](phases/COMPLETE_SCOPE_PROGRESS.md).
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
