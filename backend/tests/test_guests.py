@@ -6,7 +6,7 @@ import time
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -35,6 +35,7 @@ from app.models import (
     XpEvent,
 )
 from seeds import sample
+from seeds.resources import load_resources
 from tests.booking import free, offers, wants
 from tests.conftest import Clock, NewPerson, Person, World, code_of, invite, make_settings, skill
 from tests.guests import (
@@ -100,6 +101,55 @@ def test_a_guest_finds_a_club_that_is_alive(visitor: Visitor, db: Session, code:
     emails = list(db.scalars(select(User.email)))
     assert all(re.fullmatch(r"[0-9a-f-]{36}@guest\.invalid", email) for email in emails)
     assert None not in set(db.scalars(select(Event.space_id)))
+
+
+@pytest.mark.parametrize("code", CODES)
+@pytest.mark.parametrize("now", ["2027-01-11T00:01:00+05:30", "2027-01-17T23:58:00+05:30"])
+def test_progress_board_and_notices(
+    visitor: Visitor, app: FastAPI, clock: Clock, code: str, now: str
+) -> None:
+    """Just after a week starts, and just before it ends."""
+    with app.state.session_factory.begin() as session:
+        load_resources(session)
+    clock.time = datetime.fromisoformat(now)
+    guest = enter(visitor, code)
+    space = guest.ids["space"]
+
+    mine = guest.get("/me/progress").json()
+    assert (mine["streak"]["current"], mine["streak"]["longest"]) == (5, 9)
+    assert {a["code"] for a in mine["achievements"] if a["earned_on"]} >= {
+        "first_session", "streak_7",
+    }  # fmt: skip
+    assert all(day["day"] <= mine["today"] for day in mine["days"])
+
+    board = guest.get(f"{space}/leaderboard").json()
+    assert (board["joined"], board["shown"], board["top"]) == (False, False, [])
+    board = guest.put(f"{space}/leaderboard/me", {"joined": True}).json()
+    assert board["shown"]
+    assert len(board["top"]) >= 5
+
+    notices = guest.get("/me/notifications").json()["items"]
+    kinds = [notice["kind"] for notice in notices]
+    assert {"please_confirm", "request_received", "session_completed"} <= set(kinds)
+    assert all(notice["person"] and notice["skill"] for notice in notices)
+
+    saved = guest.get("/resources?saved=true").json()["items"]
+    taught = guest.get(f"/resources?skill_id={skill('Python')}").json()["items"]
+    assert len(saved) == 3 if code == "beginner" else len(saved) <= 3
+    assert taught
+
+    # What was there already is never counted again.
+    [session] = [
+        s for s in guest.get(f"{space}/sessions?when=past").json()["items"]
+        if s["status"] == "confirmed"
+    ]  # fmt: skip
+    done = guest.post(f"{space}/sessions/{session['id']}/reflections", {"happened": True})
+    assert done.json()["status"] == "completed"
+    after = guest.get("/me/progress").json()
+    assert after["xp"] - mine["xp"] in {20, 30}
+    yesterday = date.fromisoformat(mine["today"]) - timedelta(days=1)
+    assert guest.put(f"/me/learning-log/{yesterday}", {"minutes": 15}).status_code == 200
+    assert guest.get("/me/progress").json()["xp"] == after["xp"]
 
 
 def test_the_club_moves_to_the_visitor(visitor: Visitor, db: Session) -> None:

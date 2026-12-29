@@ -691,7 +691,7 @@ class Copy:
                 what = "together" if kind == "together" else name
                 day = starts_at.astimezone(ZoneInfo(who.zone)).date()
                 points = 30 if what == "taught" else 20
-                self._xp(who, what, str(id_), points, day, settled_at, skill, other)
+                self._xp(who, what, str(id_), points, day, settled_at, skill_id(skill), other)
         return request, id_, agreed_at
 
     def _xp(
@@ -702,7 +702,7 @@ class Copy:
         points: int,
         day: date,
         at: datetime,
-        skill: str | None = None,
+        skill: uuid.UUID | None = None,
         partner: Someone | None = None,
     ) -> None:
         self.add(
@@ -714,7 +714,7 @@ class Copy:
             points=points,
             day=day,
             space_id=self.space_id if partner else None,
-            skill_id=skill_id(skill) if skill else None,
+            skill_id=skill,
             partner_id=partner.user_id if partner else None,
             created_at=at,
         )
@@ -902,7 +902,7 @@ class Copy:
                 created_at=at,
                 updated_at=at,
             )
-            self._xp(self.me, "log", day.isoformat(), 5, day, at)
+            self._xp(self.me, "log", day.isoformat(), 5, day, at, mine[0] if mine else None)
 
     def named(self) -> tuple[uuid.UUID, str, str | None]:
         """The person whom the scenario is about: a member, or by public id a stranger."""
