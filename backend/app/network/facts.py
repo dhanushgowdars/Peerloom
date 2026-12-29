@@ -1,42 +1,34 @@
-"""What people chose to show about themselves. The only place in this module that reads it.
-
-The facts belong to app/about, which will offer this query as a function. Until then it is
-written here as SQL, because a module must not import another module's tables.
-"""
+"""What people chose to show about themselves. The only place in this module that reads it."""
 
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import String, Uuid, func, literal, select, text
+from sqlalchemy import Uuid, case, func, literal, select
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Session
 
-_COLUMNS = {
-    "user_id": Uuid,
-    "languages": JSONB,
-    "country_code": String,
-    "city": String,
-    "institution_id": Uuid,
-    "institution": String,
-    "department": String,
-}
+from app.about import service as about
+from app.network.models import DiscoveryProfile as Profile
+
+_entered = about.profile_columns()
+_NONE: Any = literal([], JSONB)
 
 # A field that is not shown is empty from here on, exactly as if it had never been entered.
 # Everything else in this module uses only this, so it cannot filter by, order by or return it.
 shown = (
-    text(
-        "SELECT d.user_id,"
-        " CASE WHEN d.show_languages THEN nullif(p.languages, '[]'::jsonb) END AS languages,"
-        " CASE WHEN d.show_country THEN p.country_code END AS country_code,"
-        " CASE WHEN d.show_city THEN p.city END AS city,"
-        " CASE WHEN d.show_institution THEN p.institution_id END AS institution_id,"
-        " CASE WHEN d.show_institution THEN"
-        " (SELECT i.name FROM institutions i WHERE i.id = p.institution_id) END AS institution,"
-        " CASE WHEN d.show_department THEN p.department END AS department"
-        " FROM discovery_profiles d LEFT JOIN learner_profiles p ON p.user_id = d.user_id"
+    select(
+        Profile.user_id,
+        case((Profile.show_languages, func.nullif(_entered.c.languages, _NONE, type_=JSONB))).label(
+            "languages"
+        ),
+        case((Profile.show_country, _entered.c.country_code)).label("country_code"),
+        case((Profile.show_city, _entered.c.city)).label("city"),
+        case((Profile.show_institution, _entered.c.institution_id)).label("institution_id"),
+        case((Profile.show_institution, _entered.c.institution)).label("institution"),
+        case((Profile.show_department, _entered.c.department)).label("department"),
     )
-    .columns(**_COLUMNS)
+    .outerjoin(_entered, _entered.c.user_id == Profile.user_id)
     .subquery("shown")
 )
 
@@ -79,6 +71,4 @@ def read_shown(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, Facts]:
 
 def my_languages(session: Session, user_id: uuid.UUID) -> dict[str, str]:
     """The person's own languages, for their own page only, whether or not they show them."""
-    query = text("SELECT languages FROM learner_profiles WHERE user_id = :id")
-    languages = session.scalar(query.columns(languages=JSONB), {"id": user_id})
-    return {item["code"]: item["comfort"] for item in languages or []}
+    return about.languages_of(session, user_id)

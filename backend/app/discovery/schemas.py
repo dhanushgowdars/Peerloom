@@ -15,8 +15,20 @@ ReasonCode = Literal[
     "shared_time",
     "can_swap",
     "no_shared_time",
+    # Only with a relationship
+    "both_learning",
+    "same_level",
+    "near_level",
+    "same_target",
+    "shared_language",
+    "partly_shared_language",
+    "no_shared_language",
+    "language_not_listed",
+    "shared_interest",
+    "same_department",
+    "same_institution",
 ]
-
+RelationshipFilter = Literal["any", "mentor", "together", "exchange"]
 
 Hint = Literal["add_skills_to_learn", "add_free_time"]
 
@@ -33,9 +45,15 @@ class SharedTime(Output):
 class ReasonOut(Output):
     code: ReasonCode
     skills: list[SkillRef] = Field([])
-    levels: int | None = Field(None, description="How many levels above you. Self-reported.")
+    levels: int | None = Field(
+        None,
+        description="How many levels above you. For `same_level` and `near_level`, their own "
+        "level. Self-reported.",
+    )
     goals: list[str] = Field([], description="Your own goals")
     times: list[SharedTime] = Field([], description="The first three")
+    languages: list[str] = Field([], description="Codes of languages in common")
+    interests: list[str] = Field([], description="Codes of interests in common")
 
 
 class SuggestionOut(Output):
@@ -45,6 +63,13 @@ class SuggestionOut(Output):
     related: bool = Field(description="They teach a related skill, not the one that is wanted")
     reasons: list[ReasonOut]
     warnings: list[ReasonOut]
+    relationship: Literal["mentor", "together"] = Field(
+        description="`together` means that both are learning the skill, and nobody teaches"
+    )
+    exchange: bool = Field(
+        description="Each can teach the other a skill that they want, and both have room this "
+        "week. Always false when no `relationship` was asked for."
+    )
 
 
 class GapOut(Output):
@@ -66,6 +91,9 @@ class SuggestionsOut(Output):
     hints: list[Hint]
     time_zone: str
     rule_version: str
+    hidden_by_language: int = Field(
+        description="People left out because you asked for a language in common"
+    )
 
 
 class LinkOut(Output):
@@ -81,6 +109,7 @@ class ConnectionOut(Output):
     skill_id: uuid.UUID
     state: Literal["requested", "confirmed", "completed"]
     i_teach: bool
+    kind: Literal["teach", "together"]
 
 
 AnyLens = Lens | Literal["completed"]
@@ -129,6 +158,9 @@ class ReplacementOut(Output):
     ends_at: datetime
     time_changes: bool = Field(description="Whether this differs from the cancelled time")
     reasons: list[ReasonOut] = Field([], description="For a person")
+    relationship: Literal["mentor", "together"] = Field(
+        description="Ask a person with the same `kind` of request: teach, or together"
+    )
 
 
 class ReplacementsOut(Output):

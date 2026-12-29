@@ -1,12 +1,17 @@
 import uuid
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
+from app.about import service as about
+from app.about.schemas import AboutOut
 from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.db import Db
 from app.deps import require
+from app.network import service as network
 from app.permissions import Action
 from app.profiles import schemas as s
 from app.profiles import service
@@ -51,6 +56,18 @@ def add_skill(body: s.SkillIn, me: SkillManager, db: Db) -> s.SkillOut:
     return _skill(service.add_skill(db, me, name=body.name, area=body.area))
 
 
+def _about(db: Session, me: Membership, member: Membership) -> AboutOut | None:
+    if member.user_id in network.hidden_from(db, me.user_id):
+        return None  # The same answer as when they hide it
+    facts = about.facts_of(db, [member.user_id]).get(member.user_id)
+    if facts is None:
+        return None
+    spoken = [{"code": code, "comfort": comfort} for code, comfort in facts.languages.items()]
+    return AboutOut.model_validate(
+        {**asdict(facts), "languages": spoken, "time_zone": member.user.time_zone}
+    )
+
+
 @router.get("/members/{membership_id}", tags=["members"])
 def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileOut:
     """One person and the skills they offer or want. Never their goals or free time."""
@@ -64,6 +81,7 @@ def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileO
             s.MemberSkillOut(**_my_skill(row).model_dump(exclude={"id"}))
             for row in service.list_member_skills(db, member.id)
         ],
+        about=_about(db, me, member),
     )
 
 

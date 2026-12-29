@@ -709,3 +709,14 @@ def accept_invite(session: Session, user: User, code: str) -> Membership:
         space_id=invite.space_id,
     )
     return membership
+
+
+# --- For app/about ----------------------------------------------------------------------
+
+
+def set_portrait(user: User, portrait: str | None) -> bool:
+    """Store the drawing that someone chose, and say whether it changed.
+
+    The caller has locked the account, and records the change.
+    """
+    return bool(apply_changes(user, {"portrait": portrait}))

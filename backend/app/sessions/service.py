@@ -4,6 +4,7 @@ Rows are always locked in this order: memberships, swaps, requests, sessions, us
 is locked by ascending identifier.
 """
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -19,6 +20,7 @@ from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
+from app.network import service as network
 from app.profiles import service as profiles
 from app.schemas import decode_cursor, encode_cursor
 from app.sessions.models import (
@@ -27,13 +29,23 @@ from app.sessions.models import (
     LearningSession,
     Reflection,
     Seat,
+    SessionKind,
     SessionRequest,
     SessionStatus,
     Swap,
 )
+from engine.together import MOST_STUDY_SESSIONS
 
 People = dict[uuid.UUID, Membership]
 TIME_TO_ANSWER = timedelta(days=14)
+WEEK = timedelta(days=7)
+# In a private pair, a link leads only to these. A pattern is used rather than a parser, because
+# browsers and parsers can disagree about where an address leads.
+MEETING_LINK = re.compile(
+    r"https://(meet\.jit\.si|meet\.google\.com|([a-z0-9-]+\.)+zoom\.us"
+    r"|teams\.microsoft\.com|teams\.live\.com)/[^\\]*",
+    re.IGNORECASE,
+)
 
 
 def _note(session: Session, row: LearningSession, type_: str, actor: Membership | None) -> None:
@@ -192,6 +204,13 @@ def list_open(
         .order_by(s.starts_at, s.id)
         .limit(limit)
     )
+    if hidden := network.hidden_from(session, me.user_id):
+        # Neither the teacher nor anyone who has a seat may be someone they blocked.
+        apart = select(Membership.id).where(
+            Membership.space_id == me.space_id, Membership.user_id.in_(hidden)
+        )
+        joined = select(Seat.session_id).where(Seat.learner_id.in_(apart), Seat.status == "active")
+        query = query.where(s.teacher_id.not_in(apart), s.id.not_in(joined))
     if skill_id:
         query = query.where(s.skill_id == skill_id)
     return list(session.scalars(query))
@@ -222,26 +241,100 @@ def reflections_of(session: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, li
 # --- Booking ----------------------------------------------------------------------------
 
 
-def teaching_counts(
-    session: Session, space_id: uuid.UUID, start: datetime, end: datetime
-) -> dict[uuid.UUID, int]:
-    """How many sessions each person has agreed to teach between two moments."""
-    s = LearningSession
-    rows = session.execute(
-        select(s.teacher_id, func.count())
-        .where(s.space_id == space_id, s.status.in_(["confirmed", "completed"]))
-        .where(s.starts_at >= start, s.starts_at < end)
-        .group_by(s.teacher_id)
+def counted_with(session: Session, me: Membership) -> list[uuid.UUID]:
+    """The memberships that share one person's limits.
+
+    Each community has its own. All of a person's private pairs count together, because each
+    is only a small part of what they agreed to.
+    """
+    if me.space.kind != "pair":
+        return [me.id]
+    query = select(Membership.id).where(
+        Membership.user_id == me.user_id, Membership.space.has(kind="pair")
     )
-    return {teacher: count for teacher, count in rows}
+    return list(session.scalars(query))
+
+
+def _agreed(
+    session: Session, me: Membership, kind: SessionKind, start: datetime, end: datetime
+) -> dict[uuid.UUID, list[datetime]]:
+    """When each member's sessions of one kind begin. Only teaching is a load on one person."""
+    s = LearningSession
+    chosen = [
+        s.kind == kind,
+        s.status.in_(["confirmed", "completed"]),
+        s.starts_at >= start,
+        s.starts_at < end,
+    ]
+    here: dict[uuid.UUID, uuid.UUID] = {}
+    if me.space.kind == "pair":
+        people = session.scalars(
+            select(Membership)
+            .where(Membership.space_id == me.space_id)
+            .options(joinedload(Membership.space))
+        )
+        here = {other: person.id for person in people for other in counted_with(session, person)}
+    else:
+        chosen.append(s.space_id == me.space_id)
+
+    def of(column: Any) -> Any:
+        return and_(*chosen, column.in_(list(here))) if here else and_(*chosen)
+
+    query = select(s.teacher_id, s.starts_at).where(of(s.teacher_id))
+    rows = list(session.execute(query))
+    if kind == "together":
+        seats = select(Seat.learner_id, s.starts_at).join(s, s.id == Seat.session_id)
+        rows += session.execute(seats.where(Seat.status == "active", of(Seat.learner_id)))
+    found: dict[uuid.UUID, list[datetime]] = {}
+    for person, starts_at in rows:
+        found.setdefault(here.get(person, person), []).append(starts_at)
+    return found
+
+
+def teaching_counts(
+    session: Session, me: Membership, start: datetime, end: datetime
+) -> dict[uuid.UUID, int]:
+    """How many sessions each member of a space has agreed to teach between two moments."""
+    return {id_: len(at) for id_, at in _agreed(session, me, "teach", start, end).items()}
+
+
+def study_counts(
+    session: Session, me: Membership, start: datetime, end: datetime
+) -> dict[uuid.UUID, int]:
+    """The same for learning together, for both people in each session."""
+    return {id_: len(at) for id_, at in _agreed(session, me, "together", start, end).items()}
 
 
 def check_week(session: Session, teacher: Membership, starts_at: datetime) -> None:
     """Refuse a session above the teacher's limit for that week. Exact only while locked."""
     week = clock.week_of(starts_at, teacher.space.time_zone)
-    count = teaching_counts(session, teacher.space_id, *week).get(teacher.id, 0)
+    count = teaching_counts(session, teacher, *week).get(teacher.id, 0)
     if count >= teacher.weekly_limit:
         raise Problem(409, "week_full", "This would pass the weekly teaching limit")
+
+
+def has_room_to_study(taken: list[datetime], starts_at: datetime) -> bool:
+    """Whether every seven days that contain this session would hold at most three of them.
+
+    `taken` has only coming sessions, so nobody ever has more than three ahead in a week.
+    """
+    near = sorted([*(at for at in taken if abs(at - starts_at) < WEEK), starts_at])
+    ends = zip(near, near[MOST_STUDY_SESSIONS:], strict=False)
+    return all(last - first >= WEEK for first, last in ends)
+
+
+def coming_study(
+    session: Session, me: Membership, start: datetime, end: datetime
+) -> dict[uuid.UUID, list[datetime]]:
+    """When members have agreed to learn together, near these times and not in the past."""
+    return _agreed(session, me, "together", max(clock.now(), start - WEEK), end + WEEK)
+
+
+def check_study(session: Session, people: list[Membership], starts_at: datetime) -> None:
+    """Refuse a fourth session of learning together in seven days. Exact only while locked."""
+    taken = coming_study(session, people[0], starts_at, starts_at)
+    if not all(has_room_to_study(taken.get(person.id, []), starts_at) for person in people):
+        raise Problem(409, "week_full", "One of you already has three study sessions in that week")
 
 
 def is_booked(session: Session, user_id: uuid.UUID, starts_at: datetime, ends_at: datetime) -> bool:
@@ -318,15 +411,22 @@ def confirm(
     """Turn accepted requests into sessions. The caller has locked the people and requests."""
     made: list[LearningSession] = []
     wanted = []
+    if me.space.kind == "pair":
+        # Limits here cover other pairs, so two answers in different pairs must take turns.
+        accounts.lock_users(session, {person.user_id for person in people.values()})
     for request in asked:
         teacher, learner = people[request.teacher_id], people[request.learner_id]
-        check_week(session, teacher, request.starts_at)
+        if request.kind == "together":
+            check_study(session, [teacher, learner], request.starts_at)
+        else:
+            check_week(session, teacher, request.starts_at)
         row = LearningSession(
             space_id=request.space_id,
             teacher_id=teacher.id,
             skill_id=request.skill_id,
             request_id=request.id,
             swap_id=swap.id if swap else None,
+            kind=request.kind,
             starts_at=request.starts_at,
             ends_at=request.ends_at,
         )
@@ -360,6 +460,7 @@ def join(session: Session, me: Membership, id_: uuid.UUID) -> LearningSession:
     )
     if me.id in taken:
         raise Problem(409, "already_joined", "You already have a seat in this session")
+    _refuse_blocked(session, me, {row.teacher_id, *taken})
     if len(taken) >= row.seat_count:
         raise Problem(409, "session_full", "The last seat has been taken")
     session.add(Seat(session_id=row.id, learner_id=me.id, status="active"))
@@ -368,6 +469,14 @@ def join(session: Session, me: Membership, id_: uuid.UUID) -> LearningSession:
     _note(session, row, "seat.joined", me)
     session.flush()
     return row
+
+
+def _refuse_blocked(session: Session, me: Membership, others: set[uuid.UUID]) -> None:
+    """Someone who blocked this person, or was blocked, has no session that they can find."""
+    if hidden := network.hidden_from(session, me.user_id):
+        users = select(Membership.user_id).where(Membership.id.in_(others))
+        if hidden & set(session.scalars(users)):
+            raise not_found()
 
 
 def _still_coming(row: LearningSession) -> None:
@@ -397,7 +506,14 @@ def edit(
     if status_now(row) not in {"confirmed", "completed"}:
         raise _final(row)
     if row.teacher_id != me.id and changes.keys() & {"seat_count", "meeting_link"}:
-        raise Problem(403, "not_allowed", "Only the teacher can change the seats or the link")
+        who = "teacher" if row.kind == "teach" else "person who was asked"
+        raise Problem(403, "not_allowed", f"Only the {who} can change the seats or the link")
+    if row.kind == "together" and changes.get("seat_count", 1) != 1:
+        raise Problem(403, "not_allowed", "Learning together is for two people")
+    if me.space.kind == "pair" and not _may_link(changes.get("meeting_link")):
+        raise Problem(
+            422, "link_not_allowed", "Use a link from Jitsi, Google Meet, Zoom or Microsoft Teams"
+        )
     if "seat_count" in changes:
         _still_coming(row)
         if changes["seat_count"] < len(active_learners(row)):
@@ -407,6 +523,22 @@ def edit(
         _note(session, row, "session.updated", me)
         session.flush()
     return row
+
+
+def _may_link(link: str | None) -> bool:
+    return link is None or MEETING_LINK.fullmatch(link) is not None
+
+
+def clear_links(session: Session, user_id: uuid.UUID) -> None:
+    """Remove the meeting links of someone who deletes their account, in every space (D83).
+
+    A personal meeting room can identify someone, and only the teacher or host can set a link.
+    """
+    s = LearningSession
+    theirs = select(Membership.id).where(Membership.user_id == user_id)
+    query = select(s.id).where(s.teacher_id.in_(theirs), s.meeting_link.is_not(None))
+    ids = list(session.scalars(query.order_by(s.id).with_for_update()))
+    session.execute(update(s).where(s.id.in_(ids)).values(meeting_link=None))
 
 
 @dataclass(frozen=True)
@@ -510,7 +642,7 @@ def reflect(
         raise _final(row)
     if row.ends_at > clock.now():
         raise Problem(409, "not_finished", "This session has not finished yet")
-    if row.teacher_id == me.id and new_level is not None:
+    if row.kind == "teach" and row.teacher_id == me.id and new_level is not None:
         raise Problem(422, "invalid_level", "Only learners record a new level")
     answers = {r.author_id: r for r in reflections_of(session, [row.id])[row.id]}
     mine = answers.get(me.id)
@@ -640,8 +772,9 @@ def count_waiting(session: Session, me: Membership) -> Waiting:
 class Lost:
     """A session that was cancelled for one of its learners."""
 
+    kind: SessionKind
     id: uuid.UUID
-    teacher_id: uuid.UUID
+    other_id: uuid.UUID  # Who taught, or who would have learned with them
     skill_id: uuid.UUID
     starts_at: datetime
     ends_at: datetime
@@ -649,9 +782,12 @@ class Lost:
 
 def get_lost(session: Session, me: Membership, id_: uuid.UUID) -> Lost:
     row = get_session(session, me, id_)
-    if row.status != "cancelled" or row.teacher_id == me.id:
+    # Learning together has no teacher. A seat that was given up means that the other person left.
+    left = row.kind == "together" and any(seat.status == "left" for seat in row.seats)
+    if row.status != "cancelled" or (row.teacher_id == me.id and not left):
         raise Problem(409, "not_affected", "Replacements are for learners of a cancelled session")
-    return Lost(row.id, row.teacher_id, row.skill_id, row.starts_at, row.ends_at)
+    other = row.seats[0].learner_id if left else row.teacher_id
+    return Lost(row.kind, row.id, other, row.skill_id, row.starts_at, row.ends_at)
 
 
 @dataclass(frozen=True)
@@ -662,6 +798,7 @@ class Connection:
     skill_id: uuid.UUID
     state: str  # requested, confirmed or completed
     i_teach: bool
+    kind: SessionKind = "teach"
 
 
 def session_connections(session: Session, me: Membership) -> set[Connection]:
@@ -672,9 +809,10 @@ def session_connections(session: Session, me: Membership) -> set[Connection]:
             continue
         learners = active_learners(row)
         if row.teacher_id == me.id:
-            found |= {Connection(p, row.skill_id, row.status, True) for p in learners}
+            teach = row.kind == "teach"
+            found |= {Connection(p, row.skill_id, row.status, teach, row.kind) for p in learners}
         elif me.id in learners:
-            found.add(Connection(row.teacher_id, row.skill_id, row.status, False))
+            found.add(Connection(row.teacher_id, row.skill_id, row.status, False, row.kind))
     return found
 
 

@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -105,7 +105,7 @@ def _sessions(db: Session, me: Membership, rows: list[LearningSession]) -> list[
                     for seat in row.seats
                     if seat.status == ("released" if row.status == "cancelled" else "active")
                 ],
-                i_teach=row.teacher_id == me.id,
+                i_teach=row.teacher_id == me.id and row.kind == "teach",
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
@@ -182,10 +182,15 @@ def list_requests(
 def send_request(
     body: s.RequestIn, me: Asker, db: Db, request: Request, idempotency_key: IdempotencyKey
 ) -> s.RequestOut:
-    """Ask someone to teach you at a time. It expires after 72 hours, or when that time comes."""
+    """Ask someone to teach you, or to learn with you, at a time.
+
+    It expires after 72 hours, or when that time comes.
+    """
 
     def work() -> s.RequestOut:
-        return _request(db, me, asking.send_request(db, me, body.to, _wanted(body), body.message))
+        wanted = replace(_wanted(body), kind=body.kind)
+        row = asking.send_request(db, me, body.to, wanted, body.message)
+        return _request(db, me, row)
 
     return once(db, request, me, idempotency_key, body, work)
 
