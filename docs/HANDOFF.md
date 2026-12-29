@@ -11,7 +11,7 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **The API is frozen.** A test fails on any change that is not recorded.
 - **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner rejected how it looks (D71). Its behaviour and tests are kept.
 - **Concept A is the chosen design** (D74), as four working pages on `design/peerloom-v2`. See the [second round](design/v2/README.md).
-- **A larger product scope is proposed** in the [complete scope](COMPLETE_SCOPE.md), on `plan/complete-scope`. No code, table or rule changes before the owner approves it.
+- **The [complete scope](COMPLETE_SCOPE.md) is approved** (D75) and being built on `peerloom-complete`. See its [progress](phases/COMPLETE_SCOPE_PROGRESS.md).
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
@@ -37,7 +37,7 @@ Someone can register in a browser and go all the way to a completed session, wit
    git push origin m3-sessions
    ```
 
-5. The owner reads the [complete scope](COMPLETE_SCOPE.md), answers its [seven questions](COMPLETE_SCOPE.md#18-owner-decisions), and approves it or lists changes. Work then starts with wave 0.
+5. Continue with the next open package in the [progress record](phases/COMPLETE_SCOPE_PROGRESS.md).
 
 ## Read in this order
 

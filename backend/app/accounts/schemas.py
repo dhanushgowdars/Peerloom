@@ -67,6 +67,7 @@ class UserOut(Output):
     email: str
     time_zone: str
     is_sample: bool
+    portrait: str | None = Field(description="A drawing you chose. Null means initials.")
 
 
 class SignedInOut(Output):
@@ -94,6 +95,7 @@ class SpaceOut(Output):
     name: str
     time_zone: str
     is_sample: bool
+    kind: Literal["group", "pair"] = Field(description="A pair is private to two people")
     my_role: Role
     my_membership_id: uuid.UUID
 
@@ -115,6 +117,7 @@ class MembershipPatch(Input):
 class MemberOut(Output):
     id: uuid.UUID = Field(description="Identifies this person inside this space only")
     display_name: str
+    portrait: str | None
     role: Role
 
 

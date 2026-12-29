@@ -25,7 +25,7 @@ TimeViewer = Annotated[Membership, Depends(require(Action.VIEW_SHARED_TIME))]
 
 
 def _person(snapshot: Snapshot, id_: uuid.UUID) -> PersonRef:
-    return PersonRef(id=id_, display_name=snapshot.names[id_])
+    return PersonRef(id=id_, display_name=snapshot.names[id_], portrait=snapshot.portraits[id_])
 
 
 def _people(snapshot: Snapshot, ids: Iterable[uuid.UUID]) -> list[PersonRef]:

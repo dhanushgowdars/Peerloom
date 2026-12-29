@@ -21,6 +21,8 @@ from app.profiles.models import Skill
 AskStatus = Literal["pending", "accepted", "declined", "withdrawn", "expired"]
 SessionStatus = Literal["confirmed", "completed", "cancelled", "not_held", "unconfirmed"]
 SeatStatus = Literal["active", "left", "released"]
+# In a `together` session nobody teaches. `teacher_id` is then the host: who was asked.
+SessionKind = Literal["teach", "together"]
 
 # Every change of state that is allowed. A database trigger also refuses to change a final one.
 ASK_CHANGES: dict[str, set[str]] = {"pending": {"accepted", "declined", "withdrawn", "expired"}}
@@ -42,6 +44,7 @@ class SessionRequest(HasId, HasUpdatedAt, Base):
     __table_args__ = (
         CheckConstraint(_ASK_STATUSES, name="status"),
         CheckConstraint("sender_id <> recipient_id", name="not_oneself"),
+        CheckConstraint("kind IN ('teach', 'together')", name="kind"),
         CheckConstraint("teacher_id IN (sender_id, recipient_id)", name="teacher"),
         CheckConstraint("ends_at > starts_at", name="times"),
         CheckConstraint("expires_at <= starts_at", name="expiry"),
@@ -52,6 +55,7 @@ class SessionRequest(HasId, HasUpdatedAt, Base):
             "recipient_id",
             "teacher_id",
             "skill_id",
+            "kind",
             unique=True,
             postgresql_where=text("status = 'pending'"),
         ),
@@ -68,6 +72,9 @@ class SessionRequest(HasId, HasUpdatedAt, Base):
     ends_at: Mapped[datetime]
     expires_at: Mapped[datetime]
     message: Mapped[str | None]
+    kind: Mapped[SessionKind] = mapped_column(
+        String, server_default=text("'teach'"), default="teach"
+    )
     status: Mapped[AskStatus] = mapped_column(String, default="pending")
     # The request that this one answers with another time
     previous_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -122,6 +129,7 @@ class LearningSession(HasId, HasUpdatedAt, Base):
             name="status",
         ),
         CheckConstraint("seat_count BETWEEN 1 AND 3", name="seat_count"),
+        CheckConstraint("kind IN ('teach', 'together')", name="kind"),
         CheckConstraint("ends_at > starts_at", name="times"),
         CheckConstraint("meeting_link LIKE 'https://%'", name="meeting_link"),
         UniqueConstraint("request_id"),
@@ -138,6 +146,9 @@ class LearningSession(HasId, HasUpdatedAt, Base):
     starts_at: Mapped[datetime]
     ends_at: Mapped[datetime]
     seat_count: Mapped[int] = mapped_column(default=1)
+    kind: Mapped[SessionKind] = mapped_column(
+        String, server_default=text("'teach'"), default="teach"
+    )
     status: Mapped[SessionStatus] = mapped_column(String, default="confirmed")
     # Goes up with every change that someone else could have missed
     version: Mapped[int] = mapped_column(default=1)

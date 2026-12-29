@@ -1,8 +1,8 @@
 # Complete scope: roadmap amendment
 
-**Status: proposed on 29 December 2026. Not approved, and nothing in it is built.** Once approved, it is merged into the [roadmap](PEERLOOM_ROADMAP.md) and the [decision log](DECISION_LOG.md), and this page becomes the plan of record for the work packages. Until then the roadmap stands.
+**Status: approved by the owner on 29 December 2026** (D75 to D84), and being built on `peerloom-complete`. This page is the plan of record for the work packages. Public deployment is not approved.
 
-Sections 1 to 4 are **verified facts**. Sections 5 to 18 are **proposals**. File and line references are in the five [review reports](evidence/scope-review/README.md). Where a report and this page differ, this page is the later decision.
+Sections 1 to 4 are **verified facts**. Sections 5 to 18 were the proposal, and are now the approved scope. File and line references are in the five [review reports](evidence/scope-review/README.md). Where a report and this page differ, this page is the later decision.
 
 **Contents:** [1 Baseline](#1-verified-baseline) · [2 Original](#2-what-skill-sync-really-did) · [3 Coverage](#3-feature-coverage) · [4 Inputs](#4-what-people-can-enter-today) · [5 Scope](#5-final-scope) · [6 Reversals](#6-earlier-decisions-that-change) · [7 Data and API](#7-database-and-api) · [8 Matching](#8-matching) · [9 Languages](#9-languages) · [10 Discovery](#10-discovery-beyond-a-community) · [11 Guests](#11-guests-and-demo-profiles) · [12 Resources and meetings](#12-resources-and-meetings) · [13 Progress](#13-activity-xp-streaks-and-leaderboards) · [14 Screens](#14-screens) · [15 Work](#15-work-packages-and-parallel-work) · [16 Acceptance](#16-acceptance-criteria) · [17 Risks](#17-risks) · [18 Owner decisions](#18-owner-decisions)
 
@@ -387,7 +387,7 @@ Each package has its own branch and worktree, and owns its files. Only the integ
 
 ## 18. Owner decisions
 
-Approving the plan accepts the recommended answer to each, unless you say otherwise.
+The owner accepted every recommended answer on 29 December 2026.
 
 | # | Question | Recommended |
 | --- | --- | --- |

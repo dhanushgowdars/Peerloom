@@ -99,8 +99,14 @@ def _check_levels(direction: str, level: int, target_level: int | None) -> None:
         raise Problem(422, "invalid_level", "Choose a target above your current level")
 
 
+def _check_together(direction: str, study_together: bool) -> None:
+    if study_together and direction == "teach":
+        raise Problem(422, "invalid_level", "Learn together only what you are learning")
+
+
 def add_my_skill(session: Session, me: Membership, **values: Any) -> MemberSkill:
     _check_levels(values["direction"], values["level"], values["target_level"])
+    _check_together(values["direction"], values.get("study_together", False))
     skill = get_skill(session, me.space_id, values.pop("skill_id"))
     row = MemberSkill(membership_id=me.id, skill=skill, **values)
     session.add(row)
@@ -187,6 +193,7 @@ def update_my_skill(
         changes.get("level", row.level),
         changes.get("target_level", row.target_level),
     )
+    _check_together(row.direction, changes.get("study_together", row.study_together))
     if apply_changes(row, changes):
         _record(session, me, "member_skill.updated", row.id)
     return row

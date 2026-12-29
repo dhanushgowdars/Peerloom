@@ -139,6 +139,7 @@ def erase(session: Session, user: User) -> None:
     user.password_hash = None
     user.time_zone = "UTC"
     user.deleted_at = session.scalar(select(func.now()))
+    user.portrait = None
     for model in (UserSession, KnownDevice):
         session.execute(delete(model).where(model.user_id == user.id))
     record(session, "user.deleted", actor_id=user.id, subject_id=user.id)

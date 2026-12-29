@@ -99,6 +99,7 @@ def find_session_user(session: Session, token: str) -> User | None:
             UserSession.token_hash == security.hash_token(token),
             UserSession.revoked_at.is_(None),
             UserSession.expires_at > func.now(),
+            User.suspended_at.is_(None),
         )
     )
 
@@ -222,10 +223,11 @@ def lock_members(
     return {member.id: member for member in session.scalars(query)}
 
 
-def names_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
-    """The names of current and former members."""
-    query = select(Membership.id, User.display_name).join(Membership.user)
-    return {id_: name for id_, name in session.execute(query.where(Membership.id.in_(ids)))}
+def names_of(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[str, str | None]]:
+    """The names and portraits of current and former members."""
+    query = select(Membership.id, User.display_name, User.portrait).join(Membership.user)
+    rows = session.execute(query.where(Membership.id.in_(ids)))
+    return {id_: (name, portrait) for id_, name, portrait in rows}
 
 
 def lock_users(session: Session, ids: set[uuid.UUID]) -> None:
@@ -275,12 +277,14 @@ def list_members(
     return [row[0] for row in rows[:limit]], more
 
 
-def active_members(session: Session, space_id: uuid.UUID) -> list[tuple[uuid.UUID, str, int]]:
-    """The id, name and weekly limit of everyone in a space."""
+def active_members(
+    session: Session, space_id: uuid.UUID
+) -> list[tuple[uuid.UUID, str, str | None, int]]:
+    """The id, name, portrait and weekly limit of everyone in a space."""
     return [
-        (row.id, row.display_name, row.weekly_limit)
+        (row.id, row.display_name, row.portrait, row.weekly_limit)
         for row in session.execute(
-            select(Membership.id, User.display_name, Membership.weekly_limit)
+            select(Membership.id, User.display_name, User.portrait, Membership.weekly_limit)
             .join(Membership.user)
             .where(Membership.space_id == space_id, Membership.status == "active")
         )

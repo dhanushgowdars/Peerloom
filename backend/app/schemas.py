@@ -71,6 +71,7 @@ class ProblemOut(Output):
 class PersonRef(Output):
     id: uuid.UUID
     display_name: str
+    portrait: str | None = Field(None, description="A drawing they chose. Null means initials.")
 
 
 class SkillRef(Output):

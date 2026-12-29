@@ -263,5 +263,5 @@ def test_the_latest_suggestion_is_kept_once(db: Session, rows: Rows) -> None:
     db.add(them)
     db.flush()
     twice = [suggestion(rows, them.id) for _ in range(2)]
-    rule = "uq_recommendations_membership_id_suggested_id_wanted_skill_id"
+    rule = "uq_recommendations_suggestion"
     assert refused(db, *twice) == rule

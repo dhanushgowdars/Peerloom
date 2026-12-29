@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, LargeBinary, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, LargeBinary, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,7 +17,14 @@ class Recommendation(HasId, Base):
 
     __tablename__ = "recommendations"
     __table_args__ = (
-        UniqueConstraint("membership_id", "suggested_id", "wanted_skill_id"),
+        UniqueConstraint(
+            "membership_id",
+            "suggested_id",
+            "wanted_skill_id",
+            "kind",
+            name="uq_recommendations_suggestion",
+        ),
+        CheckConstraint("kind IN ('helper', 'together')", name="kind"),
         CheckConstraint("membership_id <> suggested_id", name="not_oneself"),
     )
 
@@ -29,6 +36,7 @@ class Recommendation(HasId, Base):
     )
     wanted_skill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"))
     taught_skill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(server_default=text("'helper'"), default="helper")
     reasons: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     rule_version: Mapped[str]
     input_hash: Mapped[bytes] = mapped_column(LargeBinary)

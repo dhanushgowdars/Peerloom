@@ -7,13 +7,18 @@ from fastapi import APIRouter, FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
+from app.about import routes as about
 from app.accounts import routes as accounts
 from app.accounts.schemas import Health
+from app.activity import routes as activity
 from app.db import Db, make_engine, make_session_factory
 from app.discovery import routes as discovery
 from app.errors import install_error_handlers
+from app.guests import routes as guests
+from app.network import routes as network
 from app.organiser import routes as organiser
 from app.profiles import routes as profiles
+from app.resources import routes as resources
 from app.schemas import ProblemOut
 from app.sessions import routes as sessions
 from app.settings import Settings, get_settings
@@ -62,6 +67,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(sessions.router)
     api.include_router(discovery.router)
     api.include_router(organiser.router)
+    api.include_router(about.router)
+    api.include_router(network.router)
+    api.include_router(resources.router)
+    api.include_router(activity.router)
+    api.include_router(guests.router)
     app.include_router(api)
     if settings.web_dir:
         app.mount("/", StaticFiles(directory=settings.web_dir, html=True))

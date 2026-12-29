@@ -32,7 +32,14 @@ Reader = Annotated[Membership, Depends(require(Action.READ_PRIVATE))]
 
 
 def _person(member: Membership) -> PersonRef:
-    return PersonRef(id=member.id, display_name=member.user.display_name)
+    return PersonRef(
+        id=member.id, display_name=member.user.display_name, portrait=member.user.portrait
+    )
+
+
+def _named(id_: uuid.UUID, names: dict[uuid.UUID, tuple[str, str | None]]) -> PersonRef:
+    name, portrait = names[id_]
+    return PersonRef(id=id_, display_name=name, portrait=portrait)
 
 
 def _requests(db: Session, rows: list[SessionRequest]) -> list[s.RequestOut]:
@@ -41,14 +48,15 @@ def _requests(db: Session, rows: list[SessionRequest]) -> list[s.RequestOut]:
     return [
         s.RequestOut(
             id=r.id,
-            sender=PersonRef(id=r.sender_id, display_name=names[r.sender_id]),
-            recipient=PersonRef(id=r.recipient_id, display_name=names[r.recipient_id]),
+            sender=_named(r.sender_id, names),
+            recipient=_named(r.recipient_id, names),
             teacher_id=r.teacher_id,
             skill=SkillRef.model_validate(r.skill),
             starts_at=r.starts_at,
             ends_at=r.ends_at,
             expires_at=r.expires_at,
             message=r.message,
+            kind=r.kind,
             status=asking.status_now(r),
             previous_id=r.previous_id,
             swap_id=swaps[r.id].id if r.id in swaps else None,
@@ -101,6 +109,7 @@ def _sessions(db: Session, me: Membership, rows: list[LearningSession]) -> list[
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
+                kind=row.kind,
                 status=service.status_now(row),
                 version=row.version,
                 agenda=row.agenda,
@@ -296,6 +305,7 @@ def list_open_sessions(
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
+                kind=row.kind,
                 seats_free=row.seat_count - len(service.active_learners(row)),
             )
             for row in items

@@ -5,7 +5,7 @@ from typing import Annotated, Self
 from pydantic import AfterValidator, AwareDatetime, Field, StringConstraints, model_validator
 
 from app.schemas import Input, Output, PersonRef, SkillRef, Text
-from app.sessions.models import AskStatus, SessionStatus
+from app.sessions.models import AskStatus, SessionKind, SessionStatus
 
 
 def _minute(value: datetime) -> datetime:
@@ -84,6 +84,7 @@ class RequestOut(Output):
     ends_at: datetime
     expires_at: datetime
     message: str | None
+    kind: SessionKind = Field(description="`together` means that nobody teaches")
     status: AskStatus
     previous_id: uuid.UUID | None = Field(description="The request this answers with another time")
     swap_id: uuid.UUID | None
@@ -126,6 +127,9 @@ class SessionOut(Output):
     starts_at: datetime
     ends_at: datetime
     seat_count: int
+    kind: SessionKind = Field(
+        description="In a `together` session nobody teaches, and `teacher` is only the host"
+    )
     status: SessionStatus
     version: int
     agenda: str | None
@@ -160,6 +164,7 @@ class OpenSessionOut(Output):
     starts_at: datetime
     ends_at: datetime
     seat_count: int
+    kind: SessionKind
     seats_free: int
 
 

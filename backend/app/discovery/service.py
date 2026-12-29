@@ -36,6 +36,7 @@ class Snapshot:
 
     space: Space
     names: dict[uuid.UUID, str]
+    portraits: dict[uuid.UUID, str | None]
     skills: dict[uuid.UUID, Skill]
     goals: dict[uuid.UUID, list[str]]  # Active goals of the person asking, by skill
     monday: date
@@ -74,7 +75,7 @@ def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -
             goals.setdefault(goal.skill_id, []).append(goal.text)
 
     people = accounts.active_members(session, me.space_id)
-    ids = {id_ for id_, _, _ in people}
+    ids = {id_ for id_, *_ in people}
     teaches: dict[uuid.UUID, dict[uuid.UUID, int]] = {id_: {} for id_ in ids}
     learns: dict[uuid.UUID, dict[uuid.UUID, tuple[int, int]]] = {id_: {} for id_ in ids}
     closed: dict[uuid.UUID, set[uuid.UUID]] = {id_: set() for id_ in ids}
@@ -105,14 +106,15 @@ def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -
             weekly_limit=limit,
             sessions=min(teaching.get(id_, 0), limit if hide_full else limit - 1),
         )
-        for id_, _, limit in people
+        for id_, _, _, limit in people
     ]
     links: dict[str, list[tuple[uuid.UUID, uuid.UUID]]] = {"related": [], "needed_first": []}
     for a, b, kind in stored.links:
         links[kind].append((a, b))
     return Snapshot(
         space=Space(members, links["related"], links["needed_first"]),
-        names={id_: name for id_, name, _ in people},
+        names={id_: name for id_, name, _, _ in people},
+        portraits={id_: portrait for id_, _, portrait, _ in people},
         skills=stored.skills,
         goals=goals,
         monday=monday,
@@ -187,7 +189,7 @@ def _remember(
         columns = ("taught_skill_id", "reasons", "rule_version", "input_hash")
         session.execute(
             query.on_conflict_do_update(
-                index_elements=["membership_id", "suggested_id", "wanted_skill_id"],
+                index_elements=["membership_id", "suggested_id", "wanted_skill_id", "kind"],
                 set_={c: query.excluded[c] for c in columns} | {"created_at": func.now()},
             )
         )

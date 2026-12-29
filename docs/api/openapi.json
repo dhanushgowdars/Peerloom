@@ -733,6 +733,17 @@
             "title": "Id",
             "type": "string"
           },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
+          },
           "role": {
             "enum": [
               "member",
@@ -745,6 +756,7 @@
         "required": [
           "id",
           "display_name",
+          "portrait",
           "role"
         ],
         "title": "MemberOut",
@@ -761,6 +773,17 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
           },
           "role": {
             "enum": [
@@ -781,6 +804,7 @@
         "required": [
           "id",
           "display_name",
+          "portrait",
           "role",
           "skills"
         ],
@@ -809,6 +833,10 @@
           "skill": {
             "$ref": "#/components/schemas/SkillOut"
           },
+          "study_together": {
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -826,7 +854,8 @@
           "direction",
           "level",
           "target_level",
-          "open_to_requests"
+          "open_to_requests",
+          "study_together"
         ],
         "title": "MemberSkillOut",
         "type": "object"
@@ -940,6 +969,12 @@
             "title": "Skill Id",
             "type": "string"
           },
+          "study_together": {
+            "default": false,
+            "description": "Also learn it with someone at about your level. Only when learning.",
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -991,6 +1026,10 @@
           "skill": {
             "$ref": "#/components/schemas/SkillOut"
           },
+          "study_together": {
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -1009,7 +1048,8 @@
           "direction",
           "level",
           "target_level",
-          "open_to_requests"
+          "open_to_requests",
+          "study_together"
         ],
         "title": "MySkillOut",
         "type": "object"
@@ -1041,6 +1081,17 @@
               }
             ],
             "title": "Open To Requests"
+          },
+          "study_together": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Together"
           },
           "target_level": {
             "anyOf": [
@@ -1124,6 +1175,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "seat_count": {
             "title": "Seat Count",
             "type": "integer"
@@ -1151,6 +1210,7 @@
           "starts_at",
           "ends_at",
           "seat_count",
+          "kind",
           "seats_free"
         ],
         "title": "OpenSessionOut",
@@ -1351,6 +1411,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing they chose. Null means initials.",
+            "title": "Portrait"
           }
         },
         "required": [
@@ -1702,6 +1774,15 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "description": "`together` means that nobody teaches",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "message": {
             "anyOf": [
               {
@@ -1779,6 +1860,7 @@
           "ends_at",
           "expires_at",
           "message",
+          "kind",
           "status",
           "previous_id",
           "swap_id",
@@ -1848,6 +1930,15 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "In a `together` session nobody teaches, and `teacher` is only the host",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "learners": {
@@ -1940,6 +2031,7 @@
           "starts_at",
           "ends_at",
           "seat_count",
+          "kind",
           "status",
           "version",
           "agenda",
@@ -2287,6 +2379,15 @@
             "title": "Is Sample",
             "type": "boolean"
           },
+          "kind": {
+            "description": "A pair is private to two people",
+            "enum": [
+              "group",
+              "pair"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "my_membership_id": {
             "format": "uuid",
             "title": "My Membership Id",
@@ -2314,6 +2415,7 @@
           "name",
           "time_zone",
           "is_sample",
+          "kind",
           "my_role",
           "my_membership_id"
         ],
@@ -2676,6 +2778,18 @@
             "title": "Is Sample",
             "type": "boolean"
           },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose. Null means initials.",
+            "title": "Portrait"
+          },
           "time_zone": {
             "title": "Time Zone",
             "type": "string"
@@ -2686,7 +2800,8 @@
           "display_name",
           "email",
           "time_zone",
-          "is_sample"
+          "is_sample",
+          "portrait"
         ],
         "title": "UserOut",
         "type": "object"

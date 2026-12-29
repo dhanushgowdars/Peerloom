@@ -11,6 +11,7 @@ from app.accounts.models import Membership, User
 from app.db import Db
 from app.deps import AppSettings, CurrentUser, require
 from app.discovery import service as discovery
+from app.erasure import forget_person
 from app.errors import Problem, not_found
 from app.permissions import Action
 from app.profiles import service as profiles
@@ -215,6 +216,7 @@ def delete_account(
                 raise Problem(409, "try_again", "Something just changed. Try again.") from problem
             raise
     lifecycle.erase(db, user)
+    forget_person(db, user.id)
     _delete_cookie(response, settings, settings.session_cookie)
     _delete_cookie(response, settings, settings.device_cookie)
 
@@ -229,6 +231,7 @@ def _space(membership: Membership) -> s.SpaceOut:
         name=space.name,
         time_zone=space.time_zone,
         is_sample=space.is_sample,
+        kind=space.kind,
         my_role=membership.role,
         my_membership_id=membership.id,
     )
@@ -278,7 +281,10 @@ def update_membership(body: s.MembershipPatch, me: Self_, db: Db) -> s.Membershi
 
 def _member(membership: Membership) -> s.MemberOut:
     return s.MemberOut(
-        id=membership.id, display_name=membership.user.display_name, role=membership.role
+        id=membership.id,
+        display_name=membership.user.display_name,
+        portrait=membership.user.portrait,
+        role=membership.role,
     )
 
 

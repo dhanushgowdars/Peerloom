@@ -30,12 +30,16 @@ class MySkillIn(Input):
     level: Level
     target_level: Level | None = Field(None, description="Needed when learning")
     open_to_requests: bool = True
+    study_together: bool = Field(
+        False, description="Also learn it with someone at about your level. Only when learning."
+    )
 
 
 class MySkillPatch(Input):
     level: Level | None = None
     target_level: Level | None = None
     open_to_requests: bool | None = None
+    study_together: bool | None = None
 
 
 class MySkillOut(Output):
@@ -45,6 +49,7 @@ class MySkillOut(Output):
     level: int = Field(description="Self-reported")
     target_level: int | None
     open_to_requests: bool
+    study_together: bool
 
 
 class MySkillsOut(Output):
@@ -57,6 +62,7 @@ class MemberSkillOut(Output):
     level: int = Field(description="Self-reported")
     target_level: int | None
     open_to_requests: bool
+    study_together: bool
 
 
 class MemberProfileOut(Output):
@@ -64,6 +70,7 @@ class MemberProfileOut(Output):
 
     id: uuid.UUID
     display_name: str
+    portrait: str | None
     role: Role
     skills: list[MemberSkillOut]
 

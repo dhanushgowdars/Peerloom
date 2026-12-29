@@ -106,6 +106,12 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0003` | 3 | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`, `idempotency_keys`, and the trigger that keeps final statuses |
 
 | `0004` | 4 | `known_devices`, `users.deleted_at`, and the session status `unconfirmed` |
+| `0005` | Complete scope | `institutions`, `learner_profiles`, portraits, and who would learn together |
+| `0006` | Complete scope | `kind` on requests, sessions and suggestions |
+| `0007` | Complete scope | `discovery_profiles`, `discovery_skills`, `contacts`, `blocks`, `reports`, private pairs |
+| `0008` | Complete scope | `resources`, `resource_marks`, `session_resources`, `path_steps` |
+| `0009` | Complete scope | `learning_log`, `xp_events`, `notifications` |
+| `0010` | Complete scope | `sandboxes`, and triggers that keep guest copies apart |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

@@ -35,6 +35,7 @@ def _my_skill(row: MemberSkill) -> s.MySkillOut:
         level=row.level,
         target_level=row.target_level,
         open_to_requests=row.open_to_requests,
+        study_together=row.study_together,
     )
 
 
@@ -57,6 +58,7 @@ def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileO
     return s.MemberProfileOut(
         id=member.id,
         display_name=member.user.display_name,
+        portrait=member.user.portrait,
         role=member.role,
         skills=[
             s.MemberSkillOut(**_my_skill(row).model_dump(exclude={"id"}))
