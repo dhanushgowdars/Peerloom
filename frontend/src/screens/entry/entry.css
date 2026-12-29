@@ -1,0 +1,116 @@
+.entry {
+  display: grid;
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.entry-form {
+  display: flex;
+  flex-direction: column;
+}
+.entry main {
+  width: min(100%, 520px);
+  padding: 8px clamp(16px, 4vw, 40px) 40px;
+  margin: auto;
+}
+.entry h1 {
+  margin-bottom: 20px;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-stretch: 112%;
+}
+.entry .ui-segmented {
+  margin-bottom: 22px;
+}
+.entry .ui-form {
+  gap: 16px;
+}
+.entry-invited {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--mint);
+  border-radius: 16px;
+  font-weight: 550;
+  grid-template-columns: auto 1fr;
+  line-height: 1.4;
+}
+.entry-small {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.entry-only {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.entry-only h1 {
+  margin: 0;
+}
+.entry-only p {
+  font-size: var(--t-l);
+}
+.entry-aside {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  background: var(--blossom);
+}
+.entry-aside > div:first-child {
+  display: grid;
+  gap: 18px;
+  padding: clamp(28px, 11vh, 110px) clamp(16px, 5vw, 80px) 0;
+  justify-items: start;
+}
+.entry-aside h2 {
+  font-size: clamp(2.125rem, 5vw, 4.75rem);
+  font-stretch: 114%;
+  font-weight: 780;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.entry-aside p {
+  max-width: 36ch;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 550;
+  line-height: 1.4;
+}
+.entry-crowd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.entry-crowd .ui-portrait {
+  width: min(19vw, 40vh);
+  flex: none;
+  margin: 0 -1vw;
+}
+@media (width < 960px) {
+  .entry-aside > div:first-child {
+    padding: 36px clamp(16px, 5vw, 80px) 0;
+  }
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-aside {
+    gap: 12px;
+  }
+  .entry-crowd .ui-portrait {
+    width: 34vw;
+    max-width: 200px;
+  }
+}
+@media (width < 720px) {
+  .entry main {
+    padding-top: 0;
+    padding-bottom: 28px;
+  }
+  .entry h1 {
+    margin-bottom: 14px;
+  }
+  .entry .ui-segmented {
+    margin-bottom: 16px;
+  }
+}

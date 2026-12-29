@@ -1,0 +1,100 @@
+.public-bar {
+  display: flex;
+  min-height: 80px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px clamp(16px, 4vw, 64px);
+}
+.public-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.public-bar nav :is(a, button) {
+  display: grid;
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  font-weight: inherit;
+  place-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.public-bar .public-in {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.public-logo {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.public-bar.is-dark {
+  color: #fff;
+}
+.public-bar.is-dark :focus-visible {
+  outline-color: var(--butter);
+}
+.public-bar.is-dark .ui-logo circle {
+  fill: var(--butter);
+}
+.public-bar.is-dark .ui-logo path {
+  fill: #fff;
+}
+.public-begin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.public-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: 40px clamp(16px, 4vw, 64px) 56px;
+  color: var(--ink-2);
+}
+.public-foot .ui-logo {
+  color: var(--ink);
+}
+.public-foot a {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .public-bar nav :is(a, button):hover {
+    background: rgb(25 20 49 / 0.1);
+  }
+  .public-bar.is-dark nav :is(a, button):hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+}
+@media (width < 720px) {
+  .public-bar {
+    min-height: 68px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .public-bar nav :is(a, button) {
+    padding: 0 12px;
+  }
+}
+@media (width < 420px) {
+  .public-bar .ui-logo {
+    gap: 7px;
+    font-size: 1.125rem;
+  }
+  .public-bar nav {
+    gap: 2px;
+  }
+  .public-bar nav :is(a, button) {
+    padding: 0 9px;
+  }
+}
