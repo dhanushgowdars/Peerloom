@@ -58,7 +58,7 @@ test("the five-minute demonstration, without typing", async ({ page }) => {
   const again = page.getByRole("dialog");
   if (await again.isVisible().catch(() => false)) await again.getByRole("button").first().click();
   await tab(/^Discover/);
-  await page.getByRole("radio", { name: "Beyond it" }).check({ force: true });
+  await page.getByRole("radio", { name: "Global discovery" }).check({ force: true });
   await press(/^Ask .+ to connect$/);
   await page.getByRole("dialog").getByRole("button", { name: /^Ask / }).click();
   await press(/^Demo: let .+ answer$/);

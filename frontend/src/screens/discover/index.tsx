@@ -8,14 +8,6 @@ import { InCommunity } from "./community";
 import { useContacts } from "./contacts";
 import "./discover.css";
 
-const TITLES = {
-  any: "People who fit you",
-  mentor: "Who can teach you",
-  together: "Who is learning it too",
-  exchange: "Who could swap with you",
-  can_help: "Who you can teach",
-};
-
 /** One page with two reaches. Without a community there is still everyone outside of one. */
 export default function Discover() {
   const { space } = useSpaces();
@@ -30,7 +22,7 @@ export default function Discover() {
   return (
     <div className="discover">
       <PageHead
-        title={partner && !beyond ? `You and ${partner}` : TITLES[kind]}
+        title={partner && !beyond ? `You and ${partner}` : "Discover learning partners"}
         aside={
           space && (
             <Segmented
@@ -42,7 +34,7 @@ export default function Discover() {
                   value: "beyond",
                   label: (
                     <>
-                      Beyond it
+                      Global discovery
                       {Boolean(waiting) && (
                         <span className="ui-count">
                           {waiting}

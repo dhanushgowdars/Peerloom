@@ -50,7 +50,7 @@ To stop, run `docker compose down`. Your own accounts are kept. Guests who are s
 | 6 | Open **Sessions**, press **Answer**, choose **Yes** and save | It counts only when both people say that it took place |
 | 7 | Open **Progress** | XP and a streak, which are kept apart from what you can do |
 | 8 | Press **Reset demo** at the top | Everything starts again as it was |
-| 9 | Go to <http://localhost:8000/#/demo> and enter with **Studying across borders**. In **Discover**, choose **Beyond it**, and press **Ask … to connect** | Someone in another country, with the difference in local time. A private space opens only after both agree. |
+| 9 | Go to <http://localhost:8000/#/demo> and enter with **Studying across borders**. In **Discover**, choose **Global discovery**, and press **Ask … to connect** | Someone in another country, with the difference in local time. A private space opens only after both agree. |
 
 The name in step 3 is Jamal instead of Carlos for every second profile.
 

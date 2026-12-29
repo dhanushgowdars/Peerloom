@@ -147,7 +147,7 @@ test("without a community, and for someone who does not know where to start", as
   await title(page, "So you want to learn Python");
   await open(page, "welcome/ready");
   await title(page, "Now you need someone to learn with");
-  await page.getByRole("link", { name: "Invite people" }).click();
+  await page.getByRole("link", { name: "Invite members" }).click();
   await expect(page.getByRole("heading", { name: "Bring someone in" })).toBeVisible();
   await page.context().close();
 });
@@ -221,7 +221,7 @@ test("an organiser invites, promotes and removes, and someone leaves", async ({ 
   await expect(page.getByRole("dialog", { name: "You cannot leave yet" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.getByRole("link", { name: "Invite people" }).click();
+  await page.getByRole("link", { name: "Invite members" }).click();
   await page.getByLabel("For how many people").selectOption({ label: "5 people" });
   await host.press("Create an invite");
   const code = await page.locator("code").innerText();

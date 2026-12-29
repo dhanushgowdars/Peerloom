@@ -445,7 +445,7 @@ function Agree(props: {
               ...{
                 teach: { title: "Learn", text: `${name} teaches you` },
                 together: { title: "Learn it together", text: "You are both learning it" },
-                swap: { title: "Swap", text: `Then you teach ${name} ${backSkill?.name}` },
+                swap: { title: "Skill exchange", text: `Then you teach ${name} ${backSkill?.name}` },
               }[one],
             }))}
           />

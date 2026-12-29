@@ -341,7 +341,7 @@ export function Settings() {
         </Form>
       </section>
       <section>
-        <h2>A skill that is missing</h2>
+        <h2>Add a skill</h2>
         <Form
           label="Add to the skill list"
           done="Skill added to the list."

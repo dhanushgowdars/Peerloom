@@ -117,7 +117,7 @@ function Head({ members, small }: { members?: Member[]; small: boolean }) {
         {text}
         {space.isOrganiser && (
           <LinkButton look="ink" icon="plus" href={links.community("invites")}>
-            Invite people
+            Invite members
           </LinkButton>
         )}
       </div>
