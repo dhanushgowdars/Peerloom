@@ -65,7 +65,7 @@ STRANGERS = (
         ((2, 18, 21), (5, 9, 12)), "it", 7, ("startups", "ai"),
     ),
     Stranger(
-        "Naledi", "Africa/Johannesburg", "Johannesburg", (("Python", 2), ("Git", 3)),
+        "Naledi", "Africa/Johannesburg", "Johannesburg", (("Git", 3), ("REST APIs", 2)),
         (("Statistics", 1, 2),), (("en", "fluent"), ("zu", "fluent")),
         ((0, 18, 20), (3, 18, 20)), "data_science", 5, ("data", "open_source"),
     ),
@@ -80,17 +80,18 @@ STRANGERS = (
         ((1, 19, 21), (6, 10, 13)), "data_science", 4, ("data", "design"),
     ),
     Stranger(
-        "Linh", "Asia/Ho_Chi_Minh", "Hanoi", (("C++", 3),), (("Algorithms", 2, 3),),
+        "Linh", "Asia/Ho_Chi_Minh", "Hanoi", (("C++", 3), ("React", 2)), (("Algorithms", 2, 3),),
         (("vi", "fluent"), ("en", "comfortable")), ((2, 19, 22), (5, 15, 18)),
         "cse", 5, ("competitive_programming", "games"),
     ),
     Stranger(
-        "Mateo", "America/Mexico_City", "Mexico City", (("Java", 3), ("Kotlin", 2)),
+        "Mateo", "America/Mexico_City", "Mexico City", (("Java", 3), ("REST APIs", 2)),
         (("Testing", 1, 3),), (("es", "fluent"), ("en", "comfortable")),
         ((3, 9, 12), (5, 8, 11)), "ise", 7, ("mobile", "startups"),
     ),
     Stranger(
-        "Freya", "Europe/Copenhagen", "Copenhagen", (("Figma", 3),), (("JavaScript", 0, 1),),
+        "Freya", "Europe/Copenhagen", "Copenhagen", (("Figma", 3), ("React", 2)),
+        (("JavaScript", 0, 1),),
         (("da", "fluent"), ("en", "fluent")), ((2, 16, 19), (6, 11, 14)),
         "other", 3, ("design", "web"),
     ),
