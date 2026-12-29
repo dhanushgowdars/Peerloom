@@ -185,7 +185,7 @@ function Found({ data, mine, back }: { data: PublicPerson; mine: Discovery; back
       {connected && contact && (
         <Section title="Your private space">
           <p>
-            You see each other’s account name and time zone there, agree on times, and meet.
+            You see each other’s public name and time zone there, agree on times, and meet.
           </p>
           <LinkButton look="soft" icon="lock" href={linksFor(contact.space_id).home}>
             Open your space

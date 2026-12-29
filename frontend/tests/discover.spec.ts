@@ -135,7 +135,7 @@ test("someone beyond the community is asked, answers, and a private space opens"
   await page.getByRole("button", { name: "Ask Lukas to connect" }).click();
   const asking = page.getByRole("dialog");
   await expect(asking).toContainText("would like to learn React from you.");
-  await expect(asking).toContainText("account name and time zone");
+  await expect(asking).toContainText("the name that the other chose for discovery, their portrait and their time zone");
   await asking.getByRole("button", { name: "Ask Lukas", exact: true }).click();
   await expect(page.getByText("You asked Lukas. They have not answered yet.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Waiting for an answer" })).toBeVisible();
@@ -163,7 +163,7 @@ test("someone who is asked reads what accepting shows, and accepts", async ({ en
   await expect(asked).toContainText("Asha outside would like to learn Python from you.");
   await asked.getByRole("button", { name: "Accept" }).click();
   await expect(chen.getByRole("dialog")).toContainText(
-    "Your account name and your time zone become visible to Asha.",
+    "Your portrait and your time zone become visible to Asha.",
   );
   await chen.getByRole("dialog").getByRole("button", { name: "Accept" }).click();
   await expect(chen.getByText("Accepted. You and Asha have a space of your own.")).toBeVisible();

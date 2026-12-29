@@ -478,16 +478,16 @@ def test_agreeing_makes_one_pair(ana: Person, ben: Person, db: Session) -> None:
     assert "secretname" not in ben.get("/contacts").text
 
     accepted = ok(ben.post(f"/contacts/{made['id']}/accept"))
-    assert accepted["person"]["display_name"] == "Anasecretname"
-    assert ok(ana.get("/contacts"))["items"][0]["person"]["display_name"] == "Bensecretname"
+    assert accepted["person"]["display_name"] == "Ana"
+    assert ok(ana.get("/contacts"))["items"][0]["person"]["display_name"] == "Ben"
     assert code_of(ben.post(f"/contacts/{made['id']}/accept")) == (409, "already_accepted")
     space = f"/spaces/{accepted['space_id']}"
-    assert ok(ana.get(space))["name"] == "Anasecretname and Bensecretname"
+    assert ok(ana.get(space))["name"] == "Ana and Ben"
     assert (ok(ana.get(space))["kind"], ok(ana.get(space))["my_role"]) == ("pair", "member")
     assert ok(ana.get("/spaces"))["items"] == []
     pairs = ok(ana.get("/pairs"))["items"]
     assert [(p["space_id"], p["partner"]["display_name"], p["ended"]) for p in pairs] == [
-        (accepted["space_id"], "Bensecretname", False)
+        (accepted["space_id"], "Ben", False)
     ]
     assert code_of(contact(ana, ben)) == (409, "already_connected")
     assert db.scalar(select(func.count()).select_from(Space)) == 1
@@ -737,9 +737,11 @@ def test_a_new_agreement_makes_a_new_pair(
     assert [p["ended"] for p in ok(ben.get("/pairs"))["items"]] in ([False, True], [True, False])
 
 
-def test_a_pair_follows_a_new_name(pair: str, ana: Person, ben: Person) -> None:
+def test_a_pair_follows_a_new_public_name(pair: str, ana: Person, ben: Person) -> None:
     ok(ana.patch("/me", {"display_name": "Zoe"}))
-    assert ok(ben.get(pair))["name"] == "Bensecretname and Zoe"
+    assert ok(ben.get(pair))["name"] == "Ana and Ben"
+    opt_in(ana, "Zed", learn("SQL"))
+    assert ok(ben.get(pair))["name"] == "Ben and Zed"
 
 
 def test_switching_off_keeps_pairs_and_closes_contacts(
@@ -804,8 +806,8 @@ def test_blocking_a_partner_looks_like_leaving(
         assert ben.post("/blocks", body).status_code == 404  # They are no longer in it.
     assert ok(ben.get("/pairs"))["items"] == []
     pairs = ok(ana.get("/pairs"))["items"]
-    assert [(p["ended"], p["partner"]["display_name"]) for p in pairs] == [(True, "Bensecretname")]
-    assert ok(ana.get(pair))["name"] == "Anasecretname and Bensecretname"
+    assert [(p["ended"], p["partner"]["display_name"]) for p in pairs] == [(True, "Ben")]
+    assert ok(ana.get(pair))["name"] == "Ana and Ben"
     assert ok(ana.get(f"{pair}/sessions/{session['id']}"))["status"] == "cancelled"
     assert ok(ana.get("/contacts"))["items"][0]["status"] == "accepted"
     assert code_of(ask(ana, ben, pair, AT + 24 * HOUR)) == (404, "not_found")
@@ -864,7 +866,7 @@ def test_a_report_keeps_what_the_reporter_could_see(
     assert (row.reason, row.detail, row.reported_id) == (
         "harassment", "Please look", user_id(db, ben),
     )  # fmt: skip
-    assert row.evidence["name"] == "Bensecretname"
+    assert row.evidence["name"] == "Ben"
     assert {r["message"] for r in row.evidence["requests"]} == {None, "A rude message"}
     assert [(s["agenda"], s["meeting_link"]) for s in row.evidence["sessions"]] == [("Rude", link)]
     assert row.evidence["contacts"][0]["skill"] == "SQL"
@@ -948,7 +950,7 @@ def test_deleting_an_account_leaves_nothing_in_discovery(
     body = {"public_id": ben.ids["public"], "reason": "spam", "also_block": False}
     assert ana.post("/reports", body).status_code == 204
     preview = ok(ana.get("/me/deletion-preview"))
-    assert [s["name"] for s in preview["spaces_left"]] == ["Anasecretname and Bensecretname"]
+    assert [s["name"] for s in preview["spaces_left"]] == ["Ben and Publicsecret"]
     assert (preview["sessions_cancelled"], preview["requests_closed"]) == (1, 1)
     id_ = user_id(db, ana)
     db.rollback()
@@ -969,7 +971,7 @@ def test_deleting_an_account_leaves_nothing_in_discovery(
         assert db.scalar(query) == 0, column
     pairs = ok(ben.get("/pairs"))["items"]
     assert [(p["ended"], p["partner"]["display_name"]) for p in pairs] == [(True, "Former member")]
-    assert ok(ben.get(pair))["name"] == "Bensecretname and Former member"
+    assert ok(ben.get(pair))["name"] == "Ben and Former member"
     assert ok(waiting.get("/contacts"))["items"] == []
     assert found(waiting) == []
     assert db.scalar(select(func.count()).select_from(User)) == 5

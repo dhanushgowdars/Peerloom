@@ -40,7 +40,7 @@ def find_target(
     if space_id and membership_id:
         me = accounts.find_membership(session, user.id, space_id)
         person = accounts.find_person(session, me, membership_id)
-        id_, name = person.user_id, person.user.display_name
+        id_, name = person.user_id, person.name
     elif public_id:
         profile = service.find_public(session, user, public_id, blocked_by_me=to_report)
         id_, name = profile.user_id, profile.public_name
@@ -54,29 +54,21 @@ def find_target(
 # --- Blocking ---------------------------------------------------------------------------
 
 
-def block(
-    session: Session, user: Account, other_id: uuid.UUID, seen_name: str, *, in_discovery: bool
-) -> None:
-    """Hide two people from each other, close what waits between them and end their pair.
+def block(session: Session, user: Account, other_id: uuid.UUID, seen_name: str) -> None:
+    """Hide two people from each other everywhere, close what waits and end their pair (D89).
 
     I leave the pair, so the other person sees exactly what they would see if I had only left.
-
-    It works only where it was done, unless I know both names of the other person because we
-    were in a pair. Otherwise I could find out who is behind a public name.
+    Shared communities stay, and so does every session that was agreed there.
     """
-    known = _knows_both(session, user.id, other_id, in_discovery)
-    if known:
-        _end_pairs(session, user.id, other_id)
+    _end_pairs(session, user.id, other_id)
     people = accounts.lock_accounts(session, {user.id, other_id}, also_suspended=True)
     if user.id not in people:
         raise Problem(401, "not_signed_in", "Sign in to continue")
     # A pair may have been made before the lock. After it, nobody can make one.
-    if known := _knows_both(session, user.id, other_id, in_discovery):
-        _end_pairs(session, user.id, other_id)
+    _end_pairs(session, user.id, other_id)
     if other_id not in people:
         return  # They have just deleted their account.
-    if known or in_discovery:
-        service.close_waiting(session, user.id, other_id)
+    service.close_waiting(session, user.id, other_id)
     session.execute(
         insert(Block)
         .values(
@@ -84,23 +76,11 @@ def block(
             blocker_id=user.id,
             blocked_id=other_id,
             seen_name=seen_name,
-            place="everywhere" if known else "discovery" if in_discovery else "community",
             created_at=clock.now(),
         )
-        .on_conflict_do_nothing(index_elements=["blocker_id", "blocked_id", "place"])
+        # Already blocked, perhaps under another name. The first name stays.
+        .on_conflict_do_nothing(index_elements=["blocker_id", "blocked_id"])
     )
-
-
-def _knows_both(
-    session: Session, user_id: uuid.UUID, other_id: uuid.UUID, in_discovery: bool
-) -> bool:
-    pairs = accounts.list_pairs(session, user_id, also_left=True)
-    since = [mine.space.created_at for mine, theirs in pairs if theirs.user_id == other_id]
-    if not in_discovery:
-        return bool(since)
-    # They may have come back under a new name, which I do not know.
-    profile = service.find_profile(session, other_id)
-    return bool(since) and profile is not None and profile.created_at <= max(since)
 
 
 def _end_pairs(session: Session, user_id: uuid.UUID, other_id: uuid.UUID) -> None:

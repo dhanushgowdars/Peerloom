@@ -195,7 +195,7 @@ def _not_offered() -> Problem:
 
 def _blocked(session: Session, a: Membership, b: Membership) -> bool:
     """Whether either blocked the other. Always answer as for something ordinary."""
-    return b.user_id in network.hidden_from(session, a.user_id, "community")
+    return b.user_id in network.hidden_from(session, a.user_id)
 
 
 def _check_offer(
@@ -218,6 +218,8 @@ def _check_together(session: Session, a: Membership, b: Membership, wanted: Want
 
 def _check_still_open(session: Session, people: People) -> None:
     """Refuse to go on with something that was asked before one of them blocked the other."""
+    # Someone who blocks locks both accounts too, so an answer cannot slip in after the block.
+    accounts.lock_users(session, {person.user_id for person in people.values()})
     if _blocked(session, *people.values()):
         raise _not_offered()
 

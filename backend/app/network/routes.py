@@ -215,7 +215,7 @@ def _contacts(db: Session, user: Account, rows: list[Contact]) -> list[s.Contact
             partner = partners[row.space_id]
             person = PersonRef(
                 id=partner.id,
-                display_name=partner.user.display_name,
+                display_name=partner.name,
                 portrait=partner.user.portrait,
             )
         elif profile and status != "closed" and profile.created_at <= row.created_at:
@@ -249,7 +249,7 @@ def list_contacts(user: CurrentUser, db: Db) -> s.ContactsOut:
 
 @router.post("/contacts/{contact_id}/accept", dependencies=Offered)
 def accept_contact(contact_id: uuid.UUID, user: CurrentUser, db: Db) -> s.ContactOut:
-    """Agree. You both get a private pair, and see each other's account names in it."""
+    """Agree. You both get a private pair, and see each other's public names in it."""
     return _contacts(db, user, [contacts.accept(db, user, contact_id)])[0]
 
 
@@ -273,7 +273,7 @@ def list_pairs(user: CurrentUser, db: Db) -> s.PairsOut:
                 my_membership_id=mine.id,
                 partner=PersonRef(
                     id=theirs.id,
-                    display_name=theirs.user.display_name,
+                    display_name=theirs.name,
                     portrait=theirs.user.portrait,
                 ),
                 since=mine.space.created_at,
@@ -289,9 +289,9 @@ def list_pairs(user: CurrentUser, db: Db) -> s.PairsOut:
 
 @router.post("/blocks", status_code=204)
 def block(body: s.WhoIn, user: CurrentUser, db: Db) -> None:
-    """Hide two people from each other, at once and both ways. The other person is not told."""
-    other_id, name, me = safety.find_target(db, user, **body.model_dump())
-    safety.block(db, user, other_id, name, in_discovery=me is None)
+    """Hide two people from each other everywhere, at once and both ways. They are not told."""
+    other_id, name, _ = safety.find_target(db, user, **body.model_dump())
+    safety.block(db, user, other_id, name)
 
 
 @router.get("/blocks")
@@ -317,4 +317,4 @@ def report(body: s.ReportIn, user: CurrentUser, db: Db) -> None:
     other_id, name, me = safety.find_target(db, user, **who, to_report=True)
     safety.report(db, user, other_id, name, me, reason=body.reason, detail=body.detail)
     if body.also_block:
-        safety.block(db, user, other_id, name, in_discovery=me is None)
+        safety.block(db, user, other_id, name)

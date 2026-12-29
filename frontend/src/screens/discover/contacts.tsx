@@ -71,8 +71,8 @@ export function AskToConnect(props: {
           </blockquote>
           <p>
             They can open what you show in discovery, and answer within 7 days. If they accept, a
-            private space for the two of you opens. There you each see the other’s account name and
-            time zone.
+            private space for the two of you opens. There you each see the name that the
+            other chose for discovery, their portrait and their time zone.
           </p>
         </div>
       )}
@@ -147,8 +147,8 @@ export function ContactActions({ contact, ground }: { contact: Contact; ground?:
           body={() => (
             <div className="discover-ask">
               <p>
-                <b>Your account name and your time zone become visible to {name}.</b> Apart from
-                that, they see only what you show in discovery. You see the same of them.
+                <b>Your portrait and your time zone become visible to {name}.</b> Apart from that,
+                they see only what you show in discovery, with the name that you chose there. You see the same of them.
               </p>
               <p>
                 A private space for the two of you opens. There you agree on times and meet. Nobody

@@ -38,7 +38,7 @@ FINGERPRINT = "0ce106bf6885cf8bb206ab16c55b80f15d6d5d12a81fc92229e37a3417307e33"
 
 LATER = {
     "deleted_at", "suspended_at", "portrait", "sandbox_id", "kind", "preferred_relationship",
-    "on_leaderboard", "study_together",
+    "on_leaderboard", "study_together", "shown_name",
 }  # fmt: skip
 
 

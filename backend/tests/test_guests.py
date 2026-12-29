@@ -625,6 +625,12 @@ def test_someone_abroad_agrees_to_connect(visitor: Visitor, app: FastAPI, db: Se
     [pair] = guest.get("/pairs").json()["items"]
     space = f"/spaces/{pair['space_id']}"
     assert guest.get(space).status_code == 200
+    # The same rule on names as for real people (D90)
+    shown = "SELECT shown_name FROM memberships WHERE space_id = :id"
+    names = set(db.scalars(text(shown), {"id": pair["space_id"]}))
+    assert None not in names
+    assert pair["partner"]["display_name"] in names
+    db.rollback()
     asked = guest.post(
         f"{space}/requests",
         {

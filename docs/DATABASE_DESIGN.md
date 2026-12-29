@@ -62,10 +62,10 @@ Always lock in this order, and by ascending identifier within each type, to avoi
 4. Swap
 5. Requests
 6. Sessions
-7. Users, just before adding bookings, or to change or delete an account
+7. Users, before accepting, taking a seat or adding bookings, to block someone, or to change or delete an account
 8. Seats and bookings
 
-Step 7 exists because two people booking each other in different spaces hold different memberships. Without it, PostgreSQL could stop one of them for a deadlock while checking for overlap.
+Step 7 exists because two people booking each other in different spaces hold different memberships. Without it, PostgreSQL could stop one of them for a deadlock while checking for overlap. Someone who blocks locks both users too, so an answer at the same moment comes either before the block or is refused.
 
 ## Migrations
 
@@ -115,6 +115,7 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0011` | Complete scope | `blocks.seen_name`, so that a person can recognise whom they blocked |
 | `0012` | Complete scope | Indexes that make deleting a guest copy fast |
 | `0013` | Complete scope | `blocks.place`: where someone was blocked (D85) |
+| `0015` | Complete scope | One block for two people, without a place (D89). `memberships.shown_name`: the name that someone has in a private pair (D90) |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

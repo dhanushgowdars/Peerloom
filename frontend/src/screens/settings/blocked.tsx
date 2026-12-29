@@ -7,8 +7,8 @@ import { useLinks } from "../../app/space";
 
 type Block = { id: string; name: string };
 
-// The name is what I saw when I blocked them. The same person may be here under two names, and
-// nothing on this page may connect them.
+// The name is what I saw when I blocked them. They may have another name
+// elsewhere, and nothing on this page says so.
 function One({ block }: { block: Block }) {
   const { busy, error, run } = useAction();
   return (
@@ -66,11 +66,13 @@ export function Blocked() {
         <ul className="settings-points">
           <li>
             <Icon name="block" />
-            It works where you made it: in discovery, or in your communities.
+            It works everywhere: in every community and in discovery. You are not suggested to each
+            other, and neither of you can ask the other for anything.
           </li>
           <li>
             <Icon name="link" />
-            If the two of you are or were in a private pair, it works everywhere.
+            You both stay members of communities that you share. Past sessions, and sessions agreed
+            there, stay. A private pair ends.
           </li>
           <li>
             <Icon name="hidden" />

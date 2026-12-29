@@ -156,7 +156,7 @@ def take_snapshot(
         if goal.status == "active":
             goals.setdefault(goal.skill_id, []).append(goal.text)
 
-    apart = set() if everyone else network.hidden_from(session, me.user_id, "community")
+    apart = set() if everyone else network.hidden_from(session, me.user_id)
     hidden = _members_of(session, me, apart)
     people = [p for p in accounts.active_members(session, me.space_id) if p[0] not in hidden]
     ids = {id_ for id_, *_ in people}

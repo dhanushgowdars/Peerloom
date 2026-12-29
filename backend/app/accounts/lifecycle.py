@@ -140,6 +140,7 @@ def erase(session: Session, user: User) -> None:
     user.time_zone = "UTC"
     user.deleted_at = session.scalar(select(func.now()))
     user.portrait = None
+    service.forget_names(session, user)
     service.rename_pairs(session, user)
     for model in (UserSession, KnownDevice):
         session.execute(delete(model).where(model.user_id == user.id))

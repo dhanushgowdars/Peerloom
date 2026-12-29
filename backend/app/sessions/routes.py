@@ -32,9 +32,7 @@ Reader = Annotated[Membership, Depends(require(Action.READ_PRIVATE))]
 
 
 def _person(member: Membership) -> PersonRef:
-    return PersonRef(
-        id=member.id, display_name=member.user.display_name, portrait=member.user.portrait
-    )
+    return PersonRef(id=member.id, display_name=member.name, portrait=member.user.portrait)
 
 
 def _named(id_: uuid.UUID, names: dict[uuid.UUID, tuple[str, str | None]]) -> PersonRef:
