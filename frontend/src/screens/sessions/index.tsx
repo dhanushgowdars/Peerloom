@@ -223,6 +223,11 @@ function Todo({ session, me, href }: { session: Session; me: string; href: strin
         <p className="soft">
           <When from={session.starts_at} to={session.ends_at} zone={zone} />
         </p>
+        {waitsForMe(session) && (
+          <p className="soft">
+            You can answer until <When from={session.answer_by} zone={zone} />.
+          </p>
+        )}
       </div>
       <LinkButton look="clear" href={href}>
         {act}

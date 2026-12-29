@@ -97,6 +97,9 @@ function Whole({ part }: { part: Part }) {
           <OtherHalf part={part} />
           {live && !started(session) && !space.ended && !session.other_half?.decision_needed && (
             <section>
+              <p className="soft">
+                Afterwards, you each have 14 days to say whether it took place.
+              </p>
               <Leave part={part} />
             </section>
           )}
