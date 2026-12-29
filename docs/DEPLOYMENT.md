@@ -11,7 +11,7 @@ What would be public is a **demonstration for guests only**. It has no accounts,
 | Pages and API, one Docker image | [Render](https://render.com/docs/free), web service | 750 hours a month. Sleeps after 15 minutes without a visit, and needs about a minute to wake. |
 | Database | [Neon](https://neon.com/docs/introduction/plans), PostgreSQL 16 | 1 GB, and 100 hours of a full processor a month, which is 400 hours at the smallest size. Sleeps after 5 minutes. No end date. |
 
-Read on 29 December 2026, through a search of the hosts' own pages. The hosts can change their plans, so look at both pages before you start. **If either asks for a payment card, stop.** Without a card there is nothing to charge: at a limit, the service pauses until the next month.
+Read on 29 December 2026, through a search of the hosts' own pages. The hosts can change their plans, so look at both pages before you start. **If either asks for a payment card, stop, and decide first.** Some people report that Render asks for one to check who they are. Without a card there is nothing to charge: at a limit, the service pauses until the next month.
 
 **Not used, and why:**
 
@@ -24,16 +24,11 @@ Read on 29 December 2026, through a search of the hosts' own pages. The hosts ca
 
 ## 1. Merge, in this order
 
-Use **Create a merge commit** each time, never squash or rebase. The later branch contains the commits of the earlier one, and only a merge commit keeps them the same.
-
-1. Merge **pull request 5** into `main`. **Do not delete its branch yet.**
-2. Open **pull request 7**, press **Edit** beside the title, and change the base from `phase-4-backend-completion` to `main`. Merge it. GitHub does not repeat CI when only the base changes, and does not need to: a rehearsal showed that `main` is then exactly what was tested. CI runs once more on `main` after the merge. Wait until that is green.
-3. Close **pull request 6** without merging. Everything in it is already in 7. Keep its branch.
-4. Publish the tag for Phase 3, with the commands in the [handoff](HANDOFF.md).
+Done on 29 December 2026. Pull requests 5 and 7 are merged with a merge commit each, and `main` was then exactly the tested commit. Pull request 6 is closed without merging. What remains is the tag for Phase 3, with the commands in the [handoff](HANDOFF.md#next-action).
 
 ## 2. Before anything is created
 
-- [ ] CI is green on `main`
+- [x] CI is green on `main`: all 7 jobs, on `0efea23`
 - [ ] The [walkthrough](OWNER_WALKTHROUGH.md) is done (4.5), and its issues are handled (4.6)
 - [ ] You have read the page **Privacy** in Peerloom, and agree with every sentence
 - [ ] You have approved the deployment
@@ -102,7 +97,7 @@ Then look yourself, which takes five minutes:
 | Enter on your phone, without Wi-Fi, and search **Resources** for `bread baking` | Videos with pictures and YouTube's mark. Each opens on YouTube. |
 | In Google's console, look at the quota of the API | One search was used for all of this |
 
-Last, put the address into the [README](../README.md), where it says **Live demonstration**.
+Last, put the address into the [README](../README.md), where it says **Live demonstration**, and into the field **Website** of the repository.
 
 ## Changing it, and switching it off
 

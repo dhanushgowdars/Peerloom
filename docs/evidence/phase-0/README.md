@@ -23,7 +23,7 @@ git ls-remote --tags origin legacy-v0
 86cd31d75df71b00712a0d854b3fabe8fb1eec63	refs/tags/legacy-v0
 ```
 
-The tag points directly to the original commit. The owner published it with a [release](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/releases/tag/legacy-v0) on 28 December 2026.
+The tag points directly to the original commit. The owner published it with a [release](https://github.com/dhanushgowdars/Peerloom/releases/tag/legacy-v0) on 28 December 2026.
 
 ## Scope of the change
 

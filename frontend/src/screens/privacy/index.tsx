@@ -5,7 +5,7 @@ import { PublicBar, PublicFoot, useGuestsOnly } from "../landing/public";
 import "./privacy.css";
 
 const ISSUES =
-  "https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/issues";
+  "https://github.com/dhanushgowdars/Peerloom/issues";
 
 const Away = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer">

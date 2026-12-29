@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Built and verified. Awaiting the owner's walkthrough and approval. |
 | Authorised | 28 December 2026. "Phase 3 is accepted, and I have merged PR #4. Proceed with Phase 4 according to the authoritative committed roadmap." The owner also authorised account management, a security review, and work on the recorded limits. |
-| Branch and pull request | `phase-4-backend-completion`, [pull request 5](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/5) |
+| Branch and pull request | `phase-4-backend-completion`, [pull request 5](https://github.com/dhanushgowdars/Peerloom/pull/5) |
 | Starting commit | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
 | Final code commit | `fd4db29c2df4043b36a3adf1332ebc8b43f9a24d` |
 

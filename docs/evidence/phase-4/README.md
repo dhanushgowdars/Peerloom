@@ -1,9 +1,9 @@
 # Phase 4 evidence
 
 **Code tested:** `d7da0d98469a2e46d968c4383488ccb97f109fd6`, on 28 December 2026.
-**CI:** [run 52346710586](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/runs/52346710586). 
+**CI:** [run 52346710586](https://github.com/dhanushgowdars/Peerloom/actions/runs/52346710586). 
 
-**After the owner's approval of D61 and D63**, commit `fd4db29c2df4043b36a3adf1332ebc8b43f9a24d` changed wording in the interface and added one browser test. No backend code changed. Its checks are on [pull request 5](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/5/checks).
+**After the owner's approval of D61 and D63**, commit `fd4db29c2df4043b36a3adf1332ebc8b43f9a24d` changed wording in the interface and added one browser test. No backend code changed. Its checks are on [pull request 5](https://github.com/dhanushgowdars/Peerloom/pull/5/checks).
 
 Every person, space and result here is invented. This phase says nothing about whether real people learn more.
 

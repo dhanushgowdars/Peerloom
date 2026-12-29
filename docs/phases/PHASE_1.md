@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Complete. Merged by the owner on 28 December 2026. |
 | Authorised | 28 December 2026. "Phase 0 is accepted. Proceed with Phase 1 according to the authoritative committed roadmap." |
-| Branch and pull request | `phase-1-foundation`, [pull request 2](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/2) |
+| Branch and pull request | `phase-1-foundation`, [pull request 2](https://github.com/dhanushgowdars/Peerloom/pull/2) |
 | Starting commit | `471d6afcebfc9696589cd65c2f2a3ef31ea73791` |
 | Final commit | Code: `0cbee16b1a276ae0e8cc3dc6dcb3bd3a398f2777`. Merged as `9c338dd12198511d7286d1245ca1bb9eaab3b94a`. |
 

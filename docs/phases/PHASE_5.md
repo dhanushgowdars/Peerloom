@@ -108,7 +108,7 @@ The results above are about behaviour, access and speed. They did not make the d
 - [x] Decision log, frontend roadmap, interface map and handoff updated
 - [x] Draft pull request opened, on top of pull request 5
 - [ ] The owner completes the [walkthrough](../OWNER_WALKTHROUGH.md) for 4.5 and 4.6, and merges pull request 5
-- [x] The owner looked at [the design](../DEMO.md#for-the-owner-accept-or-change-the-design), and rejected it (D71)
+- [x] The owner looked at [the design](../OWNER_WALKTHROUGH.md#the-design), and rejected it (D71)
 - [ ] The owner merges
 
 **Differences from the plan:** the first four frontend commits do not build one by one, because files arrived in several commits. From `9aa0158` onwards every commit builds.

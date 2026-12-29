@@ -11,9 +11,9 @@ Every phase follows these steps. Scope and acceptance criteria come from the [ma
 | 1. Foundation | Complete, merged as `9c338dd` | [Plan](PHASE_1.md) | [Evidence](../evidence/phase-1/README.md) | None |
 | 2. Discovery engine | Complete, merged as `888b5ee` | [Plan](PHASE_2.md) | [Evidence](../evidence/phase-2/README.md) | None |
 | 3. Connections and sessions | Complete, merged as `d530dd8` | [Plan](PHASE_3.md) | [Evidence](../evidence/phase-3/README.md) | `m3-sessions`, not published yet |
-| 4. Plain walkthrough and backend completion | **Awaiting the owner** in pull request 5: approval, and the walkthrough for 4.5 | [Plan](PHASE_4.md) | [Evidence](../evidence/phase-4/README.md) | None |
+| 4. Plain walkthrough and backend completion | Merged as `e97d080`. **Open for the owner:** the walkthrough for 4.5 and 4.6 | [Plan](PHASE_4.md) | [Evidence](../evidence/phase-4/README.md) | None |
 | 5. Premium frontend | **Design rejected** (D71). [Concept A](../design/v2/README.md) chosen (D74). Built with the complete scope, below. | [Plan](PHASE_5.md) | [Evidence](../evidence/phase-5/README.md) | None |
-| Complete scope (D75) | **Built, awaiting the owner:** the look (C38), and the pull request | [Plan](../COMPLETE_SCOPE.md), [progress](COMPLETE_SCOPE_PROGRESS.md) | [Evidence](../evidence/complete/README.md) | None |
+| Complete scope (D75) | Merged as `0efea23`. **Open for the owner:** the look (C38, C49, C50) | [Plan](../COMPLETE_SCOPE.md), [progress](COMPLETE_SCOPE_PROGRESS.md) | [Evidence](../evidence/complete/README.md) | None |
 | 6. Core release | Not authorised | | | `v1.0.0` |
 | 7. Round planner | Separate approval needed | | | `v1.1.0` |
 

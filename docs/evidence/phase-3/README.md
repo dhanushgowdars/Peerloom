@@ -1,7 +1,7 @@
 # Phase 3 evidence
 
 **Code tested:** `e4b5ff2bb4cb1e54562415682a377a517f2914c0`, on 28 December 2026.
-**CI:** [run 52334822101](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/runs/52334822101). Later commits change documents only.
+**CI:** [run 52334822101](https://github.com/dhanushgowdars/Peerloom/actions/runs/52334822101). Later commits change documents only.
 
 Every person, space and result here is invented. **Nothing here shows that real people learn more, or that spreading requests helps them.**
 
