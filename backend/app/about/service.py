@@ -96,6 +96,19 @@ def get_profile(session: Session, user: User) -> MyProfile:
     return MyProfile(row, found)
 
 
+def _tell(session: Session, user: User) -> None:
+    if user.sandbox_id is None:
+        record(session, "profile.updated", actor_id=user.id, subject_id=user.id)
+        return
+    # An event without a space is kept for ever, and nothing of a guest may be. The points
+    # are given all the same. Imported here because activity reads from this module.
+    from app.activity import service as activity
+
+    activity.after_event(
+        session, "profile.updated", actor_id=user.id, subject_id=user.id, space_id=None
+    )
+
+
 def replace_profile(
     session: Session, user: User, portrait: str | None, values: dict[str, Any]
 ) -> MyProfile:
@@ -103,14 +116,15 @@ def replace_profile(
     chosen = values["institution_id"]
     if chosen is not None and session.get(Institution, chosen) is None:
         raise Problem(422, "unknown_institution", "Choose an institution from the list, or add it")
-    accounts.set_portrait(session, user, portrait)
+    changed = accounts.set_portrait(user, portrait)
     row = session.get(LearnerProfile, user.id)
     if row is None:
         row = _nothing(user.id)
         session.add(row)
-    if accounts.apply_changes(row, values):
-        record(session, "learner_profile.updated", actor_id=user.id, subject_id=user.id)
+    changed = bool(accounts.apply_changes(row, values)) or changed
     session.flush()
+    if changed:
+        _tell(session, user)
     return get_profile(session, user)
 
 
