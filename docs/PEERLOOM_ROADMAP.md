@@ -33,6 +33,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | [Frontend roadmap](FRONTEND_ROADMAP.md) | Design stages and toolkit |
 | [From interface to API](FRONTEND_BACKEND_MAP.md) | What each page needs from the backend |
 | [Owner walkthrough](OWNER_WALKTHROUGH.md) | Steps for criterion 4.5 |
+| [Public demonstration](DEPLOYMENT.md) | Free hosting for guests only, prepared and not approved |
 | [Evidence](evidence/README.md), [design](design/README.md) | Results, and design work |
 
 ---

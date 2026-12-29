@@ -1,0 +1,33 @@
+# The public demonstration, on free plans only. See docs/DEPLOYMENT.md.
+# This file does nothing until its owner connects the repository at Render.
+services:
+  - type: web
+    name: peerloom
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    dockerCommand: python -m app.cli host
+    # A page and not /api/v1/health, which would keep the free database awake all the time.
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PEERLOOM_ENVIRONMENT
+        value: production
+      # Guests only: no accounts, and nobody real to meet.
+      - key: PEERLOOM_GUESTS_ONLY
+        value: "true"
+      - key: PEERLOOM_GUEST_MODE
+        value: "true"
+      - key: PEERLOOM_DISCOVERY
+        value: "false"
+      # Render's proxy replaces this header on every request, so visitors cannot invent it.
+      - key: PEERLOOM_ADDRESS_HEADER
+        value: CF-Connecting-IP
+      # Render asks for these two. They are never written here.
+      - key: PEERLOOM_DATABASE_URL
+        sync: false
+      - key: PEERLOOM_YOUTUBE_API_KEY
+        sync: false

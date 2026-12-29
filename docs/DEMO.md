@@ -74,10 +74,10 @@ The name in step 3 is Jamal instead of Carlos for every second profile.
 - Up to 200 people can be guests at once, and 20 can enter from one address in an hour. During a class behind one address, that may be too few.
 - Guests cannot change a password or email, join or make other spaces, or invite anyone.
 - The portraits are drawings, and were given to the invented people without regard to where they come from.
-- A public demonstration on the internet has not been approved.
+- A public demonstration on the internet is [prepared](DEPLOYMENT.md), and has not been approved.
 
 ## For the owner: accept or change the design
 
 The first design was shown here, and was rejected (D71). Concept A, Portraits, replaced it, with the comparison table and weekly calendar of Concept B.
 
-The [walkthrough for Phase 4](OWNER_WALKTHROUGH.md) is separate. It has not been done yet, and it decides criteria 4.5 and 4.6.
+The [owner walkthrough](OWNER_WALKTHROUGH.md) is separate. It has not been done yet, and it decides criteria 4.5 and 4.6.

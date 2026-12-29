@@ -20,7 +20,7 @@ Peerloom can search YouTube through Google's official API. That needs a key, whi
 1. Open **APIs & Services**, then **Credentials**.
 2. Press **Create credentials**, then **API key**.
 3. Under **API restrictions**, choose **Restrict key** and select only **YouTube Data API v3**.
-4. Leave **Application restrictions** at **None** while you run Peerloom on your own computer. On a server with a fixed address, choose **IP addresses** and enter that address. Do not choose **Websites**: the server uses the key, not the browser.
+4. Leave **Application restrictions** at **None** while you run Peerloom on your own computer. On a server with an address of its own, choose **IP addresses** and enter that address. A free server at Render shares its addresses with others, so leave **None** there too. Do not choose **Websites**: the server uses the key, not the browser.
 5. Save, and copy the key.
 
 Google changes these pages now and then, so a button can have a slightly different name.

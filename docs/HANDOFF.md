@@ -19,19 +19,18 @@ Everything in the [README](../README.md#what-it-does): from first steps or guest
 
 ## Next action
 
-All of this is for the owner:
+All of this is for the owner, in this order:
 
-- Look at the finished screens, with the [demonstration](DEMO.md), and accept them or list what to change (C38).
-- Make a free YouTube key and try one real search, with [this guide](YOUTUBE_SETUP.md). The search was tested only with invented answers.
-- Before a public release: a privacy policy that names YouTube's services, and email confirmation before strangers can meet.
-- Decide in which order to merge. `peerloom-complete` contains everything of pull request 5.
-- Decide separately about a public deployment. Nothing is deployed.
+1. Try the YouTube key on your own computer, with [this guide](YOUTUBE_SETUP.md). The search was tested only with invented answers.
+2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Accept the screens or list what to change (C38, C49, C50).
+3. Read the page **Privacy**, and agree with it or change it (D94).
+4. Approve or refuse the [public demonstration](DEPLOYMENT.md) (D93). That guide has the order of merging and every step. Nothing is deployed.
 
 Still open from Phase 4:
 
 1. The owner tries the journey for criterion 4.5, using the [walkthrough](OWNER_WALKTHROUGH.md), and lists what was confusing.
 2. Each item is fixed, or listed with a reason, for criterion 4.6. Record both in the evidence.
-3. The owner merges pull request 5. D61 and D63 are approved. The merge commit is the stable backend checkpoint.
+3. The owner merges pull request 5, with a merge commit. D61 and D63 are approved. That commit is the stable backend checkpoint.
 4. The owner publishes the tag for Phase 3. The cloud environment tried again on 28 December and was refused with HTTP 403. The commands name the commit, so they can be run at any time:
 
    ```bash

@@ -170,7 +170,7 @@ Read on 29 December 2026 on Google's own pages.
 | C49 | **For the owner** | The new [pictures](#screens). No sideways scrolling and no serious accessibility fault on twelve pages at five sizes. |
 | C50 | Passed. The look is for the owner. | Browser: "one word for each state, in the list, in the week and on its own page", "my XP rank and my place on the board are two different things" |
 
-The whole set, 1,776 backend and 107 browser tests, ran in CI on the pull request. Earlier numbers on this page belong to the commit named at the top. No ranking rule changed, so the benchmarks were not studied again. CI still repeats them.
+The whole set, 1,776 backend and 107 browser tests, ran in CI on the pull request at `daf34e2`. Earlier numbers on this page belong to the commit named at the top. No ranking rule changed, so the benchmarks were not studied again. CI still repeats them.
 
 The timed tests ran again alone, because names and blocks are part of those questions: 10 passed. 95 of 100 suggestions for 500 members came within 172 ms, and 210 ms with every kind of partner. The limit is 300 ms.
 
@@ -192,8 +192,24 @@ Tests of approved decisions changed with them: blocks (D89), names in pairs (D90
 
 - The search needs a key and a first real try by the owner.
 - Reading the terms does not replace Google's own review, which a request for more quota would need.
-- Pairs from before D90, of people without a public name, still show the account name.
 - A place on the board says how many take part only when fewer than ten people are listed. The API gives no total.
+
+## Before hosting
+
+Done after the final refinements, to prepare the [public demonstration](../../DEPLOYMENT.md). Nothing is deployed.
+
+| What | How it was checked |
+| --- | --- |
+| No account name in older pairs (D92) | `test_older_blocks_and_pairs_follow_the_new_rules` |
+| Visitors behind a proxy are counted apart, and an invented address does not help (D95) | `test_visitors_behind_a_proxy_are_counted_apart` |
+| A server without accounts shows no form for them, and has a privacy page (D94) | Browser: "a server without accounts never asks for an email, and has a privacy page" |
+| Counts made from addresses are deleted without a sign-in. **They were not before**, on a server for guests only. | `test_counts_of_addresses_are_deleted_without_a_sign_in` |
+| Guests cannot reach each other | The tests of C21, and by hand on a server with the settings of `render.yaml`: 9 reads of another guest's community all answered 404 |
+| It fits a free server | The same server with a tenth of a processor and 512 MB: ready in 16 seconds with an empty database and 14 later on, 119 MB used, a guest inside in under one second |
+
+One test changed: the keyboard now also stops at the link to the privacy notice.
+
+**Not checked:** Render, Neon and YouTube themselves. The container of this rehearsal was not built from the Docker image, but CI builds and starts that image.
 
 ## Screens
 

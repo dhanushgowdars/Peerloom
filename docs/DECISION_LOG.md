@@ -86,6 +86,10 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D89 | 2026-12-29 | Replaces D85. A block works for the whole account, wherever it was made: no suggestions, no contact, no requests, swaps or private pairs. Both stay in the communities they share, and past sessions remain. | Approved | The owner chose safety over hiding that a public name and a member are the same person. The dialog says what a block does. |
 | D90 | 2026-12-29 | Extends D86. In a private pair, each person has the name they chose for discovery, and never the name of their account. The time zone stays. | Approved | Agreeing to connect is not agreeing to give a real name. |
 | D91 | 2026-12-29 | Finishing a video from YouTube is remembered but gives no XP | Working | The XP rules stay as approved. Anyone could otherwise find endless videos to finish. |
+| D92 | 2026-12-29 | Completes D86 and D90. In pairs older than D90, someone without a public name is shown as "Study partner", and no longer with the name of their account. | Approved | The owner asked for this limit to be closed. The partner may remember the old name, but it is not shown again. |
+| D93 | 2026-12-29 | The first public server is a demonstration for guests only, on one free Render service with a free Neon database. Vercel is not used. | Proposed | Real accounts need email confirmation, moderation and advice that do not exist. One image already serves the pages and the API. See the [guide](DEPLOYMENT.md). |
+| D94 | 2026-12-29 | Peerloom has a public page about privacy, linked wherever someone enters or searches YouTube. The owner has to agree with its text. | Proposed | YouTube's rules ask for one from every site that uses its API |
+| D95 | 2026-12-29 | Behind a proxy, limits on attempts use one named header that the proxy always replaces, and never `X-Forwarded-For` | Working | Otherwise every visitor shares one limit, or anyone can invent an address |
 
 ## Template for larger decisions
 

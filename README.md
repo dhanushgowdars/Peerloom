@@ -99,8 +99,8 @@ flowchart LR
 
 | What | Result |
 | --- | --- |
-| Rules, permissions, isolation, simultaneous actions, deletion, security | 1,776 backend tests on a real PostgreSQL |
-| Whole journeys in a browser, with no network, at 360, 768 and 1280 pixels | 107 browser tests |
+| Rules, permissions, isolation, simultaneous actions, deletion, security | 1,778 backend tests on a real PostgreSQL |
+| Whole journeys in a browser, with no network, at 360, 768 and 1280 pixels | 108 browser tests |
 | Suggestions, checked by the second program | 1,200 generated groups for helpers, 1,000 for learning together, no wrong reason |
 | Load on the busiest tenth of helpers, against a simpler rule | 27% lower with 60 people, 32% lower with 120 |
 | First partner for learning together, without a common language | 5.6% with 60 people, against 30.7% for a random allowed partner |

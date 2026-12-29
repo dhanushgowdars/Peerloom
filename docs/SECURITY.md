@@ -95,7 +95,7 @@ These limits are known and are not solved:
 - **City and college are free text.** They are not checked, so someone can claim any place. A public name cannot hold a link, an email address or a telephone number, but a city or a college is not checked for them here.
 - **A block works everywhere** (D89): in every community and in discovery, wherever it was made. So someone who blocks a member and then sees a public profile disappear can guess that they are the same person. The owner chose safety over hiding this. The blocked person gets the same answers as for something ordinary, and is never told.
 - **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent before both agree. A partner in a pair sees the time zone, and otherwise only what the person shows in discovery (D86). The difference in local time, and matching by usual time, are used only for people who show a country or a city.
-- **A name in a pair is the public name** (D90), and never the name of the account. It follows a change of the public name, and stays when discovery is switched off. Someone who returns to discovery with a new profile keeps the old name in older pairs, so that nobody learns who the new profile is. Pairs that are older than this rule, of people who were not in discovery any more, still show the account name that the partner had already seen.
+- **A name in a pair is the public name** (D90), and never the name of the account. It follows a change of the public name, and stays when discovery is switched off. Someone who returns to discovery with a new profile keeps the old name in older pairs, so that nobody learns who the new profile is. In pairs that are older than this rule, someone without a public name is shown as "Study partner" (D92).
 - **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
 - **The age of a person is not known.** This needs a decision before any public use.
 
@@ -158,7 +158,7 @@ Contacts are counted from the contacts themselves: 5 in a day, 20 in 30 days and
 
 A browser that has signed in to an account before uses its own limit of 10 in 15 minutes. It ignores the first two limits, so strangers cannot use them up to keep the owner out. **What remains:** someone can still block sign-in from a *new* browser for up to 15 minutes. Without email there is no safe way to tell the owner apart from a stranger there.
 
-Behind a proxy, the server must be told which proxy to trust, or everyone will appear to share one address.
+Behind a proxy, set `PEERLOOM_ADDRESS_HEADER` to a header that the proxy replaces on every request, or everyone will appear to share one address. Never use `X-Forwarded-For` for this, because visitors can write into it (D95). Counters are deleted after about a day, also when a guest enters or the server starts.
 
 ## Secrets
 
@@ -174,7 +174,7 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. A server with `guests_only` never opens a real account, and must hold guests only. It changes nothing.
 
-Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
+Hosting is not approved. A [demonstration for guests only](DEPLOYMENT.md) is prepared. A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 

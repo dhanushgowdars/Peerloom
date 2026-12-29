@@ -106,7 +106,7 @@ The first three return a new `csrf_token`, which replaces the old one.
 
 ### Guests
 
-A guest is a normal account inside a private copy of the sample, so every other route works as usual. When `guest_mode` is off, the list says `available: false`, and the rest answer 404.
+A guest is a normal account inside a private copy of the sample, so every other route works as usual. When `guest_mode` is off, the list says `available: false`, and the rest answer 404. `guests_only` says that this server has no accounts at all, so an interface should not offer to sign in.
 
 | Method and path | Purpose | Who |
 | --- | --- | --- |
@@ -267,3 +267,4 @@ uv run python -m app.cli describe > ../docs/api/openapi.json
 | 3 | Added withdrawing a swap, keeping half a swap and previewing a departure (D58). Leaving a space now also ends coming sessions and requests. The graph has a `completed` lens, a `learned` link and `connections`. |
 | 4 | Added changing the password and email, signing out other browsers, deleting an account and `GET …/waiting`. Sessions have `answer_by` and can be `unconfirmed`. A `too_large` refusal. Errors are now described in OpenAPI. |
 | Final refinements | Added searching YouTube and videos in sessions. A block works for the whole account (D89), and a pair shows chosen names (D90). No field was removed. |
+| Before hosting | `GET /demo/scenarios` also says `guests_only`. No field was removed. |
