@@ -370,7 +370,7 @@
 .community-settings {
   display: grid;
   gap: 48px clamp(32px, 6vw, 96px);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .community-settings h2 {
   margin-bottom: 18px;
@@ -413,6 +413,9 @@
   }
 }
 @media (width < 720px) {
+  .community-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .community-head {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -497,4 +500,12 @@
 }
 .community-mine .ui-button {
   white-space: normal;
+}
+.community-lines .ui-button {
+  overflow-wrap: normal;
+}
+@media (width < 420px) {
+  .community-new {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -9,7 +9,7 @@ import { patch, post, remove } from "../../lib/api";
 import { useAll, useData, useLists } from "../../lib/data";
 import { count, nameIn } from "../../lib/names";
 import { dayName, zoneName } from "../../lib/time";
-import type { Goal, Member } from "../../types";
+import type { Goal, Member, Ref } from "../../types";
 import {
   Badge,
   Button,
@@ -208,8 +208,46 @@ function Side({ way, mine }: { way: "learn" | "teach"; mine: ReturnType<typeof u
           </Button>
         ))}
       <Refused error={adding.error} />
+      {some.length > 0 && !space.isPair && <Reach way={way} />}
       {teach && some.length > 0 && <Limit />}
     </section>
+  );
+}
+
+/** Who a side reaches now. It is read again after each change. */
+function Reach({ way }: { way: "learn" | "teach" }) {
+  const { api } = useSpace();
+  const links = useLinks();
+  const teachers = useData<{ items: { person: Ref }[]; total: number }>(
+    way === "learn" ? `${api}/suggestions?limit=4` : null,
+  ).data;
+  const learners = useData<{ people: Ref[]; people_total: number }>(
+    way === "teach" ? `${api}/graph?lens=help_others&limit=4` : null,
+  ).data;
+  const people = teachers?.items.map((one) => one.person) ?? learners?.people;
+  const total = teachers?.total ?? learners?.people_total ?? 0;
+  if (!people) return null;
+  if (!total)
+    return (
+      <p className="profile-reach">
+        {way === "learn" ? "Nobody here can teach you these yet." : "Nobody here needs these yet."}
+      </p>
+    );
+  return (
+    <div className="profile-reach">
+      <ul>
+        {people.slice(0, 4).map((one) => (
+          <li key={one.id}>
+            <a href={links.person(one.id)} aria-label={one.display_name}>
+              <Portrait of={one} size="s" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={links.discover()}>
+        {count(total, "person", "people")} {way === "learn" ? "could teach you" : "you could help"}
+      </a>
+    </div>
   );
 }
 
