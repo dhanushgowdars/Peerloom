@@ -474,6 +474,26 @@ test("the longest names and texts stay inside the page", async ({ register, brow
       await person.page.setViewportSize(size);
       for (const tab of ["Home", "Find people", "Requests", "Sessions", "Connections", "People"])
         await person.go(tab);
+      // These show the same names and the goal, once everything has been loaded.
+      const { page } = person;
+      const community = page.url().match(/#\/space\/[^/?]+/)?.[0];
+      const places = ["", "/find", "/progress", "/resources"];
+      if (person === mina) {
+        await page.goto(`/${community}/find`);
+        const why = page.locator(".discover-why").getByText(/^Pneumonoultra/);
+        await expect(why).toBeVisible();
+        const link = await page.locator('main a[href*="/people/"]').first().getAttribute("href");
+        const asked = link?.match(/people\/([0-9a-f-]+)/)?.[1];
+        expect(asked).toBeTruthy();
+        places.push(`/people/${asked}`, `/ask/${asked}`);
+      }
+      for (const place of places) {
+        await page.goto(`/${community}${place}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        await expect(page.locator(".ui-skeleton")).toHaveCount(0);
+        await noSidewaysScrolling(page);
+      }
       await person.opensSession(person === asha ? "Teach Mina SQL" : "Learn SQL with");
       await expect(person.page.getByRole("textbox", { name: "Agenda" })).toBeVisible();
       await noSidewaysScrolling(person.page);

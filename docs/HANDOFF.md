@@ -7,10 +7,11 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 ## Where things stand
 
 - **Phases 0 to 3 are complete** and merged.
-- **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
+- **Phase 4 and the [complete scope](COMPLETE_SCOPE.md) are merged** into `main` (pull requests 5 and 7). All 7 CI jobs passed there. The [evidence](evidence/complete/README.md) covers every criterion except those of the owner: 4.5, 4.6, C38, and the owner's part of C49 and C50.
 - **The API is frozen.** A test fails on any change that is not recorded.
-- **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`, in draft pull request 6.
-- **The [complete scope](COMPLETE_SCOPE.md) is built and tested** on `peerloom-complete`, with concept A for every page (D74, D75). It waits for the owner in a pull request. The [final refinements](COMPLETE_SCOPE.md#19-final-refinements) are included: YouTube, account-wide blocks, chosen names and a last pass over the screens. The [evidence](evidence/complete/README.md) covers all 50 criteria except C38 and the owner's part of C49 and C50.
+- **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`. Pull request 6 is closed.
+- **The repository is now called Peerloom.** Old addresses lead to it.
+- **The documents were renewed for release.** Start at the [index](README.md).
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
@@ -21,16 +22,7 @@ Everything in the [README](../README.md#what-it-does): from first steps or guest
 
 All of this is for the owner, in this order:
 
-1. Merge pull requests 5 and 7, and close 6, as the [deployment guide](DEPLOYMENT.md#1-merge-in-this-order) describes.
-2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Accept the screens or list what to change (C38, C49, C50). Agree with the page **Privacy**, or change it (D94).
-3. Approve the creation of the free database and server, and follow the rest of the guide. The plan is approved (D93). Nothing is deployed.
-
-Still open from Phase 4:
-
-1. The owner tries the journey for criterion 4.5, using the [walkthrough](OWNER_WALKTHROUGH.md), and lists what was confusing.
-2. Each item is fixed, or listed with a reason, for criterion 4.6. Record both in the evidence.
-3. The owner merges pull request 5, with a merge commit. D61 and D63 are approved. That commit is the stable backend checkpoint.
-4. The owner publishes the tag for Phase 3. The cloud environment tried again on 28 December and was refused with HTTP 403. The commands name the commit, so they can be run at any time:
+1. Publish the tag for Phase 3. The cloud environment tried again on 29 December and was refused with HTTP 403. The commands name the commit, so they can be run at any time:
 
    ```bash
    git fetch origin main
@@ -43,6 +35,9 @@ Still open from Phase 4:
    ```bash
    git push origin m3-sessions
    ```
+
+2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Each item is then fixed, or listed with a reason (4.6). Accept the screens or list what to change (C38, C49, C50). Agree with the page **Privacy**, or change it (D94).
+3. Approve the creation of the free database and server, and follow the [deployment guide](DEPLOYMENT.md). The plan is approved (D93). Nothing is deployed.
 
 ## Read in this order
 
@@ -77,7 +72,7 @@ Still open from Phase 4:
 | Phase 5 code | `1617628`, branch `design/peerloom-frontend` |
 | Design concepts | `4038ec1`, branch `design/peerloom-v2` |
 | Complete scope, plan | `48536a4`, branch `plan/complete-scope` |
-| Complete scope, code | branch `peerloom-complete` |
+| Complete scope, code | `7f56f7f`, branch `peerloom-complete`, merged as `0efea23` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know
@@ -108,5 +103,5 @@ Still open from Phase 4:
 | Item | Needed by |
 | --- | --- |
 | The walkthrough for 4.5 | Before a release. The roadmap says to revise the product if the journey is not useful. |
-| C38, C49 and C50 | Before merging the complete scope |
-| Name, licence, hosting and the future of `skill-sync/` | Phase 6 |
+| C38, C49 and C50 | Before the first release |
+| Licence, hosting and the future of `skill-sync/` | Phase 6 |

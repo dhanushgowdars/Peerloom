@@ -1,6 +1,6 @@
 # Product specification
 
-**Status:** requirements for Phases 1 to 4 are built, with a plain interface. **Update when:** behaviour, permissions or wording change.
+**Status:** built. The later requirements are in the [complete scope](COMPLETE_SCOPE.md). **Update when:** behaviour, permissions or wording change.
 
 The [master roadmap](PEERLOOM_ROADMAP.md) holds the [product definition](PEERLOOM_ROADMAP.md#1-product-definition), [feature matrix](PEERLOOM_ROADMAP.md#3-feature-matrix) and [deferred features](PEERLOOM_ROADMAP.md#12-deferred-and-rejected-features). This document adds the detail needed to build and test them: requirements, permissions and terms.
 

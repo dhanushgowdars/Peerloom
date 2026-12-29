@@ -1,6 +1,6 @@
 # Owner acceptance walkthrough
 
-**Status:** ready, and not yet performed. It decides criteria 4.5 and 4.6, which stay open until the owner has done it. Everything else is covered by automated tests, so this is only what a person has to judge.
+**Status:** ready, and not yet performed. It decides criteria 4.5 and 4.6, which stay open until the owner has done it. The look of the screens (C38, C49 and the owner's part of C50) is accepted separately. Everything else is covered by automated tests, so this is only what a person has to judge.
 
 Allow about 40 minutes, part of it waiting: a real session must end before it can be confirmed.
 
@@ -46,9 +46,13 @@ Use a normal window for the **helper** and a private one (Ctrl+Shift+N) for the 
 
 To stop, run `docker compose down`. To also erase what you entered, run `docker compose down --volumes`.
 
+## The design
+
+The first design was shown to the owner, and was rejected (D71). Concept A, Portraits, replaced it, with the comparison table and weekly calendar of Concept B. While you walk through, also note what you would change about the look, or that you accept it. The main views are in the [gallery](SCREENSHOTS.md).
+
 ## Report
 
-For each problem, in the chat or as a [GitHub issue](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/issues), without the key or anything private:
+For each problem, in the chat or as a [GitHub issue](https://github.com/dhanushgowdars/Peerloom/issues), without the key or anything private:
 
 ```text
 Step:            (for example 3)

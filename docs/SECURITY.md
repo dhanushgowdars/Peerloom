@@ -1,8 +1,67 @@
 # Security
 
-**Status:** the controls for Phases 1 to 4 are built and tested. No independent audit has been made. **Update when:** access, data, sessions or dependencies change.
+**Status:** the controls on this page are built and tested. Nothing is deployed yet. No independent audit has been made. **Update when:** access, data, sessions or dependencies change.
 
 The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline, and the [product specification](PRODUCT_SPECIFICATION.md#permissions) holds the permission table. This document lists the threats, their controls and how each is proven.
+
+**On this page:** [Signing in](#signing-in-and-making-a-change) · [Guests](#guests-are-kept-apart) · [Threats](#threats-and-controls) · [Free time](#working-out-someones-free-time) · [YouTube](#searching-youtube) · [Strangers](#discovery-between-strangers) · [What is kept](#what-is-kept-and-for-how-long) · [Limits](#attempt-limits) · [Before deployment](#before-any-public-deployment) · [Reviews](#reviews)
+
+## Signing in, and making a change
+
+The browser holds a random token in a cookie. The server stores only its hash, so a copy of the database cannot be used to sign in.
+
+```mermaid
+flowchart TB
+    R["A request that changes something"] --> O{"From an allowed<br/>address?"}
+    O -->|"no"| E1["403 origin_refused"]
+    O -->|"yes"| C{"Valid sign-in<br/>cookie?"}
+    C -->|"no"| E2["401 not_signed_in"]
+    C -->|"yes"| T{"Right anti-forgery<br/>token?"}
+    T -->|"no"| E3["403 csrf_failed"]
+    T -->|"yes"| M{"Member of<br/>this space?"}
+    M -->|"no"| E4["404 not found"]
+    M -->|"yes"| P{"Allowed for<br/>this role?"}
+    P -->|"no"| E5["403 not_allowed"]
+    P -->|"yes"| OK["The action runs"]
+```
+
+| Part | How it works |
+| --- | --- |
+| Password | Stored with Argon2id. Every failed sign-in gives the same answer. |
+| Session token | 256 random bits. Only the SHA-256 hash is stored. It ends after 14 days, or at once when it is revoked. |
+| Cookie | `HttpOnly`, so scripts cannot read it, and `SameSite=Lax`. In production also `Secure`, with the `__Host-` prefix. |
+| Anti-forgery token | Worked out from the session token, and sent in the header `X-CSRF-Token` with every change |
+| Origin check | A change that names an unknown origin is refused, also when signing in, where no anti-forgery token exists yet. A program that sends no origin passes this step, and still needs the other two. |
+| Attempts | Counted in PostgreSQL. See [attempt limits](#attempt-limits). |
+
+The tests are in [`test_accounts.py`](../backend/tests/test_accounts.py), such as `test_changes_need_the_anti_forgery_token`, `test_other_sites_are_refused_even_at_sign_in` and `test_only_hashes_are_stored`.
+
+## Guests are kept apart
+
+A guest needs no account. Each one gets a private copy of an invented community, called a sandbox in the code (D80). Everyone in it is invented, except the guest.
+
+```mermaid
+flowchart TB
+    A["Guest A enters"] --> SA["Private copy A<br/>people, community, sessions"]
+    B["Guest B enters"] --> SB["Private copy B<br/>people, community, sessions"]
+    SA -->|"opens own space"| OK["Works like<br/>the real product"]
+    SA -.->|"opens a space of B"| NF["404 not found"]
+    SA --- TR["Database triggers<br/>one row never joins<br/>two different copies"]
+    SB --- TR
+    SA -->|"2 hours unused,<br/>or 8 hours old"| EX["Expired<br/>sign-in gives 401"]
+    EX --> DEL["Copy deleted with<br/>everything in it"]
+```
+
+1. **The application** checks the membership on every route. A guest is a member only in their own copy, so another guest's space is "not found".
+2. **The database** repeats this. Triggers from [migration `0010`](../backend/migrations/versions/) refuse a membership, contact, block or report between two copies, or between a copy and a real account.
+3. **Time ends it.** A copy closes after 2 hours without use, and after 8 hours at most. A closed copy cannot be used, even before it is deleted.
+4. **Deletion is complete.** Expired copies are deleted when another guest enters and when the server starts. A daily job is prepared for the hosted demonstration.
+5. **Some actions are refused.** A guest cannot change the account, make or join other communities, or manage invites.
+6. **Limits:** at most 200 copies at once, and the [guest limits](#attempt-limits) below.
+
+A guest can start again. The copy is then deleted and built again.
+
+**Proof:** [`test_guests.py`](../backend/tests/test_guests.py) has `test_nobody_reaches_a_guest_through_any_route`, `test_a_real_person_cannot_join_a_copy` and `test_nothing_is_left_of_expired_copies`. [`test_separation.py`](../backend/tests/test_separation.py) has `test_guest_copies_never_mix`, which tests the triggers. A wider check made 18,978 reads with 629 identifiers, and none returned anything from the copy. See the [evidence](evidence/complete/README.md#isolation-of-guests).
 
 ## The original prototype
 
@@ -47,9 +106,9 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Blocking someone else's sign-in | Browsers the person has used have their own limit (D62) | `test_lifecycle.py` | 4 |
 | Very large or strange input | At most 100,000 bytes, and strict types. About 2,000 spoiled requests never caused an error 500. | `test_security.py` | 4 |
 | Private text in PostgreSQL's log | Terse logging in the supplied database, and a check before deployment | CI | 4 |
-| Loading code or data from another site | Content security policy, and no outside addresses in the interface | Browser tests | 4 |
+| Loading code or data from another site | Content security policy. The one exception is the pictures of videos, from `i.ytimg.com`. | Browser tests | 4 |
 | Showing the page inside another site | Framing is refused | `test_security.py` | 4 |
-| Being found by strangers without wanting it | Discovery is off until switched on. A new random id each time, and it cannot be used in production. | `test_network.py` | 5 |
+| Being found by strangers without wanting it | Discovery is off until switched on. A new random id each time. In production it cannot be switched on, except on a server for guests only (D84). | `test_network.py` | 5 |
 | Learning a hidden field by filtering | A hidden field counts as empty everywhere, and a filter needs one's own field to be shown | `test_network.py` | 5 |
 | Learning an account name, email or community from discovery | Exact lists of returned fields. The account name is not shown in a pair either (D90). | `test_network.py`, `test_separate_names.py` | 5 |
 | Unwanted messages from strangers | Contacts have no free text, end after 7 days, and have limits shared by all server processes | `test_network.py`, `test_network_races.py` | 5 |
@@ -80,12 +139,14 @@ Hiding it completely would mean showing no times before a request is accepted. T
 
 ## Searching YouTube
 
+How it works, with every limit: [Searching YouTube](YOUTUBE.md).
+
 - **The key** is read from the environment, is sent only in a header to one fixed address, and is never in an answer, a log or the interface. Redirects are refused.
 - **What Google learns:** the words, level and language of a search, and the address of the server. Not who searched. The browser loads the small pictures from `i.ytimg.com`, so Google also sees the address of the person's computer then. The interface says so.
 - **What Peerloom keeps:** a fingerprint of a search, never its words. The request log leaves out what stands after `?`.
 - **What comes back is not trusted.** Only known forms of ids, pictures from one address and plain text are accepted, and links are built from the id.
-- **Using up the quota on purpose:** all guests together have 10 of the 90 daily searches, and a person has 10. Several real accounts could still use up a day. Then the lessons and the link to YouTube remain.
-- **Before a public release** Google requires a privacy policy that names YouTube's services.
+- **Using up the quota on purpose:** all guests together have 10 of the 90 daily searches, one guest has 3, and a person has 10. Several real accounts could still use up a day. Then the lessons and the link to YouTube remain.
+- **Google requires a privacy policy** that names YouTube's services. The page **Privacy** is that policy (D94).
 
 ## Discovery between strangers
 
@@ -99,7 +160,7 @@ These limits are known and are not solved:
 - **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
 - **The age of a person is not known.** This needs a decision before any public use.
 
-The server refuses to start in production while discovery is switched on.
+The server refuses to start in production while discovery is switched on, unless it is for guests only (D84). Such a server holds no real people.
 
 ### Reports
 
@@ -153,6 +214,11 @@ Counted in PostgreSQL. A whole class may share one internet address, so limits b
 | Searches in discovery, one account | 60 in an hour |
 | Looking at people in discovery, one account | 200 in a day |
 | Reports, one account | 10 in a day |
+| New guests, one address | 20 in an hour |
+| Starting a guest copy again, one address | 60 in an hour |
+| Changes, one guest | 120 in 10 minutes |
+| Searches for videos, one account | 120 in an hour |
+| Searches sent to YouTube in a day | 90 for the server, 10 for a person, 3 for a guest, 10 for all guests together |
 
 Contacts are counted from the contacts themselves: 5 in a day, 20 in 30 days and 5 waiting for one sender, and 20 waiting for one recipient.
 

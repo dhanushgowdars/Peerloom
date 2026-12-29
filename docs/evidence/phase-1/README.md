@@ -1,7 +1,7 @@
 # Phase 1 evidence
 
 **Code tested:** `0cbee16b1a276ae0e8cc3dc6dcb3bd3a398f2777`, on 28 December 2026.
-**CI:** [run 52320617462](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/actions/runs/52320617462). Later commits change documents and the versions of two GitHub actions, and have their own runs in pull request 2.
+**CI:** [run 52320617462](https://github.com/dhanushgowdars/Peerloom/actions/runs/52320617462). Later commits change documents and the versions of two GitHub actions, and have their own runs in pull request 2.
 
 All people and accounts in these tests are invented.
 

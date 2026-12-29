@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | Built and verified. Awaiting owner approval. |
 | Authorised | 28 December 2026. "Phase 2 is accepted, and I have merged PR #3. Proceed with Phase 3 according to the authoritative committed roadmap." |
-| Branch and pull request | `phase-3-sessions`, [pull request 4](https://github.com/dhanushgowdars/skill-sync---graph-based-recommendation-for-study-pals/pull/4) |
+| Branch and pull request | `phase-3-sessions`, [pull request 4](https://github.com/dhanushgowdars/Peerloom/pull/4) |
 | Starting commit | `888b5ee16e0a7b2e085fa8d892c1e1db5a877f99` |
 | Final commit | Code: `e4b5ff2bb4cb1e54562415682a377a517f2914c0`. Documents: the head of pull request 4. |
 

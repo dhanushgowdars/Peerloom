@@ -1,5 +1,6 @@
 .person {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a very long name breaks */
 }
 .person > .ui-button {
   justify-self: start;

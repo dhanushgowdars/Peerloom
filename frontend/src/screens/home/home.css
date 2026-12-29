@@ -374,6 +374,7 @@
 }
 .home-block {
   display: grid;
+  overflow-wrap: anywhere;
   min-height: 44px;
   padding: 10px 12px;
   border-radius: var(--r-control);
@@ -443,6 +444,7 @@
 }
 .home-learning > li > div {
   display: grid;
+  overflow-wrap: anywhere;
   justify-items: start;
 }
 .home-learning > li > div a {
