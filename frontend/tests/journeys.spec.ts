@@ -378,8 +378,7 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
     await asha.accepts("Mina would like you to teach SQL");
   }
   await mina.opensSession("Learn SQL with Asha");
-  // Soft, so that the rest is still checked. The new page says this only after the session.
-  await expect.soft(mina.page.getByText(/14 days/)).toBeVisible();
+  await expect(mina.page.getByText(/14 days/)).toBeVisible();
 
   // The first session is confirmed by both, and the second only by the learner.
   await later(4 * 24);
@@ -392,10 +391,9 @@ test("the 14-day deadline, and deleting the account of a sole organiser", async 
     await expect(
       person.page.getByRole("heading", { name: `Did SQL with ${other} take place?` }),
     ).toHaveCount(2);
-    // Soft: the list of the new page names no last day for an answer.
-    await expect.soft(person.page.getByText(/Answer by|answer until/)).toHaveCount(2);
+    await expect(person.page.getByText(/Answer by|answer until/)).toHaveCount(2);
     await person.answers("SQL", other, { last: true });
-    await expect(person.page.getByText(/You can answer until/)).toBeVisible();
+    await expect(person.page.getByText(/You can answer until .*After that/)).toBeVisible();
     await expect(person.page.getByText(/stays unconfirmed: it does not count as/)).toBeVisible();
     await person.saysItTookPlace();
   }

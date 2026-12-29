@@ -7,6 +7,7 @@ export default defineConfig({
   workers: 1, // The tests share one server, and move its clock.
   forbidOnly: true,
   retries: 0,
+  timeout: 60_000, // The longest journey has three people, and CI has two processors.
   reporter: "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
