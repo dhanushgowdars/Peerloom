@@ -553,3 +553,12 @@ def accept_invite(session: Session, user: User, code: str) -> Membership:
         space_id=invite.space_id,
     )
     return membership
+
+
+# --- For app/about ----------------------------------------------------------------------
+
+
+def set_portrait(session: Session, user: User, portrait: str | None) -> None:
+    """Store the drawing that someone chose. The caller has locked the account."""
+    if apply_changes(user, {"portrait": portrait}):
+        record(session, "user.updated", actor_id=user.id, subject_id=user.id)

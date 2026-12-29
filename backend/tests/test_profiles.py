@@ -213,7 +213,7 @@ def fill(world: World) -> None:
 def test_others_see_skills_but_not_goals_or_free_time(world: World) -> None:
     fill(world)
     seen = world.organiser.get(f"{world.space}/members/{world.member.ids['membership']}")
-    assert set(seen.json()) == {"id", "display_name", "portrait", "role", "skills"}
+    assert set(seen.json()) == {"id", "display_name", "portrait", "role", "skills", "about"}
     assert [(s["direction"], s["skill"]["name"]) for s in seen.json()["skills"]] == [
         ("teach", "SQL"),
         ("learn", "Figma"),

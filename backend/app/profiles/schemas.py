@@ -4,6 +4,7 @@ from typing import Annotated, Self
 
 from pydantic import Field, StringConstraints, model_validator
 
+from app.about.schemas import AboutOut
 from app.permissions import Role
 from app.profiles.models import Direction, GoalStatus
 from app.schemas import Input, Name, Output, Text, TimeZone
@@ -73,6 +74,7 @@ class MemberProfileOut(Output):
     portrait: str | None
     role: Role
     skills: list[MemberSkillOut]
+    about: AboutOut | None = Field(description="Null when they hide it or entered nothing")
 
 
 class GoalIn(Input):

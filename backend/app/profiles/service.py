@@ -130,6 +130,18 @@ def teaches_openly(session: Session, membership_id: uuid.UUID, skill_id: uuid.UU
     return session.scalar(query) is not None
 
 
+def both_learn(
+    session: Session, ids: set[uuid.UUID], skill_id: uuid.UUID, *, agreed: bool = True
+) -> bool:
+    """Whether all these people learn a skill and, if `agreed`, said that they would together."""
+    query = select(func.count()).select_from(MemberSkill)
+    query = query.where(MemberSkill.membership_id.in_(ids), MemberSkill.skill_id == skill_id)
+    query = query.where(MemberSkill.direction == "learn")
+    if agreed:
+        query = query.where(MemberSkill.study_together)
+    return session.scalar(query) == len(ids)
+
+
 def raise_level(session: Session, me: Membership, skill_id: uuid.UUID, level: int) -> None:
     """Record a level that someone says they reached in a session. It never goes down.
 
@@ -302,6 +314,7 @@ class SpaceProfiles:
     member_skills: list[tuple[uuid.UUID, uuid.UUID, str, int, int | None, bool]]
     free_time: list[tuple[uuid.UUID, int, int, int, str]]
     links: list[tuple[uuid.UUID, uuid.UUID, str]]
+    together: list[tuple[uuid.UUID, uuid.UUID]]  # Who would learn which skill with someone
 
 
 def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
@@ -319,9 +332,9 @@ def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
     member_skills = session.execute(
         select(
             ms.membership_id, ms.skill_id, ms.direction, ms.level, ms.target_level,
-            ms.open_to_requests,
+            ms.open_to_requests, ms.study_together,
         ).where(ms.membership_id.in_(active))
-    )  # fmt: skip
+    ).all()  # fmt: skip
     free_time = session.execute(
         select(
             free.membership_id, free.weekday, free.start_minute, free.end_minute, free.time_zone
@@ -331,7 +344,8 @@ def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
     return SpaceProfiles(
         skills=skills,
         # A skill added between two of these queries is left for the next request.
-        member_skills=[row for row in member_skills if row[1] in skills],
+        member_skills=[row[:6] for row in member_skills if row[1] in skills],
         free_time=list(free_time),
         links=[row for row in links if row[0] in skills and row[1] in skills],
+        together=[(row[0], row[1]) for row in member_skills if row[6]],
     )
