@@ -154,12 +154,13 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .app-sample .ui-button {
+    min-height: 44px;
     padding: 0;
   }
   .app-sample {
     justify-content: space-between;
     gap: 0 16px;
-    padding: 6px var(--gutter) 2px;
+    padding: 6px var(--gutter) 0;
   }
   .app-dock {
     position: fixed;

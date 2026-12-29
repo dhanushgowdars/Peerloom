@@ -89,12 +89,12 @@ for (const { width, height } of SIZES)
     await page.getByRole("button", { name: /^Ask / }).first().click();
     await look("asking");
     if (phone) {
-      await visitor.press("Menu");
+      await visitor.press("Me");
       await look("menu");
-      await visitor.press("Close menu");
+      await page.keyboard.press("Escape");
       // Everything that is pressed is large enough for a finger.
       const small = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>(".btn, .bar a, .menu-button, input, select")]
+        [...document.querySelectorAll<HTMLElement>(".btn, .ui-button, .app-dock > *, input, select")]
           .filter((one) => one.offsetHeight && one.offsetHeight < 44 && !one.matches(".skip"))
           .map((one) => `${one.textContent} ${one.offsetHeight}`),
       );
@@ -200,7 +200,9 @@ test("5.3 from a request to a completed session, with a keyboard only", async ({
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   // The week can be painted with the arrow keys.
-  await enter(mina, "My skills and time");
+  await enter(mina, /, menu$/);
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("grid")).toBeVisible();
   await tabTo(page, "Monday 18:00");
   await page.keyboard.press("ArrowRight");
@@ -287,8 +289,10 @@ test("5.1 loading, failure and recovery", async ({ browser }) => {
     const alert = page.getByRole("alert").filter({ hasText: "The server cannot be reached" });
     await expect(alert.first(), tab).toBeVisible();
     await page.unroute(pattern);
-    for (const again of await page.getByRole("button", { name: "Try again" }).all())
-      await again.click();
+    // Two parts can read the same thing. Trying one of them again brings back both.
+    await page.getByRole("button", { name: "Try again" }).first().click();
+    const again = page.getByRole("button", { name: "Try again" }).first();
+    if (await again.isVisible({ timeout: 0 })) await again.click({ timeout: 2000 }).catch(() => {});
     await expect(page.getByRole("alert"), tab).toHaveCount(0);
   }
 
@@ -476,8 +480,8 @@ test("a link with an invite, for someone without an account", async ({ register,
   await guest.press("Join");
   await expect(page.getByRole("heading", { name: "Welcome to Robotics Club" })).toBeVisible();
   // A member is not offered the page for organisers, and cannot open it by its address.
-  await expect(page.getByRole("link", { name: "Organise" })).toHaveCount(0);
   await page.goto(`${page.url()}/organise`);
-  await expect(page.getByRole("heading", { name: "There is no page here" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Leave Robotics Club" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Organise" })).toHaveCount(0);
   await page.context().close();
 });

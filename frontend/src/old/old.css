@@ -1,6 +1,9 @@
 /* The rejected look, kept only inside ".old" until each screen is replaced. Made by joining the
    four old stylesheets. Delete it together with this folder. */
 @layer old {
+  .old {
+    overflow-wrap: anywhere;
+  }
 .old {
 
 & {
@@ -1390,6 +1393,9 @@ dialog form {
   margin-bottom: var(--s5);
 }
 .page-head > div:first-child {
+  min-width: 0;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
 }

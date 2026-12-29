@@ -220,8 +220,9 @@ function MeMenu() {
         head={<b>{user.display_name}</b>}
         items={items}
         trigger={
-          <button type="button" className="app-me" aria-label={`${user.display_name}, menu`}>
+          <button type="button" className="app-me">
             <Portrait of={user} size="s" />
+            <span className="unseen">{user.display_name}, menu</span>
           </button>
         }
       />

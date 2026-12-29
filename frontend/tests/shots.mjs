@@ -72,7 +72,11 @@ for (const [width, height] of SIZES) {
   const page = await context.newPage();
   const faults = [];
   page.on("pageerror", (error) => faults.push(error.message));
-  page.on("response", (one) => one.status() > 399 && faults.push(`${one.status()} ${one.url()}`));
+  page.on("response", (one) => {
+    // Nobody is signed in on the first pages, and the server says so.
+    if (one.status() > 399 && !(one.status() === 401 && one.url().endsWith("/me")))
+      faults.push(`${one.status()} ${one.url()}`);
+  });
   page.on("console", (one) => {
     if (one.type() === "error" && !one.text().startsWith("Failed to load")) faults.push(one.text());
   });

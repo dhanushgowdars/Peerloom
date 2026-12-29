@@ -6,7 +6,10 @@ import { Form, HERE } from "./ui";
 
 export const NEW_PASSWORD = "At least 10 characters";
 
-export function EntryPage(props: { creating: boolean; enter: (answer: SignedIn) => void }) {
+export function EntryPage(props: {
+  creating: boolean;
+  enter: (answer: SignedIn, isNew?: boolean) => void;
+}) {
   const { enter } = props;
   const [creating, setCreating] = useState(props.creating);
   return (
@@ -30,6 +33,7 @@ export function EntryPage(props: { creating: boolean; enter: (answer: SignedIn) 
                       password: v.exact("password"),
                       time_zone: HERE,
                     }),
+                    true,
                   )
                 }
               >

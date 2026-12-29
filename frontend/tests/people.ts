@@ -158,7 +158,17 @@ export async function noSidewaysScrolling(page: Page) {
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  expect(extra, `sideways scrolling at ${page.url()}`).toBeLessThanOrEqual(0);
+  // Says which part is too wide, so that it can be found.
+  const wide =
+    extra > 0
+      ? await page.evaluate(() =>
+          [...document.querySelectorAll("main *, header *")]
+            .filter((one) => one.getBoundingClientRect().right > innerWidth + 1)
+            .slice(0, 4)
+            .map((one) => `${one.tagName}.${one.className}`),
+        )
+      : [];
+  expect(extra, `sideways scrolling at ${page.url()}, from ${wide}`).toBeLessThanOrEqual(0);
 }
 
 /** A local date and time for a form, some days from now. */

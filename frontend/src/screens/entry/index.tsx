@@ -12,7 +12,9 @@ export default function Entry() {
       <EntryPage
         key={String(creating)}
         creating={creating}
-        enter={(answer) => enter(answer, creating ? linksFor(null).welcome() : undefined)}
+        enter={(answer, isNew) =>
+          enter(answer, isNew && creating ? linksFor(null).welcome() : undefined)
+        }
       />
     </Old>
   );

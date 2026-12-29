@@ -1,4 +1,4 @@
-import { type ComponentType, lazy, Suspense, useEffect, useRef } from "react";
+import { type ComponentType, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Button, EmptyState, Skeleton, Toasts } from "../ui";
 import { ErrorBoundary } from "./boundary";
 import {
@@ -53,8 +53,13 @@ function Page({ screen, id }: { screen: ScreenName; id: string }) {
 /** "#/" for someone who is signed in: their community, or the way to one. */
 function Start() {
   const { space, spaces } = useSpaces();
-  const id = space?.id;
-  const none = spaces.data?.items.length === 0 && !id;
+  // Someone who has just left a community must not be sent back to it.
+  const [fresh, setFresh] = useState(spaces.data === undefined);
+  useEffect(() => {
+    if (!fresh) void spaces.reload().then(() => setFresh(true));
+  }, []);
+  const id = fresh ? space?.id : undefined;
+  const none = fresh && spaces.data?.items.length === 0 && !id;
   useEffect(() => {
     if (id) replace(linksFor(id).home);
     else if (none) replace(linksFor(null).communities);
