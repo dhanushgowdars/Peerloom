@@ -41,8 +41,14 @@ export function EmptyState(props: {
 }
 
 /** Reading failed. It can be tried again, unless the thing does not exist. */
-export function ErrorState(props: { error?: Refusal; retry?: () => unknown; small?: boolean }) {
-  const { error, retry, small } = props;
+export function ErrorState(props: {
+  error?: Refusal;
+  retry?: () => unknown;
+  small?: boolean;
+  /** Nothing else is on the page, so it needs the heading and a way out. */
+  page?: boolean;
+}) {
+  const { error, retry, small, page } = props;
   // Reading sends no input, so 422 can only be a mistake in the address.
   const gone = error?.status === 404 || error?.status === 422;
   const [title, text] = gone
@@ -54,12 +60,17 @@ export function ErrorState(props: { error?: Refusal; retry?: () => unknown; smal
     <div className={small ? "ui-state is-small" : "ui-state"} role="alert">
       {!small && <Missing failed />}
       <div>
-        {small ? <h3>{title}</h3> : <h2>{title}</h2>}
+        {page ? <h1>{title}</h1> : small ? <h3>{title}</h3> : <h2>{title}</h2>}
         <div className="ui-state-text">{text}</div>
         {retry && !gone && (
           <Button look="soft" icon="reload" onClick={() => void retry()}>
             Try again
           </Button>
+        )}
+        {page && gone && (
+          <a className="ui-button is-soft" href="#/">
+            Go to Home
+          </a>
         )}
       </div>
     </div>
@@ -92,10 +103,12 @@ export function Show<T>(props: {
   of: Loaded<T>;
   waiting?: ReactNode;
   small?: boolean;
+  /** Nothing else is on the page while this is read. */
+  page?: boolean;
   children: (data: T) => ReactNode;
 }) {
-  const { of, waiting, small } = props;
+  const { of, waiting, small, page } = props;
   if (of.data !== undefined) return <>{props.children(of.data)}</>;
-  if (of.error) return <ErrorState error={of.error} retry={of.reload} small={small} />;
+  if (of.error) return <ErrorState error={of.error} retry={of.reload} small={small} page={page} />;
   return <>{waiting ?? <Skeleton />}</>;
 }

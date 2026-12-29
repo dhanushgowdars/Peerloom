@@ -42,7 +42,7 @@ export default function SessionPage() {
       <a className="back" href={links.sessions()}>
         <Icon name="back" size={18} /> Sessions
       </a>
-      <Show of={load} waiting={<Skeleton shape="page" />}>
+      <Show page of={load} waiting={<Skeleton shape="page" />}>
         {(session) => (
           <Whole
             part={{ session, path, me: space.my_membership_id, zone, reload: load.reload }}

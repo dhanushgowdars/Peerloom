@@ -260,8 +260,13 @@ def _ref(name: str) -> SkillRef:
     return SkillRef(id=skill_id(name), name=name)
 
 
+# Not those of the people on the first page, who are in the guest's copy too.
+DRAWINGS = (4, 6, 7, 8, 11, 14, 18, 19, 20, 21, 22, 23)
+
+
 def make_profile(scenario: ScenarioCode, variant: int, time_zone: str) -> GuestProfile:
     s, turn = situation(scenario, variant), variant // 2
+    place = list(SITUATIONS).index(scenario)
     zone = s.zone or time_zone
     country, city = place_of(zone)
     learned = [name for name, _, target in s.skills if target is not None]
@@ -270,7 +275,7 @@ def make_profile(scenario: ScenarioCode, variant: int, time_zone: str) -> GuestP
         variant=variant,
         name=s.names[turn % len(s.names)],
         # Only a number that moves on. It has nothing to do with the name.
-        portrait=f"peeps-{(variant * 5 + 2) % 24 + 1:02}",
+        portrait=f"peeps-{DRAWINGS[(variant * 5 + place) % len(DRAWINGS)]:02}",
         time_zone=zone,
         about=GuestAbout(
             department=s.department,

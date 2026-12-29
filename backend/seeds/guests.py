@@ -471,7 +471,7 @@ class Copy:
 
     def _portrait(self, number: int, name: str) -> str | None:
         """By number only. One in four shows initials, and nobody named looks like the guest."""
-        if number % 4 == 0 and name not in partners():
+        if number % 4 == 0 and name not in partners() and name not in ON_THE_FIRST_PAGE:
             return None
         # The first page shows these people too: frontend/src/screens/landing/people.ts
         drawing = ON_THE_FIRST_PAGE.get(name, number * 7 + 1) - 1

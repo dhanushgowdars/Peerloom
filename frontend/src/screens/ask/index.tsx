@@ -78,9 +78,9 @@ export default function Ask() {
       </EmptyState>
     );
   return (
-    <Show of={person} waiting={<Skeleton shape="page" />}>
+    <Show page of={person} waiting={<Skeleton shape="page" />}>
       {(who) => (
-        <Show of={mine} waiting={<Skeleton shape="page" />}>
+        <Show page of={mine} waiting={<Skeleton shape="page" />}>
           {({ items }) => <Choices key={who.id} who={who} mine={items} />}
         </Show>
       )}
