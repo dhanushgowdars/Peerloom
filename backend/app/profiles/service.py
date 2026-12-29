@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy import delete, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.accounts.models import Membership
 from app.accounts.service import apply_changes, lock_space
@@ -87,6 +87,21 @@ def list_member_skills(session: Session, membership_id: uuid.UUID) -> list[Membe
             .order_by(MemberSkill.direction.desc(), func.lower(Skill.name), MemberSkill.id)
         )
     )
+
+
+def skills_of_all(session: Session, space_id: uuid.UUID) -> dict[uuid.UUID, list[MemberSkill]]:
+    """What every active member listed, for the list of members and its search."""
+    found: dict[uuid.UUID, list[MemberSkill]] = {}
+    for row in session.scalars(
+        select(MemberSkill)
+        .join(MemberSkill.skill)
+        .join(Membership, Membership.id == MemberSkill.membership_id)
+        .where(Membership.space_id == space_id, Membership.status == "active")
+        .options(contains_eager(MemberSkill.skill))
+        .order_by(func.lower(Skill.name), MemberSkill.id)
+    ):
+        found.setdefault(row.membership_id, []).append(row)
+    return found
 
 
 def _check_levels(direction: str, level: int, target_level: int | None) -> None:

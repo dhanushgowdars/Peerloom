@@ -1611,6 +1611,27 @@
         "title": "Health",
         "type": "object"
       },
+      "HeldName": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillOut"
+          }
+        },
+        "required": [
+          "skill",
+          "direction"
+        ],
+        "title": "HeldName",
+        "type": "object"
+      },
       "InstitutionIn": {
         "additionalProperties": false,
         "properties": {
@@ -5052,6 +5073,46 @@
           "name"
         ],
         "title": "SkillRef",
+        "type": "object"
+      },
+      "SkillsOfAllOut": {
+        "properties": {
+          "items": {
+            "description": "Only members who listed a skill",
+            "items": {
+              "$ref": "#/components/schemas/SkillsOfOneOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SkillsOfAllOut",
+        "type": "object"
+      },
+      "SkillsOfOneOut": {
+        "properties": {
+          "id": {
+            "description": "The membership",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/HeldName"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "skills"
+        ],
+        "title": "SkillsOfOneOut",
         "type": "object"
       },
       "Slot": {
@@ -10613,6 +10674,76 @@
         "summary": "Update My Skill",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/member-skills": {
+      "get": {
+        "description": "The skills of every member at once, without levels.",
+        "operationId": "list_skills_of_all_api_v1_spaces__space_id__member_skills_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillsOfAllOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Skills Of All",
+        "tags": [
+          "members"
         ]
       }
     },

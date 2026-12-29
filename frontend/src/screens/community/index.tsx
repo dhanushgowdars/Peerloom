@@ -3,9 +3,9 @@ import { type ReactNode, useState } from "react";
 import { go, replace, useRoute } from "../../app/routes";
 import { useLinks, useSpace, useSpaces } from "../../app/space";
 import { get, patch, remove } from "../../lib/api";
-import { useAll } from "../../lib/data";
+import { useAll, useData } from "../../lib/data";
 import { count, firstName, listOf } from "../../lib/names";
-import type { Leaving, Member } from "../../types";
+import type { Direction, Leaving, Member, SkillRef } from "../../types";
 import {
   Badge,
   Button,
@@ -24,7 +24,6 @@ import {
   Tabs,
 } from "../../ui";
 import { Figure } from "../profile/figure";
-import { type Known, useKnown } from "./known";
 import { Invites, Settings, Skills } from "./organise";
 import "./community.css";
 
@@ -137,16 +136,15 @@ function Head({ members, small }: { members?: Member[]; small: boolean }) {
 // --- People --------------------------------------------------------------------------------
 
 const PAGE = 20;
+type Known = { id: string; skills: { skill: SkillRef; direction: Direction }[] };
 
 function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
   const space = useSpace();
   const [words, setWords] = useState("");
   const [shown, setShown] = useState(PAGE);
-  // The list of members has no skills, so they are read for those in view, and for everyone
-  // once someone searches.
-  const [searching, setSearching] = useState(false);
   const all = members.data ?? [];
-  const known = useKnown(space.api, (searching ? all : all.slice(0, shown)).map((one) => one.id));
+  const held = useData<{ items: Known[] }>(`${space.api}/member-skills`);
+  const known = new Map(held.data?.items.map((one) => [one.id, one.skills]));
   const text = words.trim().toLowerCase();
   const matches = (name: string) => name.toLowerCase().includes(text);
   const found = !text
@@ -154,9 +152,9 @@ function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
     : all.filter(
         (one) =>
           matches(one.display_name) ||
-          known.people.get(one.id)?.skills.some((held) => matches(held.skill.name)),
+          known.get(one.id)?.some((has) => matches(has.skill.name)),
       );
-  const reading = searching && Boolean(text) && all.some((one) => !known.people.has(one.id)) && !known.failed;
+  const reading = Boolean(text) && !held.data && !held.error;
   return (
     <>
       <Show of={members} waiting={<Skeleton shape="row" times={5} />}>
@@ -171,7 +169,6 @@ function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
                     type="search"
                     placeholder="Find by name or skill"
                     value={words}
-                    onFocus={() => setSearching(true)}
                     onChange={(event) => {
                       setWords(event.target.value);
                       setShown(PAGE);
@@ -193,8 +190,8 @@ function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
                   <PersonRow
                     key={one.id}
                     member={one}
-                    known={known.people.get(one.id)}
-                    failed={known.failed}
+                    known={held.data && (known.get(one.id) ?? [])}
+                    failed={Boolean(held.error)}
                     text={text}
                   />
                 ))}
@@ -229,13 +226,13 @@ function People({ members }: { members: ReturnType<typeof useAll<Member>> }) {
   );
 }
 
-function PersonRow(props: { member: Member; known?: Known; failed: boolean; text: string }) {
+function PersonRow(props: { member: Member; known?: Known["skills"]; failed: boolean; text: string }) {
   const { member, known, failed, text } = props;
   const space = useSpace();
   const links = useLinks();
   const me = member.id === space.my_membership_id;
   const side = (way: "teach" | "learn") => {
-    const held = known?.skills.filter((one) => one.direction === way) ?? [];
+    const held = known?.filter((one) => one.direction === way) ?? [];
     // What was searched for comes first.
     const first = (name: string) => Number(Boolean(text) && name.toLowerCase().includes(text));
     held.sort((a, b) => first(b.skill.name) - first(a.skill.name));
@@ -270,7 +267,7 @@ function PersonRow(props: { member: Member; known?: Known; failed: boolean; text
         </span>
       </a>
       {known ? (
-        known.skills.length ? (
+        known.length ? (
           <>
             {side("teach")}
             {side("learn")}

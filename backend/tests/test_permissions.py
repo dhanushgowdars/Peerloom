@@ -34,6 +34,7 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
     ("GET", ""): (Action.VIEW_SPACE, None, ""),
     ("PATCH", ""): (Action.MANAGE_SPACE, {"name": "New"}, ""),
     ("GET", "/members"): (Action.VIEW_SPACE, None, ""),
+    ("GET", "/member-skills"): (Action.VIEW_SPACE, None, ""),
     ("GET", "/members/{membership_id}"): (Action.VIEW_SPACE, None, "membership"),
     ("PATCH", "/members/{membership_id}"): (
         Action.MANAGE_MEMBERS,

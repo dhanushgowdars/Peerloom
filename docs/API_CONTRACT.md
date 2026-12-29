@@ -47,6 +47,7 @@ Built. `GET /health` also reports whether the service can reach its database.
 | `POST /invites/accept` | Join with a code | Signed in |
 | `GET`, `PATCH …` | Space details | Member to read, organiser to change |
 | `GET …/members` | Member list | Member |
+| `GET …/member-skills` | The skills of every member at once, without levels | Member |
 | `GET …/members/{id}` | One person and the skills they offer or want | Member |
 | `PATCH`, `DELETE …/members/{id}` | Change role, remove or leave | Organiser, or self to leave |
 | `GET`, `POST …/invites`, `DELETE …/invites/{id}` | Manage invites | Organiser |

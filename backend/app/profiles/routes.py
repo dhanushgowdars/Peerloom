@@ -70,6 +70,20 @@ def _about(db: Session, member: Membership, *, partner: bool) -> AboutOut | None
     )
 
 
+@router.get("/member-skills", tags=["members"])
+def list_skills_of_all(me: Viewer, db: Db) -> s.SkillsOfAllOut:
+    """The skills of every member at once, without levels."""
+    return s.SkillsOfAllOut(
+        items=[
+            s.SkillsOfOneOut(
+                id=member_id,
+                skills=[s.HeldName(skill=_skill(r.skill), direction=r.direction) for r in rows],
+            )
+            for member_id, rows in service.skills_of_all(db, me.space_id).items()
+        ]
+    )
+
+
 @router.get("/members/{membership_id}", tags=["members"])
 def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileOut:
     """One person and the skills they offer or want. Never their goals or free time."""

@@ -266,3 +266,14 @@ def test_the_preferred_kind_of_partner(world: World) -> None:
     assert changed["preferred_relationship"] is None
     for bad in ({"preferred_relationship": "friend"}, {"weekly_limit": None}, {"weekly_limit": 0}):
         assert world.member.patch(path, bad).status_code == 422
+
+
+def test_the_skills_of_everyone_come_at_once_without_levels(world: World) -> None:
+    space = world.space
+    skill = world.member.get(space + "/skills").json()["items"][0]
+    body = {"skill_id": skill["id"], "direction": "teach", "level": 2}
+    assert world.member.post(space + "/me/skills", body).status_code == 201
+    items = world.organiser.get(space + "/member-skills").json()["items"]
+    mine = next(one for one in items if one["id"] == world.member.ids[space])
+    assert mine["skills"] == [{"skill": skill, "direction": "teach"}]
+    assert code_of(world.outsider.get(space + "/member-skills")) == (404, "not_found")

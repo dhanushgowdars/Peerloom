@@ -57,6 +57,20 @@ class MySkillsOut(Output):
     items: list[MySkillOut]
 
 
+class HeldName(Output):
+    skill: SkillOut
+    direction: Direction
+
+
+class SkillsOfOneOut(Output):
+    id: uuid.UUID = Field(description="The membership")
+    skills: list[HeldName]
+
+
+class SkillsOfAllOut(Output):
+    items: list[SkillsOfOneOut] = Field(description="Only members who listed a skill")
+
+
 class MemberSkillOut(Output):
     skill: SkillOut
     direction: Direction
