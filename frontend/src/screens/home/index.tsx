@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useMe } from "../../app/session";
 import { type Place, useLinks, useSpace, useSpaces } from "../../app/space";
 import type { Contact, Progress } from "../../contracts";
@@ -251,6 +251,10 @@ function Streak() {
 function AlsoWaiting({ shown }: { shown?: Question["is"] }) {
   const links = useLinks();
   const { space, waiting } = useSpaces();
+  const { reload } = waiting;
+  // The bar above keeps these numbers for as long as the app is open. What someone else did in the
+  // meantime is only known after reading them again.
+  useEffect(() => void reload(), [reload]);
   const w: Waiting | undefined = waiting.data;
   if (waiting.error && !w) return <ErrorState error={waiting.error} retry={waiting.reload} small />;
   if (!w || space?.ended) return null;

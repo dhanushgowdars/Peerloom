@@ -5,7 +5,16 @@ import type { LearningPath, Resource } from "../../contracts";
 import { useData } from "../../lib/data";
 import { count, LEVELS } from "../../lib/names";
 import type { SkillRef } from "../../types";
-import { Combobox, EmptyState, LinkButton, PageHead, Section, Show, Skeleton } from "../../ui";
+import {
+  Combobox,
+  EmptyState,
+  ErrorState,
+  LinkButton,
+  PageHead,
+  Section,
+  Show,
+  Skeleton,
+} from "../../ui";
 import { useLearning } from "./facts";
 import { Lesson } from "./lesson";
 import { Paths } from "./paths";
@@ -26,6 +35,13 @@ export default function Resources() {
     if (before.current !== wanted) scrollTo(0, 0);
     before.current = wanted;
   }, [wanted]);
+  if (all.error && !all.data)
+    return (
+      <>
+        <PageHead title="Resources" />
+        <ErrorState error={all.error} retry={all.reload} />
+      </>
+    );
   return (
     <Show
       of={all}
