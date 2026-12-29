@@ -24,7 +24,7 @@ export function PublicBar(props: { dark?: boolean; children?: ReactNode; here?: 
         )}
         {me ? (
           <a className="public-in" href={links.landing}>
-            Go to Home
+            Home
           </a>
         ) : (
           props.here !== "entry" && (
