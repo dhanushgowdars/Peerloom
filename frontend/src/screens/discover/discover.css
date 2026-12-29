@@ -7,8 +7,20 @@
 .discover-explorer {
   display: grid;
   align-items: start;
-  gap: 24px clamp(24px, 3vw, 48px);
+  gap: 16px clamp(24px, 3vw, 48px);
   grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 430px);
+  grid-template-rows: auto 1fr;
+}
+.discover-explorer > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.discover-explorer > :is(.discover-top, .discover-main) {
+  grid-column: 1;
+}
+.discover-explorer > .discover-aside {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 .discover-main {
   display: grid;
@@ -122,8 +134,13 @@
 }
 @media (width < 1080px) {
   .discover-explorer {
-    gap: 16px;
+    gap: 12px;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .discover-explorer > .discover-aside {
+    grid-column: 1;
+    grid-row: auto;
   }
   .discover-main {
     gap: 12px;
@@ -132,7 +149,7 @@
     max-width: 640px;
     margin: 0 auto;
   }
-  .discover-key {
+  .discover-key > span {
     display: none;
   }
 }

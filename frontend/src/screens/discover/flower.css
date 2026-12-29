@@ -145,7 +145,7 @@
   transform: scale(1.1);
 }
 .discover-flower button[aria-pressed="true"] b {
-  margin-top: 5px;
+  margin-top: calc(100cqw / var(--vw) * var(--face) * 0.05 + 4px);
 }
 :is(.discover-flower li, .discover-strip) .ui-portrait.has-drawing {
   background: var(--paper);
@@ -204,6 +204,8 @@
   justify-items: start;
 }
 .discover-bed .discover-skill {
+  position: sticky;
+  left: 14px;
   padding: 3px 10px;
   font-size: var(--t-s);
   max-width: none;
@@ -236,4 +238,41 @@
 .discover-strip .discover-marks {
   top: 0;
   left: 38px;
+}
+
+/* Every line, where all of them are drawn. Kinds differ in shape, and not only in colour. */
+.discover-lines path {
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-linecap: round;
+  stroke-width: 3px;
+}
+.discover-lines.is-teach path {
+  stroke: var(--ink);
+}
+.discover-lines.is-both path {
+  stroke: var(--mint-ink);
+}
+.discover-lines.is-both .is-can path {
+  stroke-dasharray: 10 9;
+}
+.discover-lines .is-asked path {
+  stroke-dasharray: 0.1 10;
+  stroke-width: 6px;
+}
+.discover-lines .is-agreed path {
+  stroke-width: 8px;
+}
+.discover-lines .is-done path {
+  stroke-width: 10px;
+}
+.discover-lines .is-done .is-inner {
+  stroke: var(--paper);
+  stroke-width: 4px;
+}
+.discover-lines .is-trunk {
+  stroke-width: 5px;
+}
+.discover-lines .is-chosen.is-can path {
+  stroke-width: 6px;
 }

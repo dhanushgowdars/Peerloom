@@ -81,6 +81,17 @@ function petalsOf(fits: Fit[], missing: SkillRef[], chosen?: string): [Petal<Pla
   return [[...petals.values()].filter((one) => one.people.length || one.way === "teach" || one.note), inside.length];
 }
 
+/**
+ * The choices stay in one place while people are read, are found or are not, so that nothing that
+ * is open closes and the focus is not lost.
+ */
+export const Frame = ({ head, children }: { head: ReactNode; children: ReactNode }) => (
+  <div className="discover-explorer">
+    <div className="discover-top">{head}</div>
+    {children}
+  </div>
+);
+
 export type View = "picture" | "table";
 export const useView = (): View =>
   useRoute().query.get("view") === "table" ? "table" : "picture";
@@ -93,8 +104,6 @@ export function Explorer(props: {
   zone: string;
   actions: (fit: Fit) => ReactNode;
   below?: (fit: Fit) => ReactNode;
-  /** What stands above the picture: the choices. */
-  head: ReactNode;
   /** What stands below it. */
   foot?: ReactNode;
 }) {
@@ -125,9 +134,8 @@ export function Explorer(props: {
   const has = (test: (fit: Fit) => boolean) => petals.some((one) => one.people.some((p) => test(p.fit)));
   const more = fits.length - inside;
   return (
-    <div className={`discover-explorer is-${view}`}>
+    <>
       <div className="discover-main">
-        {props.head}
         {view === "table" ? (
           <FitTable
             caption="People who fit, best first"
@@ -162,7 +170,7 @@ export function Explorer(props: {
             {wide && <span>Where someone stands has no meaning.</span>}
             {more > 0 && (
               <Button look="text" size="s" onClick={() => setQuery({ view: "table" })}>
-                {count(more, "more person fits", "more people fit")}. Show everyone in the table
+                {count(more, "more person fits", "more people fit")}. Show everyone in the {wide ? "table" : "list"}
               </Button>
             )}
           </div>
@@ -170,7 +178,7 @@ export function Explorer(props: {
         {wide && props.foot}
       </div>
       {(wide || view === "picture") && <div className="discover-aside">{detail}</div>}
-      {!wide && props.foot}
+      {!wide && props.foot && <div className="discover-main">{props.foot}</div>}
       {!wide && view === "table" && (
         <Sheet open={open} onClose={() => setOpen(false)} title={chosen.person.display_name}>
           {detail}
@@ -179,7 +187,7 @@ export function Explorer(props: {
       <p className="unseen" role="status">
         {count(fits.length, "person fits", "people fit")}. Chosen: {headline(chosen)}
       </p>
-    </div>
+    </>
   );
 }
 

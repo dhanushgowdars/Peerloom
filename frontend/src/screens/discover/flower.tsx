@@ -1,6 +1,6 @@
 // The picture of who fits: you in the middle, a petal for each skill, and people on the petals.
 // Everything in it is also in the table. Where someone stands has no meaning.
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { firstName } from "../../lib/names";
 import type { Ref } from "../../types";
 import { Icon, type IconName, Portrait } from "../../ui";
@@ -280,8 +280,17 @@ export function Strip<T extends Standing>(props: {
   chosen?: string;
   onChoose: (key: string) => void;
 }) {
+  const strip = useRef<HTMLDivElement>(null);
+  // Whoever is chosen is in view, also when an address chose them.
+  useEffect(() => {
+    const box = strip.current;
+    const on = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !on) return;
+    const from = on.getBoundingClientRect().left - box.getBoundingClientRect().left;
+    box.scrollLeft += from - (box.clientWidth - on.clientWidth) / 2;
+  }, [props.chosen]);
   return (
-    <div className="discover-strip" role="group" aria-label={props.label}>
+    <div ref={strip} className="discover-strip" role="group" aria-label={props.label}>
       {props.petals
         .filter((petal) => petal.people.length)
         .map((petal, n) => (
@@ -297,10 +306,7 @@ export function Strip<T extends Standing>(props: {
                   <button
                     type="button"
                     aria-pressed={who.key === props.chosen}
-                    onClick={(event) => {
-                      props.onChoose(who.key);
-                      event.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
-                    }}
+                    onClick={() => props.onChoose(who.key)}
                   >
                     <Portrait of={who.person} shape="round" />
                     <Marks of={who} />

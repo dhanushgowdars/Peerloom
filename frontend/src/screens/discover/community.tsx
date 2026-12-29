@@ -21,7 +21,7 @@ import {
   Switch,
 } from "../../ui";
 import { Choices, choose, useKind } from "./choices";
-import { Explorer, skillNames } from "./explorer";
+import { Explorer, Frame, skillNames } from "./explorer";
 import { type Fit, fromSuggestions, givesOf } from "./fit";
 import { gapWords, Nobody } from "./nobody";
 import { OpenSeats } from "./seats";
@@ -76,76 +76,66 @@ export function InCommunity({ space }: { space: Place }) {
 
   return (
     <>
-      <Show
-        of={found}
-        waiting={
-          <>
-            {choices}
-            <Skeleton shape="page" times={2} />
-          </>
-        }
-      >
-        {(data) => {
-          const fits = fromSuggestions(data.items);
-          if (!fits.length)
-            return (
-              <>
-                {choices}
+      <Frame head={choices}>
+        <Show of={found} waiting={<Skeleton shape="page" times={2} />}>
+          {(data) => {
+            const fits = fromSuggestions(data.items);
+            if (!fits.length)
+              return (
                 <Nobody space={space} data={data} kind={kind} skill={chosen?.label} mine={mine} />
-              </>
+              );
+            return (
+              <Explorer
+                fits={fits}
+                mine={mine}
+                missing={data.gaps.map((gap) => gap.skill)}
+                zone={data.time_zone}
+                actions={(fit) => (
+                  <AskActions
+                    fit={fit}
+                    readOnly={space.ended}
+                    waiting={sent.data?.some(
+                      (one) =>
+                        one.status === "pending" &&
+                        one.recipient.id === fit.person.id &&
+                        one.skill.id === fit.taught.id,
+                    )}
+                  />
+                )}
+                foot={
+                  <div className="discover-notes">
+                    {data.gaps.map((gap) => (
+                      <p key={gap.skill.id}>
+                        <Icon name="info" /> <span>{gapWords(gap)}</span>
+                      </p>
+                    ))}
+                    {data.hints.includes("add_free_time") && (
+                      <p>
+                        <Icon name="clock" />
+                        <span>
+                          <a href={links.profile}>Add your free time</a> to see when you could both
+                          meet.
+                        </span>
+                      </p>
+                    )}
+                    {data.total > fits.length && (
+                      <p>
+                        <Icon name="people" />
+                        <span>
+                          Here are the first {fits.length} of {data.total} people. Choose a skill to
+                          see others.
+                        </span>
+                      </p>
+                    )}
+                    <SharedLanguage hidden={data.hidden_by_language ?? 0} />
+                    <LearnTogether space={space} wanted={wanted} skill={skill} />
+                  </div>
+                }
+              />
             );
-          return (
-            <Explorer
-              fits={fits}
-              mine={mine}
-              missing={data.gaps.map((gap) => gap.skill)}
-              zone={data.time_zone}
-              head={choices}
-              actions={(fit) => (
-                <AskActions
-                  fit={fit}
-                  readOnly={space.ended}
-                  waiting={sent.data?.some(
-                    (one) =>
-                      one.status === "pending" &&
-                      one.recipient.id === fit.person.id &&
-                      one.skill.id === fit.taught.id,
-                  )}
-                />
-              )}
-              foot={
-                <div className="discover-notes">
-                  {data.gaps.map((gap) => (
-                    <p key={gap.skill.id}>
-                      <Icon name="info" /> <span>{gapWords(gap)}</span>
-                    </p>
-                  ))}
-                  {data.hints.includes("add_free_time") && (
-                    <p>
-                      <Icon name="clock" />
-                      <span>
-                        <a href={links.profile}>Add your free time</a> to see when you could both
-                        meet.
-                      </span>
-                    </p>
-                  )}
-                  {data.total > fits.length && (
-                    <p>
-                      <Icon name="people" />
-                      <span>
-                        Here are the first {fits.length} of {data.total} people. Choose a skill to
-                        see others.
-                      </span>
-                    </p>
-                  )}
-                  <SharedLanguage hidden={data.hidden_by_language ?? 0} />
-                  <LearnTogether space={space} wanted={wanted} skill={skill} />
-                </div>
-              }
-            />
-          );
-        }}
-      </Show>
+          }}
+        </Show>
+      </Frame>
       {!space.isPair && <OpenSeats space={space} skill={skill} />}
     </>
   );

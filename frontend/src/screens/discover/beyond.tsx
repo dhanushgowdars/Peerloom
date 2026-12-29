@@ -29,7 +29,7 @@ import {
   ReceivedContacts,
   useContacts,
 } from "./contacts";
-import { Explorer } from "./explorer";
+import { Explorer, Frame } from "./explorer";
 import { CONTACT_KIND, type Fit, fromFound, placeName } from "./fit";
 import "./beyond.css";
 
@@ -211,23 +211,20 @@ function Search({ mine }: { mine: Discovery }) {
   );
   if (found.error && !found.data)
     return (
-      <>
-        {choices}
+      <Frame head={choices}>
         <SearchRefused error={found.error} retry={found.reload} />
-      </>
+      </Frame>
     );
   if (!found.data)
     return (
-      <>
-        {choices}
+      <Frame head={choices}>
         <Skeleton shape="page" times={2} />
-      </>
+      </Frame>
     );
   const { more, wider, pool_limited, time_zone } = found.data;
   if (!items.length)
     return (
-      <>
-        {choices}
+      <Frame head={choices}>
         <EmptyState
           title={page > 1 ? "Nobody more" : `Nobody ${SCOPES[scope].where} fits yet`}
           action={
@@ -255,78 +252,79 @@ function Search({ mine }: { mine: Discovery }) {
             ? `There are people ${SCOPES[wider].where}. The search does not widen by itself.`
             : "People are found by the skills that you both publish."}
         </EmptyState>
-      </>
+      </Frame>
     );
   const contactOf = (fit: Fit) =>
     contacts.data?.items.find((one) => one.status === "pending" && one.person.id === fit.person.id);
   return (
-    <Explorer
-      fits={fromFound(items)}
-      mine={mine.skills}
-      zone={time_zone}
-      head={choices}
-      actions={(fit) => {
-        const contact = contactOf(fit);
-        const name = firstName(fit.person.display_name);
-        return (
-          <>
-            {contact ? (
-              <>
-                <p className="discover-state">
-                  {contact.i_sent
-                    ? `You asked ${name}. They have not answered yet.`
-                    : `${name} asks to connect with you.`}
-                </p>
-                <ContactActions contact={contact} ground="field" />
-              </>
-            ) : (
-              <AskToConnect person={fit.person} skill={fit.wanted} kind={CONTACT_KIND[fit.kind]} />
+    <Frame head={choices}>
+      <Explorer
+        fits={fromFound(items)}
+        mine={mine.skills}
+        zone={time_zone}
+        actions={(fit) => {
+          const contact = contactOf(fit);
+          const name = firstName(fit.person.display_name);
+          return (
+            <>
+              {contact ? (
+                <>
+                  <p className="discover-state">
+                    {contact.i_sent
+                      ? `You asked ${name}. They have not answered yet.`
+                      : `${name} asks to connect with you.`}
+                  </p>
+                  <ContactActions contact={contact} ground="field" />
+                </>
+              ) : (
+                <AskToConnect person={fit.person} skill={fit.wanted} kind={CONTACT_KIND[fit.kind]} />
+              )}
+              <div className="discover-side">
+                <LinkButton look="text" icon="person" href={links.found(fit.person.id)}>
+                  See what {name} shows
+                </LinkButton>
+              </div>
+            </>
+          );
+        }}
+        foot={
+          <div className="discover-notes">
+            {pool_limited && (
+              <p>
+                <Icon name="info" />
+                <span>More people fit than could be compared. This is a selection of them.</span>
+              </p>
             )}
-            <div className="discover-side">
-              <LinkButton look="text" icon="person" href={links.found(fit.person.id)}>
-                See what {name} shows
-              </LinkButton>
-            </div>
-          </>
-        );
-      }}
-      foot={
-        <div className="discover-notes">
-          {pool_limited && (
             <p>
-              <Icon name="info" />
-              <span>More people fit than could be compared. This is a selection of them.</span>
+              <Icon name="shield" />
+              <span>
+                Nobody checks what people write here, such as their institution. What others see of
+                you is in <a href={links.settings("privacy")}>your privacy settings</a>.
+              </span>
             </p>
-          )}
-          <p>
-            <Icon name="shield" />
-            <span>
-              Nobody checks what people write here, such as their institution. What others see of
-              you is in <a href={links.settings("privacy")}>your privacy settings</a>.
-            </span>
-          </p>
-          {(more || page > 1) && (
-            <nav className="discover-pages" aria-label="More people">
-              <Button
-                look="soft"
-                icon="left"
-                disabled={page === 1}
-                onClick={() => setQuery({ who: null, page: page > 2 ? String(page - 1) : null })}
-              >
-                Back
-              </Button>
-              <Button
-                look="soft"
-                disabled={!more || page === 5}
-                onClick={() => setQuery({ who: null, page: String(page + 1) })}
-              >
-                More people
-              </Button>
-            </nav>
-          )}
-        </div>
-      }
-    />
+            {(more || page > 1) && (
+              <nav className="discover-pages" aria-label="More people">
+                <Button
+                  look="soft"
+                  icon="left"
+                  disabled={page === 1}
+                  onClick={() => setQuery({ who: null, page: page > 2 ? String(page - 1) : null })}
+                >
+                  Back
+                </Button>
+                <Button
+                  look="soft"
+                  disabled={!more || page === 5}
+                  onClick={() => setQuery({ who: null, page: String(page + 1) })}
+                >
+                  More people
+                </Button>
+              </nav>
+            )}
+          </div>
+        }
+      />
+    </Frame>
   );
 }
 
