@@ -393,7 +393,7 @@ test("the sample space, and an address that does not exist", async ({ browser })
   const visitor = await newBrowser(browser, faults, "Visitor");
   await visitor.page.goto("/");
   await visitor.press("Or as an organiser");
-  await expect(visitor.page.getByText("Sample data. None of these people are real.")).toBeVisible();
+  await expect(visitor.page.getByText("Sample. Everyone here is invented.")).toBeVisible();
   for (const tab of [
     "Find people",
     "Requests",

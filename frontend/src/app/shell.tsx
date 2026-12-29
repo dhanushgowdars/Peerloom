@@ -245,7 +245,7 @@ function MeSheet({ part }: { part: string }) {
   const more: Place[] = space
     ? [{ label: "Connections", icon: "links", href: links.connections, screen: "connections" }]
     : [];
-  const places = [...usePlaces(), ...more];
+  const places = [...more, ...usePlaces()];
   return (
     <>
       <button

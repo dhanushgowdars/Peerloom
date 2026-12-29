@@ -9,7 +9,9 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
   useContext,
+  useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { useAction } from "../lib/action";
@@ -51,24 +53,28 @@ export function Form(props: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const form = event.currentTarget;
-    const names = [...form.elements].map((one) => (one as HTMLInputElement).name).filter(Boolean);
+    const sent = event.currentTarget;
+    const names = [...sent.elements].map((one) => (one as HTMLInputElement).name).filter(Boolean);
     setSeen(names);
-    if (await run(() => props.action(new FormData(form)))) {
+    if (await run(() => props.action(new FormData(sent)))) {
       if (props.done) say(props.done);
-      if (!props.keep) form.reset();
-    } else {
-      requestAnimationFrame(() =>
-        form.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused]')?.focus(),
-      );
+      if (!props.keep) sent.reset();
     }
   }
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (error)
+      form.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused]')
+        ?.focus();
+  }, [error]);
   const faults = error?.fields ?? [];
   // A fault that belongs to no visible field must not be lost.
   const rest = faults.filter((one) => !seen.some((name) => one.field.split(".").includes(name)));
   return (
     <FormState value={{ busy, faults }}>
       <form
+        ref={form}
         className={props.className ?? "ui-form"}
         aria-label={props.label}
         onSubmit={(event) => void submit(event)}

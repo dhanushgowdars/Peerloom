@@ -10,6 +10,16 @@ import {
 export const PASSWORD = "correct horse battery";
 const HOUR = 3_600_000;
 
+/** Where the pages of the earlier interface are now: a place, and sometimes a tab in it. */
+const PLACES: Record<string, [string, string?]> = {
+  "Find people": ["Discover"],
+  Requests: ["Sessions", "Requests"],
+  "My skills and time": ["Profile"],
+  People: ["Community", "People"],
+  Organise: ["Community", "Organise"],
+  Account: ["Settings"],
+};
+
 export class Person {
   constructor(
     readonly page: Page,
@@ -17,27 +27,45 @@ export class Person {
     readonly email: string,
   ) {}
 
-  /** Use the navigation that this screen has: the side, the bar, or the menu of a phone. */
-  async go(tab: string) {
+  /** Use the navigation that this screen has: the bar, or the menu behind the portrait. */
+  async go(to: string) {
     const { page } = this;
-    const link = page
-      .locator("nav, .side-foot")
-      .getByRole("link", { name: new RegExp(`^${tab}( \\d+ waiting)?$`) });
-    await expect(page.locator("header.side")).toBeVisible();
+    const [place, part] = PLACES[to] ?? [to];
+    const name = new RegExp(`^${place}( \\d+ waiting)?$`);
+    await expect(page.locator("header.app-bar")).toBeVisible();
     await noSidewaysScrolling(page);
-    const menu = page.getByRole("button", { name: "Menu", exact: true });
-    const inBar = ["Home", "Find people", "Requests", "Sessions"].includes(tab);
-    if (!inBar && (await menu.isVisible())) await menu.click();
-    await link.filter({ visible: true }).first().click();
-    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+    const inBar = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
+    if (await inBar.isVisible()) await inBar.click();
+    else {
+      await this.opensMenu();
+      await page
+        .getByRole("menuitem", { name })
+        .or(page.getByRole("dialog").getByRole("link", { name }))
+        .click();
+      await expect(page.locator("dialog:modal, [role=menu]")).toHaveCount(0);
+    }
+    // Someone who does not organise the community has no tabs there.
+    const tab = page.getByRole("tab", { name: new RegExp(`^${part}`) });
+    if (part) await expect(page.getByRole("tab").or(page.getByRole("heading", { level: 1 })).first()).toBeVisible();
+    if (part && (await tab.isVisible())) await tab.click();
     await noSidewaysScrolling(page);
   }
 
+  private async opensMenu() {
+    const { page } = this;
+    await page
+      .getByRole("button", { name: /, menu$/ })
+      .or(page.getByRole("button", { name: "Me", exact: true }))
+      .click();
+  }
+
   async signsOut() {
-    const button = this.page.getByRole("button", { name: /^Sign out/ });
-    if (!(await button.first().isVisible()))
-      await this.page.getByRole("button", { name: "Menu", exact: true }).click();
-    await button.first().click();
+    const { page } = this;
+    await this.opensMenu();
+    await page
+      .getByRole("menuitem", { name: "Sign out" })
+      .or(page.getByRole("dialog").getByRole("button", { name: "Sign out" }))
+      .click();
   }
 
   async press(name: string | RegExp) {
