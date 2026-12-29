@@ -1,9 +1,11 @@
 // Every screen at the five sizes that count, seen by a guest, a new person and an organiser. It
 // also says when a page has an error, scrolls sideways or has a serious fault for axe.
 //
-//   PEERLOOM_WEB=http://127.0.0.1:5173 node tests/gallery.mjs <folder> [part of a name]
+//   PEERLOOM_WEB=http://127.0.0.1:5173 node tests/gallery.mjs <folder> [names, with commas]
 //
 // Start the API in demo mode first (BUILDING.md). Everyone in the pictures is invented.
+// "resources-search" shows invented results with backend/tests/browser_server.py, and otherwise
+// how the page looks without a key.
 import { mkdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
@@ -95,6 +97,7 @@ const PAGES = [
   ["connections", "two_beginners", inSpace("/connections")],
   ["progress", "helper", inSpace("/progress")],
   ["resources", "beginner", inSpace("/resources")],
+  ["resources-search", "beginner", inSpace("/resources?q=bread+baking&level=beginner")],
   ["profile", "exchange", inSpace("/profile")],
   ["community", "mentor", inSpace("/community")],
   ["community-skills", "organiser", inSpace("/community/skills")],
@@ -108,7 +111,7 @@ const PAGES = [
 const people = {};
 let faulty = 0;
 for (const [name, kind, where] of PAGES) {
-  if (!name.includes(only)) continue;
+  if (only && !only.split(",").includes(name)) continue;
   const who = (people[kind] ??= await person(kind));
   const address = typeof where === "string" ? where : await where(who);
   for (const [width, height] of SIZES) {
@@ -121,6 +124,13 @@ for (const [name, kind, where] of PAGES) {
       locale: "en-GB",
       timezoneId: ZONE,
     });
+    // Nothing is loaded from outside, so a drawn picture stands for those of videos.
+    await context.route("https://i.ytimg.com/**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><path fill="#cfdcff" d="M0 0h320v180H0z"/><circle cx="160" cy="90" r="34" fill="#fff"/><path fill="#1a1433" d="m150 72 28 18-28 18z"/></svg>',
+      }),
+    );
     const page = await context.newPage();
     const faults = [];
     page.on("pageerror", (error) => faults.push(error.message));

@@ -291,6 +291,12 @@ export function inDays(days: number, time: string): string {
   return `${day.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}T${time}`;
 }
 
+/** The name of the day after tomorrow. A free evening today may be over, or begin too soon. */
+export const SOON = new Date(Date.now() + 48 * HOUR).toLocaleDateString("en-GB", {
+  weekday: "long",
+  timeZone: "Asia/Kolkata",
+});
+
 type Fixtures = {
   register: (name: string) => Promise<Person>;
   /** Move the server and every browser this many hours ahead of the real time. */

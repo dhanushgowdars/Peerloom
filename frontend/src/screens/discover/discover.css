@@ -45,6 +45,14 @@
   width: 176px;
   min-width: 0;
 }
+/* The view stands in the same row when the choice of a skill can be a little narrower. */
+.discover-choices:not(.is-beyond) > .discover-fields {
+  max-width: 176px;
+  flex: 1 1 124px;
+}
+.discover-choices:not(.is-beyond) > .discover-fields > * {
+  flex: 1;
+}
 .discover-key {
   display: flex;
   flex-wrap: wrap;

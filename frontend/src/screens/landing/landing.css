@@ -175,9 +175,7 @@
 }
 
 .landing-why {
-  max-width: 1300px;
   padding: clamp(44px, 5vw, 80px) var(--side);
-  margin: 0 auto;
 }
 .landing-why h2 {
   margin-bottom: clamp(28px, 3.4vw, 48px);

@@ -1,5 +1,5 @@
 // How my skills join me with others: as a picture, and as a list with the same facts.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { setQuery, useRoute } from "../../app/routes";
 import { useMe } from "../../app/session";
 import { type Place, useLinks, useSpace } from "../../app/space";
@@ -50,6 +50,8 @@ export default function Connections() {
   const space = useSpace();
   const { query } = useRoute();
   const lens = LENSES.find((one) => one.value === query.get("lens")) ?? LENSES[0]!;
+  // What is below waits for the picture. It would otherwise move away while someone uses it.
+  const [settled, setSettled] = useState(false);
   return (
     <div className="connections">
       <PageHead title={lens.title} />
@@ -61,9 +63,9 @@ export default function Connections() {
           setQuery({ lens: next === "help_me" ? null : next, who: null, view: null })
         }
       />
-      <View key={lens.value} space={space} lens={lens} />
-      {lens.value === "completed" && <Past space={space} />}
-      <Explore space={space} />
+      <View key={lens.value} space={space} lens={lens} onSettled={() => setSettled(true)} />
+      {settled && lens.value === "completed" && <Past space={space} />}
+      {settled && <Explore space={space} />}
     </div>
   );
 }
@@ -142,12 +144,21 @@ function petalsOf(people: Friend[], way: Way | undefined, most: number) {
   return { petals: [...petals.values()], inside };
 }
 
-function View({ space, lens }: { space: Place; lens: (typeof LENSES)[number] }) {
+function View(props: {
+  space: Place;
+  lens: (typeof LENSES)[number];
+  onSettled: () => void;
+}) {
+  const { space, lens, onSettled } = props;
   const { user } = useMe();
   const { query } = useRoute();
   const wide = useMedia("(width >= 1080px)");
   const [open, setOpen] = useState(false);
   const { found, error, retry } = useFriends(space, lens.value);
+  const settled = Boolean(found || error);
+  useEffect(() => {
+    if (settled) onSettled();
+  }, [settled]);
   if (!found)
     return error ? <ErrorState error={error} retry={retry} /> : <Skeleton shape="page" times={2} />;
   const { people, total } = found;

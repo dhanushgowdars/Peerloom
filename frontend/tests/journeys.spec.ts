@@ -1,4 +1,4 @@
-import { expect, inDays, newBrowser, PASSWORD, test, together } from "./people";
+import { expect, inDays, newBrowser, PASSWORD, SOON, test, together } from "./people";
 import type { Page } from "@playwright/test";
 
 const password = (page: Page, label = "Password") => page.getByLabel(label, { exact: true });
@@ -12,9 +12,9 @@ test("4.1 two new accounts, from registration to a completed session", async ({
   const mina = await register("Mina");
   await together([asha, mina]);
   await asha.teaches("SQL");
-  await asha.isFree("Tuesday", "18:00", "20:00");
+  await asha.isFree(SOON, "18:00", "20:00");
   await mina.wants("SQL");
-  await mina.isFree("Tuesday", "18:30", "21:00");
+  await mina.isFree(SOON, "18:30", "21:00");
   await mina.go("My skills and time");
   await mina.addsGoal("Build a robot database", "SQL");
   await expect(
@@ -30,7 +30,7 @@ test("4.1 two new accounts, from registration to a completed session", async ({
     "Fits your goal",
     "Build a robot database",
     "You are both free",
-    /Tuesday 18:30 to 20:00, (India time|Asia\/(Kolkata|Calcutta))/,
+    new RegExp(`${SOON} 18:30 to 20:00, (India time|Asia/(Kolkata|Calcutta))`),
   ])
     await expect(why.getByText(reason).first()).toBeVisible();
   await expect(mina.page.locator("main")).not.toContainText("%");
@@ -47,7 +47,7 @@ test("4.1 two new accounts, from registration to a completed session", async ({
   await expect(when).toContainText("18:30 to 19:30");
   const starts = new Date((await when.getAttribute("datetime"))!);
   expect(starts.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Kolkata" })).toBe(
-    "Tuesday",
+    SOON,
   );
   await asha.page.getByLabel("Agenda").fill("Tables and joins");
   await asha.press("Save for everyone");
@@ -466,7 +466,11 @@ test("the sample space, and an address that does not exist", async ({ browser })
   const ben = await visitor.suggestion("Ben");
   await ben.getByRole("link", { name: "Find a time with Ben" }).click();
   await expect(visitor.page.getByRole("heading", { level: 1 })).toHaveText("Learn Figma with Ben");
-  await expect(visitor.page.locator(".ask-send .both-mine")).toContainText(/18:30 to /);
+  // Which hour depends on the hour of this test: a time that begins within the hour is left out.
+  await expect(
+    visitor.page.getByText("The marked days are when you and Ben are both free."),
+  ).toBeVisible();
+  await expect(visitor.page.locator(".ask-send .both-mine")).toContainText(/\d\d:\d\d to \d\d:\d\d/);
 
   await visitor.page.goto(`/#/space/${crypto.randomUUID()}`);
   await expect(visitor.page.getByRole("alert")).toContainText("There is nothing at this address");
