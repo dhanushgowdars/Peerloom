@@ -54,6 +54,8 @@ def test_profiles_can_be_repeated_and_differ(code: Any) -> None:
     assert made == [make_profile(code, n, ZONE) for n in range(12)]
     assert len({p.name for p in made}) >= 6
     assert len({p.portrait for p in made}) >= 6
+    # A number must not decide who wears religious dress
+    assert not {p.portrait for p in made} & {"peeps-06", "peeps-10"}
     for number, one in enumerate(made):
         other = made[(number + 2) % 12]
         assert (one.skills, one.week) == (other.skills, other.week)

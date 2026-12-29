@@ -261,7 +261,7 @@ def _ref(name: str) -> SkillRef:
 
 
 # Not those of the people on the first page, who are in the guest's copy too.
-DRAWINGS = (4, 6, 7, 8, 11, 14, 18, 19, 20, 21, 22, 23)
+DRAWINGS = (4, 7, 8, 11, 14, 18, 19, 20, 21, 22, 23)
 
 
 def make_profile(scenario: ScenarioCode, variant: int, time_zone: str) -> GuestProfile:

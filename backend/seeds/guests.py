@@ -44,6 +44,9 @@ ON_THE_FIRST_PAGE = {
     "Yara": 13, "Yusuf": 15, "Lukas": 16, "Sara": 17, "Noah": 24,
 }  # fmt: skip
 
+# Religious dress says something about a person, so a number must not hand it out.
+SHOWS_A_BELIEF = {"peeps-06", "peeps-10"}
+
 
 @dataclass(frozen=True)
 class Stranger:
@@ -475,9 +478,11 @@ class Copy:
             return None
         # The first page shows these people too: frontend/src/screens/landing/people.ts
         drawing = ON_THE_FIRST_PAGE.get(name, number * 7 + 1) - 1
-        if f"peeps-{drawing % 24 + 1:02}" == self.guest.portrait:
+        while (shown := f"peeps-{drawing % 24 + 1:02}") == self.guest.portrait or (
+            shown in SHOWS_A_BELIEF and name not in ON_THE_FIRST_PAGE
+        ):
             drawing += 1
-        return f"peeps-{drawing % 24 + 1:02}"
+        return shown
 
     def make_strangers(self) -> None:
         near_country, near_city = place_of(self.guest.time_zone)

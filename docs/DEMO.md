@@ -2,7 +2,7 @@
 
 Five minutes as a guest. Nobody has to register, and everyone in the demonstration is invented.
 
-**What was checked:** automated tests go through these steps with the API. The names of buttons follow the [approved plan](COMPLETE_SCOPE.md#11-guests-and-demo-profiles), and still have to be compared with the finished pages. Windows itself was not tested.
+**What was checked:** [an automated test](../frontend/tests/demo.spec.ts) does these steps in a browser, with these buttons and without typing. Windows itself was not tested.
 
 ## Start it on Windows
 
@@ -43,14 +43,16 @@ To stop, run `docker compose down`. Your own accounts are kept. Guests who are s
 | Step | Do this | What it shows |
 | --- | --- | --- |
 | 1 | On the first page, press **Try as guest** | Six situations. No form and no email. |
-| 2 | Choose **Swapping skills**, read the profile that is filled in, and press **Enter** | A club of 65 people, made for you alone. It is as busy as a real one: sessions, a request that waits for you, and a board for this week. |
-| 3 | Open **Find people** | Carlos comes first, with reasons that can be checked, and no percentage. He teaches SQL, wants Python, and is free when you are. |
-| 4 | Choose a time that suits both, and send the swap | It waits for an answer. Nothing is agreed yet. |
+| 2 | Choose **Swapping skills**, read the profile that is filled in, and press **Enter as …** | A club of 65 people, made for you alone. It is as busy as a real one: sessions, a request that waits for you, and a board for this week. |
+| 3 | Open **Discover** | "You and Carlos could swap", with reasons that can be checked, and no percentage. Carlos teaches SQL, wants Python, and is free when you are. |
+| 4 | Press **Propose a swap**, keep or change the times, and send it | It waits for an answer. Nothing is booked yet. |
 | 5 | Press **Demo: let Carlos answer** | Two sessions, one in each direction. The rule for accepting is the real one. Only the person is not. |
-| 6 | Open **Sessions**, and confirm the one that has ended | It counts only when both people say that it took place |
-| 7 | Open your progress | XP and a streak, which are kept apart from what you can do |
-| 8 | Press **Reset demo** | Everything starts again as it was |
-| 9 | Enter again with **Studying across borders** | Someone in another country, with both local times. You connect first, and only then share a private space. |
+| 6 | Open **Sessions**, press **Answer**, choose **Yes** and save | It counts only when both people say that it took place |
+| 7 | Open **Progress** | XP and a streak, which are kept apart from what you can do |
+| 8 | Press **Reset demo** at the top | Everything starts again as it was |
+| 9 | Go to <http://localhost:8000/#/demo> and enter with **Studying across borders**. In **Discover**, choose **Beyond it**, and press **Ask … to connect** | Someone in another country, with the difference in local time. A private space opens only after both agree. |
+
+The name in step 3 is Jamal instead of Carlos for every second profile.
 
 ## The six situations
 
@@ -63,7 +65,7 @@ To stop, run `docker compose down`. Your own accounts are kept. Guests who are s
 | Studying across borders | Lukas in Berlin for React, or Thiago in São Paulo for REST APIs | Found through discovery, not through the club |
 | Helping others | Ibrahim for Java, or Mira for testing | Has already asked you, and waits for an answer |
 
-**Another profile** changes the person and, every second time, the partner. Everything can be edited before entering. If you change the skills or the free time, someone else may come first, because the real engine works it out.
+**Someone else** changes the person and, every second time, the partner. Everything can be edited before entering, with **Change the profile**. If you change the skills or the free time, someone else may come first, because the real engine works it out.
 
 ## What to know about guests
 

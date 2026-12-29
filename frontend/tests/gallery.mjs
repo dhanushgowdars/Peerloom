@@ -50,15 +50,15 @@ async function person(kind) {
 }
 
 const inSpace = (rest) => (who) => `#/space/${who.space.id}${rest}`;
-const session = (status) => async (who) => {
-  const all = await who.api(`/spaces/${who.space.id}/sessions?limit=100`);
-  const one = all.items.find((item) => item.status === status) ?? all.items[0];
+const session = (when, status) => async (who) => {
+  const all = await who.api(`/spaces/${who.space.id}/sessions?when=${when}&limit=100`);
+  const one = all.items.find((item) => item.status === status);
   return `#/space/${who.space.id}/sessions/${one.id}`;
 };
 const suggested = (place) => async (who) => {
   const { items } = await who.api(`/spaces/${who.space.id}/suggestions?relationship=any`);
-  const { member, skill, relationship } = items[0];
-  const kind = relationship === "together" ? "&kind=together" : "";
+  const { person: member, taught: skill, relationship } = items[0];
+  const kind = relationship === "learn_together" || relationship === "together" ? "&kind=together" : "";
   return `#/space/${who.space.id}/${place}/${member.id}${place === "ask" ? `?skill=${skill.id}${kind}` : ""}`;
 };
 
@@ -89,8 +89,9 @@ const PAGES = [
   ["sessions", "mentor", inSpace("/sessions")],
   ["sessions-week", "mentor", inSpace("/sessions?view=week")],
   ["sessions-requests", "mentor", inSpace("/sessions?show=requests")],
-  ["session-agreed", "mentor", session("confirmed")],
-  ["session-done", "mentor", session("completed")],
+  ["session-agreed", "mentor", session("upcoming", "confirmed")],
+  ["session-done", "mentor", session("past", "completed")],
+  ["session-confirm", "mentor", session("past", "confirmed")],
   ["connections", "two_beginners", inSpace("/connections")],
   ["progress", "helper", inSpace("/progress")],
   ["resources", "beginner", inSpace("/resources")],
