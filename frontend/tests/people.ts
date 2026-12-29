@@ -265,9 +265,11 @@ export class Person {
 
 /** Everything fits the width of the screen (criterion 5.2). */
 export async function noSidewaysScrolling(page: Page) {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
+  // After two frames, because the page may have just been made narrower and not drawn yet.
+  const extra = await page.evaluate(async () => {
+    for (let n = 0; n < 2; n++) await new Promise(requestAnimationFrame);
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  });
   // Says which part is too wide, so that it can be found.
   const wide =
     extra > 0

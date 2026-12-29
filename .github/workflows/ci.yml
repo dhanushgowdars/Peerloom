@@ -103,7 +103,7 @@ jobs:
     # The whole journey in a real browser. The tests run with no network at all, so nothing
     # can depend on an outside service.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

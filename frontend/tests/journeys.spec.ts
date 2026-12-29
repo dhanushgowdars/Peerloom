@@ -334,7 +334,6 @@ test("changing a password, and deleting an account", async ({ register, browser 
 
   // The other browser is signed out at its next step, and the old password is refused.
   await second.page.goto("/#/settings/devices");
-  await second.press("Sign out every other browser");
   await expect(second.page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await signIn(PASSWORD);
   await expect(second.page.getByRole("alert")).toHaveText("The email or password is not correct");

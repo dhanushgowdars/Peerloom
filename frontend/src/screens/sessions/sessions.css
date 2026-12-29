@@ -39,6 +39,8 @@
 }
 .asked-words {
   display: grid;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr); /* a long name wraps instead of widening */
   gap: 14px;
   justify-items: start;
 }
@@ -63,6 +65,8 @@
 }
 .asked-times > div {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, auto);
   gap: 8px;
   justify-items: start;
 }

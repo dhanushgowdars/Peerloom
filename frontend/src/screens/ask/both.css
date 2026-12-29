@@ -1,5 +1,6 @@
 .both {
   display: grid;
+  grid-template-columns: minmax(0, auto);
   gap: 10px;
 }
 .both-mine span {
@@ -27,5 +28,6 @@
   margin-top: -8px;
 }
 .both-note {
+  overflow-wrap: anywhere; /* a long name */
   font-size: var(--t-s);
 }
