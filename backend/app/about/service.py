@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.about.models import Institution, LearnerProfile
 from app.accounts import service as accounts
-from app.accounts.models import User
+from app.deps import CurrentUser
 from app.errors import Problem
 from app.events.service import record
 
@@ -45,7 +45,7 @@ def _same_name(session: Session, name: str, country_code: str) -> Institution | 
 
 
 def add_institution(
-    session: Session, user: User, *, name: str, city: str | None, country_code: str
+    session: Session, user: CurrentUser, *, name: str, city: str | None, country_code: str
 ) -> Institution:
     """Add one to the list that everyone shares, or return it if it is there already."""
     name = " ".join(name.split())
@@ -90,18 +90,18 @@ def _nothing(user_id: uuid.UUID) -> LearnerProfile:
     )
 
 
-def get_profile(session: Session, user: User) -> MyProfile:
+def get_profile(session: Session, user: CurrentUser) -> MyProfile:
     row = session.get(LearnerProfile, user.id) or _nothing(user.id)
     found = session.get(Institution, row.institution_id) if row.institution_id else None
     return MyProfile(row, found)
 
 
-def _tell(session: Session, user: User) -> None:
-    if user.sandbox_id is None:
+def _tell(session: Session, user: CurrentUser) -> None:
+    if user.sandbox_id is None and not user.is_sample:
         record(session, "profile.updated", actor_id=user.id, subject_id=user.id)
         return
-    # An event without a space is kept for ever, and nothing of a guest may be. The points
-    # are given all the same. Imported here because activity reads from this module.
+    # An event without a space is kept for ever, and nothing about a guest or a sample person
+    # may be. They still get their points. Imported here because activity reads this module.
     from app.activity import service as activity
 
     activity.after_event(
@@ -110,7 +110,7 @@ def _tell(session: Session, user: User) -> None:
 
 
 def replace_profile(
-    session: Session, user: User, portrait: str | None, values: dict[str, Any]
+    session: Session, user: CurrentUser, portrait: str | None, values: dict[str, Any]
 ) -> MyProfile:
     accounts.lock_account(session, user)
     chosen = values["institution_id"]
