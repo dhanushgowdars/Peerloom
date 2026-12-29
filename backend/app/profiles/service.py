@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import delete, func, or_, select, tuple_
@@ -335,3 +335,28 @@ def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
         free_time=list(free_time),
         links=[row for row in links if row[0] in skills and row[1] in skills],
     )
+
+
+# --- For activity (read only) -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class GoalFacts:
+    membership_id: uuid.UUID
+    skill_id: uuid.UUID
+    status: str
+    created_at: datetime
+
+
+def goal_facts(session: Session, id_: uuid.UUID) -> GoalFacts:
+    row = session.get_one(Goal, id_)
+    return GoalFacts(row.membership_id, row.skill_id, row.status, row.created_at)
+
+
+def has_skill_and_time(session: Session, membership_ids: list[uuid.UUID]) -> bool:
+    """Whether one of these memberships has both a skill and some free time."""
+    skills = select(MemberSkill.id).where(MemberSkill.membership_id == Availability.membership_id)
+    query = select(Availability.id).where(
+        Availability.membership_id.in_(membership_ids), skills.exists()
+    )
+    return session.scalar(query.limit(1)) is not None

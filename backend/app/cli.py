@@ -1,11 +1,13 @@
 """Set-up and maintenance. Run with: python -m app.cli --help"""
 
 import argparse
+import csv
 import getpass
 import json
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 from alembic import command
@@ -20,7 +22,9 @@ from app.db import make_engine, make_session_factory
 from app.errors import Problem
 from app.main import create_app
 from app.readiness import check_database
+from app.resources.checking import check_all
 from app.settings import Settings, get_settings
+from seeds.resources import RESOURCES, load_resources
 from seeds.sample import load_sample
 from seeds.skills import load_skills
 
@@ -42,10 +46,11 @@ def transaction(settings: Settings) -> Iterator[Session]:
 
 
 def setup(settings: Settings) -> str:
-    """Create or update the tables and the shared skill list. Existing data is kept."""
+    """Create or update the tables, shared skills and learning links. Existing data is kept."""
     command.upgrade(alembic_config(settings.database_url), "head")
     with transaction(settings) as session:
         load_skills(session)
+        load_resources(session)
     return "The database is ready."
 
 
@@ -83,6 +88,26 @@ def check(settings: Settings) -> tuple[bool, str]:
     return ready, "\n".join(lines)
 
 
+def check_links(record: str | None) -> tuple[bool, str]:
+    """Open every learning link and compare its title. Needs the internet. Changes nothing."""
+    results = check_all(RESOURCES)
+    if record:
+        with open(record, "w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file, lineterminator="\n")
+            writer.writerow(
+                ["url", "status", "page_title", "provider", "language", "checked_on", "result"]
+            )
+            today = date.today().isoformat()
+            writer.writerows(
+                [r.url, r.status, r.page_title, r.provider, r.language, today, result]
+                for r in results
+                for result in ["ok" if r.ok else "FAILED"]
+            )
+    lines = [f"[{r.status}] {r.url} {r.page_title!r}" for r in results if not r.ok]
+    lines.append(f"{len(results) - len(lines)} of {len(results)} links are as listed.")
+    return all(r.ok for r in results), "\n".join(lines)
+
+
 def describe(settings: Settings) -> str:
     """Print the API description. The committed copy is docs/api/openapi.json."""
     return json.dumps(create_app(settings).openapi(), indent=2, sort_keys=True)
@@ -96,7 +121,14 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("reset-password", help=reset_password.__doc__).add_argument("email")
     commands.add_parser("check", help=check.__doc__)
     commands.add_parser("describe", help=describe.__doc__)
+    commands.add_parser("check-links", help=check_links.__doc__).add_argument(
+        "--record", help="also write what was found to this CSV file"
+    )
     args = parser.parse_args(argv)
+    if args.command == "check-links":  # Needs no database or settings
+        good, report = check_links(args.record)
+        print(report)
+        return 0 if good else 1
     try:
         settings = get_settings()
         if args.command == "setup":
