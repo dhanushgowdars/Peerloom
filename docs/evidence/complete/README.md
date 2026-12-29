@@ -232,51 +232,6 @@ One test changed: the keyboard now also stops at the link to the privacy notice.
 
 ## Screens
 
-Twelve pages were taken again after the [final refinements](#final-refinements): first page, guest entry, Home, Discover in its three forms, Sessions, the week, an agreed session, Progress, and Resources with and without a search. **The other pictures are older.** They still show the navigation without Resources, larger headings and a few earlier words.
+45 views are in the [gallery](../../SCREENSHOTS.md), on a computer and a phone. The pictures are in [`screenshots/`](screenshots).
 
-Taken by [the script](../../../frontend/tests/gallery.mjs) from the built version. It also looked at each page at 1534 × 729, 1366 × 768 and 360 × 800.
-
-| Page | 1440 × 900 | 390 × 844 |
-| --- | --- | --- |
-| First page | ![First page, on a computer](screenshots/landing-1440x900.webp) | ![First page, on a phone](screenshots/landing-390x844.webp) |
-| Guest entry | ![Guest entry, on a computer](screenshots/guest-entry-1440x900.webp) | ![Guest entry, on a phone](screenshots/guest-entry-390x844.webp) |
-| How it works | ![How it works, on a computer](screenshots/how-it-works-1440x900.webp) | ![How it works, on a phone](screenshots/how-it-works-390x844.webp) |
-| Sign in | ![Sign in, on a computer](screenshots/sign-in-1440x900.webp) | ![Sign in, on a phone](screenshots/sign-in-390x844.webp) |
-| Create an account | ![Create an account, on a computer](screenshots/register-1440x900.webp) | ![Create an account, on a phone](screenshots/register-390x844.webp) |
-| First steps: community | ![First steps: community, on a computer](screenshots/welcome-community-1440x900.webp) | ![First steps: community, on a phone](screenshots/welcome-community-390x844.webp) |
-| First steps: learn | ![First steps: learn, on a computer](screenshots/welcome-learn-1440x900.webp) | ![First steps: learn, on a phone](screenshots/welcome-learn-390x844.webp) |
-| First steps: free time | ![First steps: free time, on a computer](screenshots/welcome-time-1440x900.webp) | ![First steps: free time, on a phone](screenshots/welcome-time-390x844.webp) |
-| First steps: languages | ![First steps: languages, on a computer](screenshots/welcome-languages-1440x900.webp) | ![First steps: languages, on a phone](screenshots/welcome-languages-390x844.webp) |
-| First steps: how you learn | ![First steps: how you learn, on a computer](screenshots/welcome-how-1440x900.webp) | ![First steps: how you learn, on a phone](screenshots/welcome-how-390x844.webp) |
-| First steps: studies | ![First steps: studies, on a computer](screenshots/welcome-studies-1440x900.webp) | ![First steps: studies, on a phone](screenshots/welcome-studies-390x844.webp) |
-| First steps: teach | ![First steps: teach, on a computer](screenshots/welcome-teach-1440x900.webp) | ![First steps: teach, on a phone](screenshots/welcome-teach-390x844.webp) |
-| First steps: portrait | ![First steps: portrait, on a computer](screenshots/welcome-portrait-1440x900.webp) | ![First steps: portrait, on a phone](screenshots/welcome-portrait-390x844.webp) |
-| Home | ![Home, on a computer](screenshots/home-1440x900.webp) | ![Home, on a phone](screenshots/home-390x844.webp) |
-| Discover | ![Discover, on a computer](screenshots/discover-1440x900.webp) | ![Discover, on a phone](screenshots/discover-390x844.webp) |
-| Discover, as a table | ![Discover, as a table, on a computer](screenshots/discover-table-1440x900.webp) | ![Discover, as a table, on a phone](screenshots/discover-table-390x844.webp) |
-| Discover, a swap | ![Discover, a swap, on a computer](screenshots/discover-swap-1440x900.webp) | ![Discover, a swap, on a phone](screenshots/discover-swap-390x844.webp) |
-| Global discovery | ![Beyond the community, on a computer](screenshots/discover-beyond-1440x900.webp) | ![Beyond the community, on a phone](screenshots/discover-beyond-390x844.webp) |
-| A person | ![A person, on a computer](screenshots/person-1440x900.webp) | ![A person, on a phone](screenshots/person-390x844.webp) |
-| Connections | ![Connections, on a computer](screenshots/connections-1440x900.webp) | ![Connections, on a phone](screenshots/connections-390x844.webp) |
-| Agree a time | ![Agree a time, on a computer](screenshots/ask-teacher-1440x900.webp) | ![Agree a time, on a phone](screenshots/ask-teacher-390x844.webp) |
-| Agree a time to learn together | ![Agree a time to learn together, on a computer](screenshots/ask-together-1440x900.webp) | ![Agree a time to learn together, on a phone](screenshots/ask-together-390x844.webp) |
-| Sessions | ![Sessions, on a computer](screenshots/sessions-1440x900.webp) | ![Sessions, on a phone](screenshots/sessions-390x844.webp) |
-| Sessions, as a week | ![Sessions, as a week, on a computer](screenshots/sessions-week-1440x900.webp) | ![Sessions, as a week, on a phone](screenshots/sessions-week-390x844.webp) |
-| Requests | ![Requests, on a computer](screenshots/sessions-requests-1440x900.webp) | ![Requests, on a phone](screenshots/sessions-requests-390x844.webp) |
-| A session that is agreed | ![A session that is agreed, on a computer](screenshots/session-agreed-1440x900.webp) | ![A session that is agreed, on a phone](screenshots/session-agreed-390x844.webp) |
-| A session to confirm | ![A session to confirm, on a computer](screenshots/session-confirm-1440x900.webp) | ![A session to confirm, on a phone](screenshots/session-confirm-390x844.webp) |
-| A session that took place | ![A session that took place, on a computer](screenshots/session-done-1440x900.webp) | ![A session that took place, on a phone](screenshots/session-done-390x844.webp) |
-| Progress | ![Progress, on a computer](screenshots/progress-1440x900.webp) | ![Progress, on a phone](screenshots/progress-390x844.webp) |
-| Resources | ![Resources, on a computer](screenshots/resources-1440x900.webp) | ![Resources, on a phone](screenshots/resources-390x844.webp) |
-| A search. The results are invented. | ![A search, on a computer](screenshots/resources-search-1440x900.webp) | ![A search, on a phone](screenshots/resources-search-390x844.webp) |
-| Profile | ![Profile, on a computer](screenshots/profile-1440x900.webp) | ![Profile, on a phone](screenshots/profile-390x844.webp) |
-| Community | ![Community, on a computer](screenshots/community-1440x900.webp) | ![Community, on a phone](screenshots/community-390x844.webp) |
-| Skills wanted and offered | ![Skills wanted and offered, on a computer](screenshots/community-skills-1440x900.webp) | ![Skills wanted and offered, on a phone](screenshots/community-skills-390x844.webp) |
-| Invites | ![Invites, on a computer](screenshots/community-invites-1440x900.webp) | ![Invites, on a phone](screenshots/community-invites-390x844.webp) |
-| Settings of a community | ![Settings of a community, on a computer](screenshots/community-settings-1440x900.webp) | ![Settings of a community, on a phone](screenshots/community-settings-390x844.webp) |
-| Your communities | ![Your communities, on a computer](screenshots/communities-1440x900.webp) | ![Your communities, on a phone](screenshots/communities-390x844.webp) |
-| A guest's visit | ![A guest's visit, on a computer](screenshots/settings-1440x900.webp) | ![A guest's visit, on a phone](screenshots/settings-390x844.webp) |
-| Privacy and discovery | ![Privacy and discovery, on a computer](screenshots/settings-privacy-1440x900.webp) | ![Privacy and discovery, on a phone](screenshots/settings-privacy-390x844.webp) |
-| Delete account | ![Delete account, on a computer](screenshots/settings-delete-1440x900.webp) | ![Delete account, on a phone](screenshots/settings-delete-390x844.webp) |
-| An address for people who are signed in | ![An address for people who are signed in, on a computer](screenshots/missing-1440x900.webp) | ![An address for people who are signed in, on a phone](screenshots/missing-390x844.webp) |
-
+For the release the 29 pages that still showed earlier words or an older navigation were taken again from the final build. Four were added: Privacy, a shared path, the leaderboard, and results from YouTube with invented answers. [The script](../../../frontend/tests/gallery.mjs) looked at each at five sizes and found no error, no sideways scrolling and no serious or critical accessibility fault. The other twelve are from the final refinements.

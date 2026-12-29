@@ -21,9 +21,9 @@ const browser = await chromium.launch();
 async function person(kind) {
   const context = await browser.newContext();
   let token = "";
-  const api = async (path, data) => {
+  const api = async (path, data, method = data ? "POST" : "GET") => {
     const answer = await context.request.fetch(`${url}/api/v1${path}`, {
-      method: data ? "POST" : "GET",
+      method,
       data,
       headers: data
         ? { Origin: url, "Idempotency-Key": crypto.randomUUID(), "X-CSRF-Token": token }
@@ -64,12 +64,19 @@ const suggested = (place) => async (who) => {
   return `#/space/${who.space.id}/${place}/${member.id}${place === "ask" ? `?skill=${skill.id}${kind}` : ""}`;
 };
 
+const joined = async (who) => {
+  await who.api(`/spaces/${who.space.id}/leaderboard/me`, { joined: true }, "PUT");
+  return `#/space/${who.space.id}/progress`;
+};
+
+// The last part, when there is one, is what the picture starts with.
 const PAGES = [
   ["landing", "nobody", "#/"],
   ["guest-entry", "nobody", "#/demo"],
   ["how-it-works", "nobody", "#/how-it-works"],
   ["sign-in", "nobody", "#/sign-in"],
   ["register", "nobody", "#/register"],
+  ["privacy", "nobody", "#/privacy"],
   ["missing", "nobody", "#/nothing-here"],
   ["welcome-community", "new", "#/welcome"],
   ["communities", "new", "#/communities"],
@@ -96,8 +103,11 @@ const PAGES = [
   ["session-confirm", "mentor", session("past", "confirmed")],
   ["connections", "two_beginners", inSpace("/connections")],
   ["progress", "helper", inSpace("/progress")],
+  ["leaderboard", "helper", joined, ".progress-board"],
   ["resources", "beginner", inSpace("/resources")],
+  ["shared-path", "two_beginners", inSpace("/resources?path=python-together")],
   ["resources-search", "beginner", inSpace("/resources?q=bread+baking&level=beginner")],
+  ["youtube-results", "beginner", inSpace("/resources?q=bread+baking&level=beginner"), ".resources-youtube"],
   ["profile", "exchange", inSpace("/profile")],
   ["community", "mentor", inSpace("/community")],
   ["community-skills", "organiser", inSpace("/community/skills")],
@@ -110,7 +120,7 @@ const PAGES = [
 
 const people = {};
 let faulty = 0;
-for (const [name, kind, where] of PAGES) {
+for (const [name, kind, where, from] of PAGES) {
   if (only && !only.split(",").includes(name)) continue;
   const who = (people[kind] ??= await person(kind));
   const address = typeof where === "string" ? where : await where(who);
@@ -143,6 +153,7 @@ for (const [name, kind, where] of PAGES) {
       await page.goto(`${url}/${address}`);
       await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 8000 });
       await page.waitForLoadState("networkidle");
+      if (from) await page.locator(from).evaluate((it) => it.closest("section").scrollIntoView({ behavior: "instant" }));
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${folder}/${name}-${width}x${height}.png` });
       const extra = await page.evaluate(
