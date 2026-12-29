@@ -31,6 +31,10 @@ LIMITS: dict[str, tuple[int, timedelta]] = {
     "register_address": (100, timedelta(hours=1)),
     "invite_address": (300, timedelta(minutes=15)),
     "demo_address": (100, timedelta(minutes=15)),
+    # For one account. Contacts are counted from the contacts themselves, in app/network.
+    "discovery_search": (60, timedelta(hours=1)),
+    "discovery_view": (200, timedelta(days=1)),
+    "report": (10, timedelta(days=1)),
 }
 
 
