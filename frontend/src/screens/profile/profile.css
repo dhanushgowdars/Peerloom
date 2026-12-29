@@ -1,0 +1,373 @@
+.profile {
+  display: grid;
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: clamp(250px, 25vw, 340px) minmax(0, 1fr);
+}
+/* The picture stays beside what is being changed. */
+.profile-me {
+  position: sticky;
+  top: calc(var(--bar) + 28px);
+  display: grid;
+  gap: 18px;
+}
+.profile-face.ui-portrait.is-fill {
+  aspect-ratio: auto;
+  height: min(46vh, 400px);
+  border-radius: var(--r-panel);
+}
+.profile-face.has-drawing.is-fill img {
+  left: 50%;
+  width: auto;
+  height: 104%;
+  max-width: none;
+  translate: -50%;
+}
+.profile-me h1 {
+  font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+}
+.profile-me ul {
+  margin-top: 8px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.profile-me-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  margin-top: 16px;
+}
+.profile-me-acts a {
+  padding: 10px 0;
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.profile-main > .ui-notice {
+  margin-bottom: 16px;
+}
+.profile-main .ui-tab-content {
+  padding-top: 18px;
+}
+.profile-seen {
+  display: flex;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.profile-seen .icon {
+  margin-top: 2px;
+}
+
+/* What comes to you is cobalt, what you give is ink. */
+.profile-sides {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.profile-side {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--r-panel);
+  justify-items: start;
+}
+.profile-side > * {
+  max-width: 100%;
+}
+.profile-side > :is(ul, .ui-field, .profile-teach-level, .profile-limit, .ui-notice) {
+  width: 100%;
+}
+.profile-side h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+}
+.profile-side.is-learn {
+  background: var(--cobalt);
+  color: #fff;
+}
+.profile-side.is-learn > .soft,
+.profile-side.is-learn > .ui-field .ui-label {
+  color: #e4e9ff;
+}
+.profile-side.is-learn > :is(.ui-button, .ui-field) :focus-visible,
+.profile-side.is-learn > .ui-button:focus-visible {
+  outline-color: var(--butter);
+}
+.profile-side.is-learn > .ui-field .ui-input {
+  border-color: transparent;
+  color: var(--ink);
+}
+.profile-side.is-teach {
+  background: var(--well);
+}
+.profile-side > ul {
+  display: grid;
+  gap: 8px;
+}
+.profile-skill {
+  display: grid;
+  gap: 18px;
+  padding: 14px 18px;
+  background: var(--paper);
+  border-radius: 18px;
+  color: var(--ink);
+  justify-items: start;
+}
+.profile-skill > * {
+  width: 100%;
+}
+.profile-skill > .ui-button {
+  width: auto;
+}
+.profile-skill-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.profile-skill h3 {
+  margin-bottom: 4px;
+  font-size: var(--t-xl);
+}
+.profile-skill small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-2);
+}
+.profile-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+}
+.profile-limit small {
+  display: block;
+  color: var(--ink-2);
+}
+.profile-limit > div {
+  display: flex;
+  align-items: center;
+}
+.profile-limit .ui-icon-button {
+  background: var(--paper);
+}
+.profile-limit output {
+  min-width: 44px;
+  font-size: var(--t-xl);
+  font-weight: 750;
+  text-align: center;
+}
+
+.profile-goals {
+  margin-top: 44px;
+}
+.profile-goals > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 8px;
+}
+.profile-goals h2 {
+  margin-bottom: 6px;
+}
+.profile-goals li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 18px 0;
+  border-bottom: 1.5px solid var(--line);
+}
+.profile-goals li > div:first-child {
+  flex: 1 1 260px;
+}
+.profile-goals li > div:last-child:not(:first-child) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.profile-goals li p {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+.profile-goals .is-over h3 {
+  color: var(--ink-2);
+}
+.profile-goals-none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 18px 0;
+  font-size: var(--t-l);
+}
+.profile-goal-skill {
+  width: 100%;
+}
+.profile-goal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.profile-time-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.profile-more {
+  margin-top: 10px;
+}
+.profile-more summary {
+  width: fit-content;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+.profile-more p {
+  color: var(--ink-2);
+}
+
+.profile-visible {
+  padding: 8px 20px;
+  background: var(--well);
+  border-radius: var(--r-row);
+}
+.profile-facts {
+  margin: 4px 0 18px;
+}
+.profile-fact {
+  padding: 10px 0;
+  border-bottom: 1.5px solid var(--line);
+}
+.profile-fact.is-open {
+  padding-bottom: 28px;
+}
+.profile-fact > div:first-child {
+  display: grid;
+  min-height: 48px;
+  align-items: center;
+  gap: 2px 24px;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+}
+.profile-fact h3 {
+  font-size: var(--t-l);
+  letter-spacing: -0.02em;
+}
+.profile-fact > div:first-child .ui-button {
+  grid-column: 3;
+}
+.profile-fact.is-open > div:first-child {
+  margin-bottom: 10px;
+}
+
+.profile-others {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.profile-others h3 {
+  font-size: var(--t-h2);
+}
+.profile-others h4 {
+  margin: 18px 0 8px;
+  font-size: var(--t-m);
+}
+.profile-others li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+.profile-others dl {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+.profile-others dt {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.profile-others .soft {
+  font-size: var(--t-s);
+}
+@media (width < 1180px) {
+  .profile-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 960px) {
+  .profile {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-me {
+    position: static;
+    align-items: center;
+    gap: 16px;
+    grid-template-columns: 118px minmax(0, 1fr);
+  }
+  .profile-face.ui-portrait.is-fill {
+    height: 138px;
+    border-radius: 24px;
+  }
+  .profile-me h1 {
+    font-size: 1.625rem;
+  }
+  .profile-me ul {
+    margin-top: 4px;
+    font-size: var(--t-s);
+    line-height: 1.3;
+  }
+  .profile-me-acts {
+    gap: 0 16px;
+    margin-top: 8px;
+  }
+  .profile-me-acts .ui-button {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: var(--t-s);
+  }
+  .profile-main .ui-tab-list {
+    gap: 20px;
+  }
+  .profile-main .ui-tab {
+    font-size: var(--t-m);
+  }
+  .profile-side {
+    padding: 20px 16px 18px;
+  }
+}
+@media (width < 560px) {
+  .profile-fact > div:first-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .profile-fact > div:first-child > p {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+  }
+  .profile-fact > div:first-child .ui-button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .profile-others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-others .is-fill {
+    width: 60%;
+  }
+}
