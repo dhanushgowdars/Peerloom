@@ -291,7 +291,7 @@ function Agree(props: {
         : `Swap ${backSkill?.name} for ${skill.name} with ${name}`;
   const verb = swap ? "Propose this swap" : `Ask ${name}`;
   const ask = (again = false) => (
-    <Button look="butter" icon={swap ? "swap" : "send"} wide busy={busy} disabled={crossing} onClick={() => void send()}>
+    <Button look="butter" icon={swap ? "swap" : "send"} wide busy={busy} disabled={crossing || waiting} onClick={() => void send()}>
       {again ? `${verb} for this time` : verb}
     </Button>
   );
