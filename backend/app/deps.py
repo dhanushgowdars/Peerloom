@@ -11,6 +11,7 @@ from app.accounts import service as accounts
 from app.accounts.models import Membership, User
 from app.db import Db
 from app.errors import Problem
+from app.guests import service as guests
 from app.permissions import Action, allowed
 from app.settings import Settings
 
@@ -33,7 +34,7 @@ def current_user(
 ) -> User:
     token = request.cookies.get(settings.session_cookie)
     user = accounts.find_session_user(db, token) if token else None
-    if token is None or user is None:
+    if token is None or user is None or not guests.still_open(db, user):
         raise Problem(401, "not_signed_in", "Sign in to continue")
     if request.method not in SAFE_METHODS and not security.tokens_match(
         x_csrf_token or "", security.csrf_token(token)

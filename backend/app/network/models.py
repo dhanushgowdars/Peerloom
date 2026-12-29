@@ -117,6 +117,8 @@ class Block(HasId, Base):
 
     blocker_id: Mapped[uuid.UUID] = _person()
     blocked_id: Mapped[uuid.UUID] = _person()
+    # The name shown when blocking. Looking one up later could tie a public name to a member.
+    seen_name: Mapped[str | None]
 
 
 class Report(HasId, Base):

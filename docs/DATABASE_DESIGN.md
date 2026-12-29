@@ -112,6 +112,7 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0008` | Complete scope | `resources`, `resource_marks`, `session_resources`, `path_steps` |
 | `0009` | Complete scope | `learning_log`, `xp_events`, `notifications` |
 | `0010` | Complete scope | `sandboxes`, and triggers that keep guest copies apart |
+| `0011` | Complete scope | `blocks.seen_name`, so that a person can recognise whom they blocked |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

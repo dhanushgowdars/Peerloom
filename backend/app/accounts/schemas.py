@@ -75,6 +75,16 @@ class SignedInOut(Output):
     csrf_token: str = Field(description="Send this in the X-CSRF-Token header with every change")
 
 
+class GuestOut(Output):
+    scenario: str
+    space_id: uuid.UUID
+    expires_at: datetime
+
+
+class MeOut(SignedInOut):
+    guest: GuestOut | None = Field(description="Only for guests, who have a private copy")
+
+
 class UserPatch(Input):
     display_name: Name | None = None
     time_zone: TimeZone | None = None

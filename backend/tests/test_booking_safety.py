@@ -63,6 +63,12 @@ def at_once(factory: sessionmaker[Session], pool: ThreadPoolExecutor, *works: Wo
                 session.commit()
             except Problem as problem:
                 return problem.code
+            except OperationalError as error:
+                # PostgreSQL stopped one of two that waited for each other. The API answers
+                # `try_again`. With the application's own locks this must never happen.
+                if getattr(error.orig, "sqlstate", None) != "40P01":
+                    raise
+                return "try_again"
             return "done"
 
     return list(pool.map(run, works))
@@ -211,6 +217,7 @@ def test_one_person_is_never_booked_twice(
             booked = db.scalar(count.where(Booking.user_id == mine, Booking.status == "active"))
             assert booked == 1, answers
             assert answers.count("done") == 1, answers
+            assert guard == "only the constraint" or "try_again" not in answers
             # Undo it for the next run.
             undo(db, asked.id)
             db.commit()

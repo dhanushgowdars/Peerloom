@@ -49,6 +49,14 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Private text in PostgreSQL's log | Terse logging in the supplied database, and a check before deployment | CI | 4 |
 | Loading code or data from another site | Content security policy, and no outside addresses in the interface | Browser tests | 4 |
 | Showing the page inside another site | Framing is refused | `test_security.py` | 4 |
+| Being found by strangers without wanting it | Discovery is off until switched on. A new random id each time, and it cannot be used in production. | `test_network.py` | 5 |
+| Learning a hidden field by filtering | A hidden field counts as empty everywhere, and a filter needs one's own field to be shown | `test_network.py` | 5 |
+| Learning an account name, email or community from discovery | Exact lists of returned fields. The account name is shown only after both agree. | `test_network.py` | 5 |
+| Unwanted messages from strangers | Contacts have no free text, end after 7 days, and have limits shared by all server processes | `test_network.py`, `test_network_races.py` | 5 |
+| Meeting someone who was blocked | Both disappear from each other's discovery. Waiting contacts close and a pair ends, also when it happens at the same moment. | `test_network_races.py` | 5 |
+| Learning that one was blocked | The answers are the same as when someone left, switched off or never existed | `test_network.py` | 5 |
+| Copying private facts into a pair | Only published skills are copied. No goals and no free time. | `test_network.py` | 5 |
+| Guests and real people meeting | Everything is searched within one demonstration or among real accounts only | `test_network.py` | 5 |
 | Vulnerable packages | Pinned versions and an audit in CI | CI | 1 onwards |
 
 Registration necessarily reveals that an email is taken unless email confirmation exists. That is accepted for the core release, rate limited, and must be reviewed before public hosting.
@@ -70,6 +78,34 @@ This applies only to people who offer a skill and accept requests, within one sp
 
 Hiding it completely would mean showing no times before a request is accepted. That changes an approved permission, so it is the owner's choice. It should be looked at again before strangers can share a space.
 
+## Discovery between strangers
+
+These limits are known and are not solved:
+
+- **A second account** can compare what it sees with the first one, and so notice a block.
+- **City and college are free text.** They are not checked, so someone can claim any place. A public name cannot hold a link, an email address or a telephone number, but a city or a college is not checked for them here.
+- **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent. The difference in local time, and matching by usual time, are used only for people who show a country or a city.
+- **A name in a pair is the account name.** The interface must say so before someone agrees.
+- **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
+- **The age of a person is not known.** This needs a decision before any public use.
+
+The server refuses to start in production while discovery is switched on.
+
+### Reports
+
+A report keeps the reason, the reporter's own words, and what the reporter could see: the public or shown name, contacts, requests, and the agenda, notes and link of shared sessions. The reporter's own request texts are left out. The reported person is not told.
+
+Whoever runs the server handles them in `backend/`:
+
+```bash
+uv run python -m app.cli reports list
+uv run python -m app.cli reports resolve <id>
+uv run python -m app.cli suspend <email>
+uv run python -m app.cli unsuspend <email>
+```
+
+The list prints email addresses and private text, so it should not be copied elsewhere. A suspended account is signed out everywhere and disappears from discovery. Signing in then gives the same answer as a wrong password. There is no reminder that reports are waiting, so someone must look.
+
 ## What is kept, and for how long
 
 | Data | Kept |
@@ -83,6 +119,9 @@ Hiding it completely would mean showing no times before a request is accepted. T
 | Browsers a person has used | 180 days, ten at most, stored as a hash |
 | Repeated-request keys | 24 hours |
 | History of changes | Kept. It holds identifiers and no text. |
+| Discovery profile | Until discovery is switched off, or the account is deleted |
+| Contacts and blocks | Until either account is deleted. A block also ends when it is lifted. |
+| Reports | 90 days after they are resolved. They are deleted when a `reports` command next runs. A deleted reporter is no longer named. If the reported person deletes their account, the copy in the report, with their name, stays until then. |
 | Backups | Decided by whoever runs the server. They still contain deleted accounts. |
 
 Text that someone wrote in a shared agenda or note, including their own name, is not found and erased automatically.
@@ -101,6 +140,11 @@ Counted in PostgreSQL. A whole class may share one internet address, so limits b
 | Registration, one address | 100 in an hour |
 | Invite codes, one address | 300 in 15 minutes |
 | Demo sign-in, one address | 100 in 15 minutes |
+| Searches in discovery, one account | 60 in an hour |
+| Looking at people in discovery, one account | 200 in a day |
+| Reports, one account | 10 in a day |
+
+Contacts are counted from the contacts themselves: 5 in a day, 20 in 30 days and 5 waiting for one sender, and 20 waiting for one recipient.
 
 A browser that has signed in to an account before uses its own limit of 10 in 15 minutes. It ignores the first two limits, so strangers cannot use them up to keep the owner out. **What remains:** someone can still block sign-in from a *new* browser for up to 15 minutes. Without email there is no safe way to tell the owner apart from a stranger there.
 
@@ -120,7 +164,7 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. It changes nothing.
 
-Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, reporting and blocking of people, account recovery, a decision on younger users, and legal advice where relevant.
+Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 
