@@ -234,6 +234,12 @@ def award_resource(
 # --- What happened ----------------------------------------------------------------------
 
 
+ANSWERS = {
+    "request.accepted", "request.declined", "swap.accepted", "swap.declined",
+    "contact.accepted", "contact.declined",
+}  # fmt: skip
+
+
 def after_event(
     session: Session,
     type_: str,
@@ -246,6 +252,17 @@ def after_event(
 
     XP and notifications start here, so no other module needs to know about them.
     """
+    if type_ in ANSWERS and actor_id:
+        # Who answered has seen it.
+        session.execute(
+            update(Notification)
+            .where(
+                Notification.user_id == actor_id,
+                Notification.subject_id == subject_id,
+                Notification.read_at.is_(None),
+            )
+            .values(read_at=clock.now())
+        )
     match type_:
         case "request.sent" | "request.accepted" | "request.declined":
             _request_notice(session, type_, actor_id, subject_id, space_id)

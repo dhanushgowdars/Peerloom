@@ -21,6 +21,9 @@
     gap: 16px;
     margin-bottom: 32px;
   }
+  .ui-lines > * {
+    max-width: none;
+  }
   .ui-lines p {
     position: relative;
     display: grid;

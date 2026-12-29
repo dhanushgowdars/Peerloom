@@ -10,7 +10,6 @@ Look at `/kit/` first: every part in every state. Change only your own folder in
 | `src/app/` | Addresses (`routes`), who is signed in (`session`), the community (`space`), the bar (`shell`) |
 | `src/styles/tokens.css` | Colour, type, space, corners, motion. Never write a colour or a font size by hand |
 | `src/types.ts`, `contracts.ts` | What the API answers |
-| `src/old/` | The earlier screens. Yours still shows one; replace it. The last worker deletes the folder |
 
 ## A screen
 

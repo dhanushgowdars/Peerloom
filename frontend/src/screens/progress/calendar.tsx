@@ -41,8 +41,10 @@ export function ActivityCalendar({ data }: { data: Progress }) {
   const days = new Map(data.days.map((one) => [one.day, one]));
   const rests = restsIn(data);
   const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(start, i * 7));
-  // Half a year does not fit a phone in one piece, so it is drawn in two.
-  const parts = phone ? [weeks.slice(0, WEEKS / 2), weeks.slice(WEEKS / 2)] : [weeks];
+  // Half a year does not fit a phone in one piece. The older half is drawn if it holds anything.
+  const [older, newer] = [weeks.slice(0, WEEKS / 2), weeks.slice(WEEKS / 2)];
+  const hasOlder = data.days.some((one) => toDay(one.day) < newer[0]!);
+  const parts = !phone ? [weeks] : hasOlder ? [older, newer] : [newer];
   const shown = over ?? undefined;
   const found = shown ? days.get(shown) : undefined;
 

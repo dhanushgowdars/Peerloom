@@ -68,7 +68,7 @@ export function InCommunity({ space }: { space: Place }) {
         label="Skill"
         hideLabel
         optional
-        placeholder="Any skill I want"
+        placeholder="Any skill"
         options={skills.data ? options : undefined}
         value={chosen}
         onChange={pick}

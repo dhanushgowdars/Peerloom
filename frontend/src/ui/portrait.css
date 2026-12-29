@@ -80,9 +80,9 @@
     left: 0;
     width: 100%;
   }
-  /* Initials cannot stand on a coloured panel, so they keep their ground, rounded at the top. */
+  /* Initials cannot stand on a coloured panel, so they keep their ground. */
   .ui-portrait.is-bare.has-initials {
-    border-radius: 44% 44% 0 0;
+    border-radius: 50%;
   }
 
   .ui-person {

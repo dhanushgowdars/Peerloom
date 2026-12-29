@@ -1,6 +1,6 @@
 // What surrounds every page behind the sign-in: the bar, the floating bar on phones, and the line
 // that says when everyone is invented.
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import type { GuestEntered, Notice } from "../contracts";
 import { useAction } from "../lib/action";
 import { get, post } from "../lib/api";
@@ -167,6 +167,16 @@ function CommunityButton() {
 function Bell() {
   const notices = useData<{ items: Notice[]; unread: number }>("/me/notifications");
   const unread = notices.data?.unread ?? 0;
+  // Others act too, so what waits is counted again whenever another page opens.
+  const { waiting } = useSpaces();
+  const page = useRoute().key;
+  const counted = useRef(page);
+  useEffect(() => {
+    if (counted.current === page) return;
+    counted.current = page;
+    void notices.reload();
+    void waiting.reload();
+  }, [page]);
   return (
     <Popover
       title="Notifications"
@@ -284,7 +294,7 @@ function SampleLine() {
   const { busy, error, run } = useAction();
   if (!guest && !space?.is_sample) return null;
   return (
-    <div className="app-sample">
+    <aside className="app-sample" aria-label="This is a sample">
       <p>Sample. Everyone here is invented.</p>
       <span>
         {guest && (
@@ -317,6 +327,6 @@ function SampleLine() {
         </Button>
       </span>
       <Refused error={error} />
-    </div>
+    </aside>
   );
 }

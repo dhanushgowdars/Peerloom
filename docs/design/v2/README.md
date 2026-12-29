@@ -16,6 +16,8 @@ The owner rejected "Warp and weft" on 29 December 2026 (D71): basic, dated and n
 With the Docker demo from the [main README](../../../README.md), built from the branch `design/peerloom-v2`:
 
 1. Start it as the README describes.
+(The two concepts were removed from later branches. Their code stays on the branch `design/peerloom-v2`.)
+
 2. Open <http://localhost:8000/concepts/>. A start page lists both concepts.
 3. The black bar at the top switches page and concept. It belongs to the preview, not to the design. Add `?plain` before the `#` to hide it.
 
@@ -166,7 +168,7 @@ Run them with `npx playwright test` in `frontend/`. Passing tests do not mean th
 | Page | Data |
 | --- | --- |
 | Home, find people, agree a time | Read from the Peerloom API, with its rules for who may see what |
-| Public pages | **Fixture:** [`sample.ts`](../../../frontend/concepts/sample.ts), copied from the sample club |
+| Public pages | **Fixture:** `frontend/concepts/sample.ts`, copied from the sample club |
 | Portraits | **Fixture:** drawn for the invented sample people. The API has no pictures. A real member shows an initial. |
 | Navigation | Only the four pages of the concept. The other screens are not linked. |
 

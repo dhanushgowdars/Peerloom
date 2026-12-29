@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from app import clock, ratelimit
 from app.cli import alembic_config
 from app.main import create_app
+from seeds.resources import load_resources
 from seeds.sample import load_sample
 from seeds.skills import load_skills
 from tests.conftest import TEST_DATABASE_URL, create_database, make_settings
@@ -49,6 +50,7 @@ def build() -> FastAPI:
     app = create_app(settings)
     with app.state.session_factory.begin() as session:
         load_skills(session)
+        load_resources(session)
         load_sample(session)
     server.mount("/", app)
     return server

@@ -501,7 +501,10 @@ def test_notices_follow_what_happens(world: World, clock: Clock) -> None:
     assert seen["unread"] == 3
     one = next(n for n in seen["items"] if n["kind"] == "request_accepted")
     assert one["skill"]["name"] == "SQL"
-    assert ok(teacher.get("/me/notifications"))["unread"] == 3
+    theirs = ok(teacher.get("/me/notifications"))
+    # Answering a request marks its notice as read.
+    assert [n["read"] for n in theirs["items"] if n["kind"] == "request_received"] == [True]
+    assert theirs["unread"] == 2
     assert teacher.post("/me/notifications/read", {"ids": [one["id"]]}).status_code == 204
     assert ok(learner.get("/me/notifications"))["unread"] == 3  # Not theirs to mark
     assert learner.post("/me/notifications/read", {"ids": [one["id"]]}).status_code == 204
