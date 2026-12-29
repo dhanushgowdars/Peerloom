@@ -70,7 +70,8 @@ export default function Welcome() {
   const known = STEPS.some((one) => one.step === arg) || arg === "ready";
   useEffect(() => {
     if (known && arg) keep(user.id, arg);
-    else {
+    // Someone who has already gone elsewhere is not brought back.
+    else if (location.hash.startsWith("#/welcome")) {
       const last = keep(user.id);
       const step = STEPS.some((one) => one.step === last) || last === "ready" ? last : null;
       replace(to(step ?? "community"));
