@@ -6,6 +6,7 @@ words: one is a playlist and one has a very long title. Some words do something 
 - "used up": today's searches are used up
 - "broken": YouTube fails, which gives the state "unavailable"
 - "nothing": nothing is found
+- "too often": the state "wait", only in browser_server.py
 """
 
 import hashlib

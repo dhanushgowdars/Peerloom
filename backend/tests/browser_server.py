@@ -6,6 +6,7 @@ This file is not in the Docker image. Run it from backend/ with: python -m tests
 
 import os
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import uvicorn
 from alembic import command
@@ -15,7 +16,7 @@ from pydantic import SecretStr
 from app import clock, ratelimit
 from app.cli import alembic_config
 from app.main import create_app
-from app.videos import limits
+from app.videos import limits, service
 from app.videos.youtube import YouTube
 from seeds.resources import load_resources
 from seeds.sample import load_sample
@@ -54,9 +55,18 @@ def build() -> FastAPI:
     app = create_app(settings)
     # Never the real YouTube. One test must not use up the searches of the others.
     app.state.youtube = YouTube(SecretStr("test"), FakeYouTube())
-    limits.GUESTS_TOGETHER = 10_000
+    limits.PERSON = limits.GUEST = limits.GUESTS_TOGETHER = 10_000
     limits.use_up = lambda *_: None
     limits.PAUSE = timedelta()
+    real = service.search
+
+    def search(engine: Any, youtube: Any, person: Any, wanted: service.Wanted, **more: Any) -> Any:
+        """The words "too often" give the state that a person gets after 10 searches."""
+        if "too often" in wanted.words:
+            return service.Found("wait", again_at=limits.day_ends(clock.now()))
+        return real(engine, youtube, person, wanted, **more)
+
+    service.search = search
     with app.state.session_factory.begin() as session:
         load_skills(session)
         load_resources(session)
