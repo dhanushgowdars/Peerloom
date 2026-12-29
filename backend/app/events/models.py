@@ -14,6 +14,6 @@ class Event(HasId, Base):
 
     space_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("spaces.id"))
     # Empty when nobody did it, such as when a request expires
-    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), index=True)
     type: Mapped[str]
     subject_id: Mapped[uuid.UUID]

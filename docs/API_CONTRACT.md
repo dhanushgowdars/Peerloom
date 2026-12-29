@@ -175,6 +175,7 @@ complete, and a test compares it with the source.
 | 409 | `signed_in` | Someone is signed in to a real account. Offer to sign out first. |
 | 409 | `already_answered` | Nobody else has to confirm this session. Read it again. |
 | 503 | `demo_full` | Every guest place is taken. Say so, and show the pictures. |
+| 403 | `guests_only` | This server is a demonstration without real accounts. Offer to try it as a guest. |
 
 ### Resources and activity
 

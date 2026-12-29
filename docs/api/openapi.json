@@ -121,6 +121,32 @@
         "title": "Answer",
         "type": "object"
       },
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "what": {
+            "enum": [
+              "request",
+              "swap",
+              "contact",
+              "session"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "id"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AvailabilityBody": {
         "additionalProperties": false,
         "properties": {
@@ -1110,6 +1136,195 @@
         "title": "GraphOut",
         "type": "object"
       },
+      "GuestAbout": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Name"
+          },
+          "interests": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenIn"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "title": "GuestAbout",
+        "type": "object"
+      },
+      "GuestEntered": {
+        "properties": {
+          "csrf_token": {
+            "description": "Send this in the X-CSRF-Token header with every change",
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the scenario is about. The id is a membership, or in `international` a public id."
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "required": [
+          "user",
+          "csrf_token",
+          "space_id",
+          "partner"
+        ],
+        "title": "GuestEntered",
+        "type": "object"
+      },
+      "GuestGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "text": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "skill"
+        ],
+        "title": "GuestGoal",
+        "type": "object"
+      },
       "GuestOut": {
         "properties": {
           "expires_at": {
@@ -1133,6 +1348,140 @@
           "expires_at"
         ],
         "title": "GuestOut",
+        "type": "object"
+      },
+      "GuestProfile": {
+        "additionalProperties": false,
+        "description": "A guest's profile. It is filled in already, and everything in it can be changed.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/GuestAbout"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GuestGoal"
+            },
+            "maxItems": 10,
+            "title": "Goals",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "pattern": "^peeps-(0[1-9]|1\\d|2[0-4])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
+          },
+          "scenario": {
+            "enum": [
+              "beginner",
+              "mentor",
+              "exchange",
+              "two_beginners",
+              "international",
+              "helper"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/GuestSkill"
+            },
+            "maxItems": 20,
+            "title": "Skills",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "variant": {
+            "default": 0,
+            "maximum": 9999.0,
+            "minimum": 0.0,
+            "title": "Variant",
+            "type": "integer"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "maxItems": 70,
+            "title": "Week",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenario",
+          "name",
+          "time_zone",
+          "about",
+          "skills",
+          "goals",
+          "week"
+        ],
+        "title": "GuestProfile",
+        "type": "object"
+      },
+      "GuestSkill": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "level": {
+            "description": "0 new, 1 basics, 2 working, 3 advanced",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "study_together": {
+            "default": false,
+            "title": "Study Together",
+            "type": "boolean"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "description": "0 new, 1 basics, 2 working, 3 advanced",
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "required": [
+          "skill",
+          "direction",
+          "level"
+        ],
+        "title": "GuestSkill",
         "type": "object"
       },
       "Health": {
@@ -3501,6 +3850,59 @@
         "title": "RoleIn",
         "type": "object"
       },
+      "ScenarioOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "beginner",
+              "mentor",
+              "exchange",
+              "two_beginners",
+              "international",
+              "helper"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "summary"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScenariosOut": {
+        "properties": {
+          "available": {
+            "description": "Whether this service takes guests",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "items"
+        ],
+        "title": "ScenariosOut",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "agenda": {
@@ -4156,6 +4558,31 @@
         "title": "SpacesOut",
         "type": "object"
       },
+      "SpokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-z]{2}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "comfort": {
+            "enum": [
+              "conversational",
+              "comfortable",
+              "fluent"
+            ],
+            "title": "Comfort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "comfort"
+        ],
+        "title": "SpokenIn",
+        "type": "object"
+      },
       "SpokenOut": {
         "properties": {
           "code": {
@@ -4783,6 +5210,58 @@
         "summary": "Demo",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/auth/guest": {
+      "post": {
+        "description": "Enter as a guest, without an account. Everything is private, and is deleted afterwards.",
+        "operationId": "enter_api_v1_auth_guest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestEntered"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Enter",
+        "tags": [
+          "guests"
         ]
       }
     },
@@ -5516,6 +5995,256 @@
         "summary": "Withdraw Contact",
         "tags": [
           "network"
+        ]
+      }
+    },
+    "/api/v1/demo/answer": {
+      "post": {
+        "description": "Let the invented person accept, or confirm that a session took place.\n\nNobody is really there, so an interface must say that this is a simulation.",
+        "operationId": "answer_api_v1_demo_answer_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/profile": {
+      "get": {
+        "description": "A complete invented profile. The same scenario and variant always give the same one.",
+        "operationId": "get_profile_api_v1_demo_profile_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": true,
+            "schema": {
+              "enum": [
+                "beginner",
+                "mentor",
+                "exchange",
+                "two_beginners",
+                "international",
+                "helper"
+              ],
+              "title": "Scenario",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The next number is another person",
+            "in": "query",
+            "name": "variant",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "The next number is another person",
+              "maximum": 9999,
+              "minimum": 0,
+              "title": "Variant",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_zone",
+            "required": false,
+            "schema": {
+              "default": "Asia/Kolkata",
+              "title": "Time Zone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "description": "Delete this guest's copy, and make the same one again. The old token stops working.",
+        "operationId": "reset_api_v1_demo_reset_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestEntered"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Reset",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/scenarios": {
+      "get": {
+        "description": "The situations that a guest can choose from.",
+        "operationId": "list_scenarios_api_v1_demo_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Scenarios",
+        "tags": [
+          "guests"
         ]
       }
     },

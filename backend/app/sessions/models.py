@@ -60,6 +60,7 @@ class SessionRequest(HasId, HasUpdatedAt, Base):
             postgresql_where=text("status = 'pending'"),
         ),
         Index(None, "recipient_id"),
+        Index(None, "teacher_id"),
         Index(None, "space_id", "status"),
     )
 

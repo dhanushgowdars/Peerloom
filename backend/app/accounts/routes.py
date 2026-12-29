@@ -82,6 +82,8 @@ def _sign_in(
 def register(
     body: s.RegisterIn, request: Request, response: Response, db: Db, settings: AppSettings
 ) -> s.SignedInOut:
+    if settings.guests_only:
+        raise Problem(403, "guests_only", "This is a demonstration. Try it as a guest.")
     user = service.register(db, **body.model_dump())
     return _sign_in(request, response, db, settings, user)
 

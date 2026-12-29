@@ -40,7 +40,18 @@ from app.models import (
 from seeds import sample
 from seeds.resources import load_resources
 from tests.booking import free, offers, wants
-from tests.conftest import Clock, NewPerson, Person, World, code_of, invite, make_settings, skill
+from tests.conftest import (
+    API,
+    PASSWORD,
+    Clock,
+    NewPerson,
+    Person,
+    World,
+    code_of,
+    invite,
+    make_settings,
+    skill,
+)
 from tests.guests import (
     CODES,
     count_rows,
@@ -859,3 +870,22 @@ def test_entering_is_fast_with_200_guests(
     print(f"\nWith 200 guests: median {middle * 1000:.0f} ms, 95% within {slow * 1000:.0f} ms")
     assert db.scalar(select(func.count()).select_from(Sandbox)) == 140
     assert slow < 2
+
+
+def test_a_demonstration_server_has_no_real_accounts(app: FastAPI) -> None:
+    """The only production setting that allows guests, so nobody real can be among them."""
+    demo = create_app(
+        make_settings(
+            environment="production",
+            allowed_origins=["https://demo.example"],
+            guests_only=True,
+            guest_mode=True,
+            discovery=True,
+        )
+    )
+    client = TestClient(demo, base_url="https://demo.example")
+    body = {"display_name": "A", "email": "a@example.com", "password": PASSWORD}
+    refused = client.post(API + "/auth/register", json=body)
+    assert (refused.status_code, refused.json()["code"]) == (403, "guests_only")
+    assert client.get(API + "/demo/scenarios").json()["available"] is True
+    demo.state.engine.dispose()

@@ -10,7 +10,7 @@ Every worker follows [the contract](../../frontend/src/contracts.ts), which was 
 | 0 | F0 Frontend foundation | `wp/f0` | `frontend/src` shell and styles | In progress |
 | 1 | WP1 and WP2 Profiles and matching | `wp/matching` | `app/about`, `app/profiles`, `app/discovery`, `app/sessions`, `engine/together.py`, `engine/combine.py`, `benchmark/together` | In progress |
 | 1 | WP4 and WP5 Resources and activity | `wp/learning` | `app/resources`, `app/activity`, `app/events`, `seeds/resources.py` | Merged |
-| 1 | WP6 Guests | `wp/guests` | `app/guests`, `seeds/guests.py`, `seeds/sample.py` | In progress |
+| 1 | WP6 Guests | `wp/guests` | `app/guests`, `seeds/guests.py`, `seeds/sample.py` | Merged |
 | 1 | WP3 Discovery and pairs | `wp/network` | `app/network`, `app/accounts`, `app/deps.py` | Merged |
 | 2 | F1 to F6 Screens | `wp/f*` | One route group each | Waits for F0 |
 | 4 | WP8 and F7 Integration | `peerloom-complete` | Everything | |

@@ -49,8 +49,11 @@ def check_database(engine: Engine, config: Config) -> list[Check]:
         if ready:
             found.append(
                 Check(
-                    ask("SELECT EXISTS (SELECT 1 FROM users WHERE is_sample)") == "False",
-                    "There are no sample accounts",
+                    ask(
+                        "SELECT EXISTS (SELECT 1 FROM users WHERE is_sample AND sandbox_id IS NULL)"
+                    )
+                    == "False",
+                    "There are no shared sample accounts",
                     production_only=True,
                 )
             )
