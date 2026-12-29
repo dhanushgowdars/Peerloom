@@ -100,10 +100,17 @@
 .stage-who.is-many .ui-portrait + .ui-portrait {
   margin-left: -20%;
 }
+/* Letters that cover each other cannot be read. */
+.stage-who.is-many:has(.has-initials) .ui-portrait {
+  width: 34%;
+}
+.stage-who.is-many:has(.has-initials) .ui-portrait + .ui-portrait {
+  margin-left: -1%;
+}
 .stage.is-well-stage {
   min-height: 300px;
 }
-.stage.is-well-stage .stage-who .ui-portrait {
+.stage.is-well-stage .stage-who:not(.is-many) .ui-portrait {
   width: min(80%, 290px);
 }
 .stage .ui-notice {
@@ -269,6 +276,13 @@
   display: grid;
   gap: 14px;
 }
+.choose-end {
+  position: sticky;
+  bottom: -28px;
+  padding: 14px 0 28px;
+  background: var(--paper);
+  border-top: 1.5px solid var(--line);
+}
 
 .instead > li {
   display: grid;
@@ -315,10 +329,10 @@
   }
   .stage-who .ui-portrait,
   .stage-who .ui-portrait.has-initials,
-  .stage.is-well-stage .stage-who .ui-portrait {
+  .stage.is-well-stage .stage-who:not(.is-many) .ui-portrait {
     width: 220px;
   }
-  .stage-who.is-many .ui-portrait {
+  .stage-who.is-many .ui-portrait:not(.has-initials) {
     width: 46%;
   }
   .instead > li {

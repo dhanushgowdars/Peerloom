@@ -160,9 +160,11 @@ function Choose(props: {
             ))}
             {ids.length >= MOST && <p className="soft">Ten is the most for one session.</p>}
             <Refused error={error} />
-            <Button type="submit" busy={busy}>
-              Save {count(ids.length, "resource")}
-            </Button>
+            <div className="choose-end">
+              <Button type="submit" busy={busy}>
+                {ids.length ? `Save ${count(ids.length, "resource")}` : "Save without resources"}
+              </Button>
+            </div>
           </form>
         );
       }}

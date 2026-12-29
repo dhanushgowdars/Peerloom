@@ -161,7 +161,9 @@ export function Seats({ part }: { part: Part }) {
       <p>
         {session.seat_count > taken
           ? `Anyone in this community can take ${session.seat_count - taken === 1 ? "the free seat" : "a free seat"}.`
-          : "With more seats, others in this community can join."}
+          : session.seat_count === 3
+            ? "All three seats are taken."
+            : "With more seats, others in this community can join."}
       </p>
       <Segmented
         label="Number of seats"

@@ -153,7 +153,8 @@ async function fine(page: Page, where: string, sizes = [1366, 390, 360]) {
     await page.evaluate(() =>
       Promise.all(document.getAnimations().map((one) => one.finished.catch(() => {}))),
     );
-    await noSidewaysScrolling(page);
+    // The navigation changes its form a moment after the width.
+    await expect(() => noSidewaysScrolling(page)).toPass({ timeout: 3000 });
     const folder = process.env.PEERLOOM_PICTURES;
     if (folder) await page.screenshot({ path: `${folder}/${where}-${width}.png` });
     const { violations } = await new AxeBuilder({ page }).analyze();
