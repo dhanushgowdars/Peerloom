@@ -1,0 +1,83 @@
+.notifications {
+  display: grid;
+  gap: 14px;
+}
+.notifications > .ui-button {
+  min-height: 44px;
+  justify-self: start;
+  margin: -10px 0 -8px;
+}
+.notifications h3 {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  letter-spacing: 0;
+}
+.notifications li a {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  padding: 11px 10px;
+  margin: 0 -10px;
+  border-radius: var(--r-row);
+  color: inherit;
+  grid-template-columns: 40px minmax(0, 1fr);
+  text-decoration: none;
+}
+.notifications li a:hover {
+  background: var(--well);
+}
+.notifications .is-new a {
+  background: var(--cobalt-wash);
+  margin-bottom: 4px;
+}
+.notifications .is-new:is(.is-please_confirm, .is-request_received, .is-contact_received) a {
+  background: var(--blossom);
+}
+.notifications .is-new a:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.notifications li span {
+  display: grid;
+  gap: 2px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.notifications b {
+  font-weight: 550;
+  grid-column: 1 / -1;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.notifications .is-new b {
+  font-weight: 700;
+}
+.notifications u {
+  font-size: var(--t-s);
+  font-weight: 650;
+  grid-row: 2;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.notifications small {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  grid-column: 2;
+  grid-row: 2;
+}
+.notifications .is-new small {
+  color: var(--ink);
+}
+.notifications-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  background: var(--mint);
+  border-radius: 34%;
+  color: var(--mint-ink);
+  place-items: center;
+}
+.notifications-none {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
