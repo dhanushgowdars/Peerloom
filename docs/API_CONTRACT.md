@@ -158,6 +158,25 @@ complete, and a test compares it with the source.
 | 422 | `invalid_day` | A learning log is for today or yesterday only |
 | 422 | `unknown_resource` | Not on the list of resources. Read the list again. |
 
+### Discovery, contacts, pairs, blocks and reports
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 403 | `discovery_off` | This server does not offer discovery. Hide it. Leaving, blocking and reporting still work. |
+| 403 | `discovery_closed` | Switch your own discovery profile on first |
+| 403 | `account_too_new` | Contacts can be sent a day after joining |
+| 409 | `show_first` | To filter by a field, show your own first. The title names it. |
+| 409 | `already_connected` | There is already a private pair with this person |
+| 409 | `they_asked_first` | This person has asked you. Offer to answer. |
+| 409 | `asked_before` | The same person can be asked again after 90 days |
+| 409 | `not_taking_contacts` | Not possible now. No reason is given, and the interface should not guess one. |
+| 409 | `too_many_contacts` | Five contacts are waiting. Withdraw one, or wait. |
+| 409 | `too_many_pairs` | You have 20 private pairs. End one first. |
+| 409 | `already_closed` | The other person is no longer available. Remove the buttons. |
+
+A person who is hidden, blocked, switched off, in another demonstration or unknown always gives
+the same 404.
+
 ## The committed description
 
 [api/openapi.json](api/openapi.json) is the exact description of every request and answer. A
