@@ -53,10 +53,15 @@ class WantedIn(Input):
 
 
 class RequestIn(WantedIn):
-    """Ask someone to teach you. They must be open to requests for this skill."""
+    """Ask someone to teach you, or to learn a skill together with you.
+
+    A teacher must be open to requests for the skill. To learn together, you must both be
+    learning it with `study_together` on. In a private pair it is enough that you both learn it.
+    """
 
     to: uuid.UUID = Field(description="Their membership")
     message: Text | None = None
+    kind: SessionKind = "teach"
 
 
 class AnotherTimeIn(Input):
@@ -173,7 +178,10 @@ class OpenSessionsOut(Output):
 
 
 class SessionPatch(Input):
-    """Agenda and notes can be changed by anyone taking part. The rest is for the teacher."""
+    """Agenda and notes can be changed by anyone taking part. The rest is for the teacher or host.
+
+    In a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams.
+    """
 
     version: Version
     agenda: LongText | None = None
@@ -206,5 +214,7 @@ class ReflectionIn(Input):
     happened: bool
     note: LongText | None = Field(None, description="Only you can read this")
     new_level: Annotated[int, Field(ge=1, le=3)] | None = Field(
-        None, description="For learners. Self-reported, and never lowers a level."
+        None,
+        description="For learners, and for both people who learn together. Self-reported, and "
+        "never lowers a level.",
     )

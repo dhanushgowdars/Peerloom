@@ -215,6 +215,7 @@ def delete_account(
             if problem.status == 404:  # Their membership ended while this was running.
                 raise Problem(409, "try_again", "Something just changed. Try again.") from problem
             raise
+    sessions.clear_links(db, user.id)
     lifecycle.erase(db, user)
     forget_person(db, user.id)
     _delete_cookie(response, settings, settings.session_cookie)

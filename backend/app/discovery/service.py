@@ -12,22 +12,31 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import clock
+from app.about import service as about
 from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.discovery.models import Recommendation
 from app.errors import Problem, not_found
+from app.network import service as network
 from app.profiles import service as profiles
 from app.profiles.models import Skill
 from app.sessions import asking
 from app.sessions import service as sessions
 from app.sessions.service import Connection
 from engine import RULES
-from engine.graph import Lens, Link, View, WhatIf, around, shortest_path, what_if
+from engine.combine import RULES as COMBINE_RULES
+from engine.combine import Combined, Relationship, combine
+from engine.graph import Lens, Link, LinkKind, View, WhatIf, around, shortest_path, what_if
 from engine.model import Member, Space
 from engine.suggest import Answer, Suggestion, suggest
+from engine.together import RULES as TOGETHER_RULES
+from engine.together import About, Fact
 from engine.week import make_week
 
 KEPT_FOR = timedelta(days=30)
+WEEK = timedelta(days=7)
+ALL_RULES = f"{RULES}+{TOGETHER_RULES}+{COMBINE_RULES}"  # Used when a relationship is chosen
+Shown = tuple[Literal["helper", "together"], Suggestion]
 
 
 @dataclass(frozen=True)
@@ -41,6 +50,7 @@ class Snapshot:
     goals: dict[uuid.UUID, list[str]]  # Active goals of the person asking, by skill
     monday: date
     slots: dict[uuid.UUID, list[tuple[int, int, int, str]]]
+    about: dict[uuid.UUID, About]  # Only filled in when partners are wanted
 
     @property
     def hash(self) -> bytes:
@@ -54,13 +64,77 @@ class Snapshot:
         related = sorted((a, sorted(b)) for a, b in self.space.related.items())
         return hashlib.sha256(repr((people, related)).encode()).digest()
 
+    @property
+    def full_hash(self) -> bytes:
+        """Also covers what is only used for learning together."""
+        facts = [
+            (
+                id_.hex, sorted(a.together), a.study_sessions, sorted(a.languages.items()),
+                sorted(a.interests), a.department, a.institution,
+            )
+            for id_, a in sorted(self.about.items())
+        ]  # fmt: skip
+        return hashlib.sha256(self.hash + repr(facts).encode()).digest()
+
 
 def now() -> datetime:
     return clock.now()
 
 
-def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -> Snapshot:
+def _members_of(session: Session, me: Membership, users: set[uuid.UUID]) -> set[uuid.UUID]:
+    query = select(Membership.id).where(
+        Membership.space_id == me.space_id, Membership.user_id.in_(users)
+    )
+    return set(session.scalars(query)) if users else set()
+
+
+def _read_about(
+    session: Session, me: Membership, stored: profiles.SpaceProfiles, moment: datetime
+) -> dict[uuid.UUID, About]:
+    """What partners need. Nothing is taken from anyone who hides their profile."""
+    users = {
+        member: user
+        for member, user in session.execute(
+            select(Membership.id, Membership.user_id).where(
+                Membership.space_id == me.space_id, Membership.status == "active"
+            )
+        )
+    }
+    facts = about.facts_of(session, users.values(), myself=me.user_id)
+    studying = sessions.study_counts(session, me, moment, moment + WEEK)
+    together: dict[uuid.UUID, set[uuid.UUID]] = {}
+    for member, skill in stored.together:
+        together.setdefault(member, set()).add(skill)
+    if me.space.kind == "pair":  # Both agreed to connect, so what they learn is enough.
+        for member, skill, direction, *_ in stored.member_skills:
+            if direction == "learn":
+                together.setdefault(member, set()).add(skill)
+    found = {}
+    for member, user in users.items():
+        known = facts.get(user, about.Facts())
+        found[member] = About(
+            together=frozenset(together.get(member, ())),
+            study_sessions=studying.get(member, 0),
+            languages=known.languages,
+            interests=frozenset(known.interests),
+            department=known.department,
+            institution=known.institution_id,
+        )
+    return found
+
+
+def take_snapshot(
+    session: Session,
+    me: Membership,
+    *,
+    hide_full: bool = True,
+    everyone: bool = False,
+    partners: bool = False,
+) -> Snapshot:
     """Load the caller's space. Other people's goals are never read.
+
+    People whom the caller blocked, or who blocked them, are left out as if they were not here.
+    `everyone` keeps them, for counts that must not depend on who asks.
 
     The engine leaves out anyone whose next seven days are full. To search further ahead, use
     `hide_full=False`, which keeps them near the end, and check each week separately.
@@ -74,7 +148,9 @@ def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -
         if goal.status == "active":
             goals.setdefault(goal.skill_id, []).append(goal.text)
 
-    people = accounts.active_members(session, me.space_id)
+    apart = set() if everyone else network.hidden_from(session, me.user_id)
+    hidden = _members_of(session, me, apart)
+    people = [p for p in accounts.active_members(session, me.space_id) if p[0] not in hidden]
     ids = {id_ for id_, *_ in people}
     teaches: dict[uuid.UUID, dict[uuid.UUID, int]] = {id_: {} for id_ in ids}
     learns: dict[uuid.UUID, dict[uuid.UUID, tuple[int, int]]] = {id_: {} for id_ in ids}
@@ -94,7 +170,7 @@ def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -
             slots[person].append(tuple(slot))  # type: ignore[arg-type]
 
     # A calendar week would ignore next week's sessions on a Friday, so look seven days ahead.
-    teaching = sessions.teaching_counts(session, me.space_id, moment, moment + timedelta(days=7))
+    teaching = sessions.teaching_counts(session, me, moment, moment + WEEK)
     members = [
         Member(
             id=id_,
@@ -119,6 +195,7 @@ def take_snapshot(session: Session, me: Membership, *, hide_full: bool = True) -
         goals=goals,
         monday=monday,
         slots=slots,
+        about=_read_about(session, me, stored, moment) if partners else {},
     )
 
 
@@ -136,25 +213,59 @@ def get_suggestions(
         raise Problem(422, "unknown_skill", "Choose a skill from this space's list")
     myself = _myself(snapshot, me)
     answer = suggest(snapshot.space, myself, skill_id)
-    _remember(session, me, snapshot.hash, answer.people[:limit])
+    _remember(session, me, snapshot, [("helper", person) for person in answer.people[:limit]])
     return snapshot, myself, answer
 
 
-def _remember(
-    session: Session, me: Membership, input_hash: bytes, shown: tuple[Suggestion, ...]
-) -> None:
-    """Keep the latest suggestion for each person and skill, unless nothing has changed."""
+def get_combined(
+    session: Session,
+    me: Membership,
+    skill_id: uuid.UUID | None,
+    limit: int,
+    relationship: Relationship | Literal["any"],
+) -> tuple[Snapshot, Member, Combined]:
+    """Helpers and partners. `any` starts with the kind that the caller prefers."""
+    snapshot = take_snapshot(session, me, partners=True)
+    if skill_id is not None and skill_id not in snapshot.skills:
+        raise Problem(422, "unknown_skill", "Choose a skill from this space's list")
+    myself = _myself(snapshot, me)
+    answer = combine(
+        snapshot.space,
+        snapshot.about,
+        myself,
+        skill_id,
+        show=None if relationship == "any" else relationship,
+        prefer=me.preferred_relationship,  # type: ignore[arg-type]  # Checked by the database
+        only_shared_language=about.wants_only_shared_language(session, me.user_id),
+    )
+    kinds: dict[str, Literal["helper", "together"]] = {"mentor": "helper", "together": "together"}
+    shown: list[Shown] = [(kinds[i.relationship], i.person) for i in answer.items[:limit]]
+    _remember(session, me, snapshot, shown)
+    return snapshot, myself, answer
+
+
+def _remember(session: Session, me: Membership, snapshot: Snapshot, shown: list[Shown]) -> None:
+    """Keep the latest suggestion for each person, skill and kind, unless nothing has changed.
+
+    A helper is stored as version 1 chose them, wherever they were shown, so that looking at
+    both kinds of list does not rewrite the same row again and again.
+    """
+    versions = {"helper": (RULES, snapshot.hash)}
+    if any(kind == "together" for kind, _ in shown):
+        versions["together"] = (TOGETHER_RULES, snapshot.full_hash)
     r = Recommendation
     session.execute(delete(r).where(r.membership_id == me.id, r.created_at < func.now() - KEPT_FOR))
     known = {
-        (row.suggested_id, row.wanted_skill_id): (row.rule_version, row.input_hash)
+        (row.suggested_id, row.wanted_skill_id, row.kind): (row.rule_version, row.input_hash)
         for row in session.execute(
-            select(r.suggested_id, r.wanted_skill_id, r.rule_version, r.input_hash).where(
+            select(r.suggested_id, r.wanted_skill_id, r.kind, r.rule_version, r.input_hash).where(
                 r.membership_id == me.id
             )
         )
     }
-    new = [s for s in shown if known.get((s.member_id, s.wanted)) != (RULES, input_hash)]
+    new = [
+        (kind, s) for kind, s in shown if known.get((s.member_id, s.wanted, kind)) != versions[kind]
+    ]
     if not new:
         return
     # Holding these rows stops anyone leaving until this is saved, so nothing is written about
@@ -162,7 +273,7 @@ def _remember(
     here = set(
         session.scalars(
             select(Membership.id)
-            .where(Membership.id.in_([me.id, *(s.member_id for s in new)]))
+            .where(Membership.id.in_([me.id, *(s.member_id for _, s in new)]))
             .where(Membership.status == "active")
             .with_for_update(read=True, skip_locked=True)
         )
@@ -174,14 +285,17 @@ def _remember(
             "suggested_id": s.member_id,
             "wanted_skill_id": s.wanted,
             "taught_skill_id": s.taught,
+            "kind": kind,
             "reasons": [
                 {"code": reason.code, **({"levels": reason.levels} if reason.levels else {})}
                 for reason in (*s.reasons, *s.warnings)
+                # What version 1 did not say about a helper is not stored as if it had.
+                if kind == "together" or not isinstance(reason, Fact)
             ],
-            "rule_version": RULES,
-            "input_hash": input_hash,
+            "rule_version": versions[kind][0],
+            "input_hash": versions[kind][1],
         }
-        for s in sorted(new, key=lambda s: (s.member_id, s.wanted))
+        for kind, s in sorted(new, key=lambda pair: (pair[1].member_id, pair[1].wanted, pair[0]))
         if {me.id, s.member_id} <= here
     ]
     if rows:
@@ -229,7 +343,8 @@ def _completed(snapshot: Snapshot, me: Membership, found: set[Connection], limit
     for c in found:
         if c.person_id in people[:limit]:
             teacher, learner = (me.id, c.person_id) if c.i_teach else (c.person_id, me.id)
-            links |= {Link("teaches", teacher, c.skill_id), Link("learned", learner, c.skill_id)}
+            did: LinkKind = "teaches" if c.kind == "teach" else "learned"
+            links |= {Link(did, teacher, c.skill_id), Link("learned", learner, c.skill_id)}
     skills = sorted({link.target for link in links})
     return View(tuple(people[:limit]), len(people), tuple(skills), tuple(sorted(links)))
 

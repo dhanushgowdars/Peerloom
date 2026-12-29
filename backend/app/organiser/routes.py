@@ -38,7 +38,7 @@ class SkillCountsOut(Output):
 @router.get("/gaps")
 def get_gaps(me: GapViewer, db: Db) -> SkillCountsOut:
     """Skills wanted against offered, with the largest shortages first."""
-    snapshot = take_snapshot(db, me)
+    snapshot = take_snapshot(db, me, everyone=True)
     items = [
         SkillCountOut(
             skill_id=c.skill,
