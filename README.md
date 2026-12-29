@@ -4,7 +4,7 @@
 
 ![The first page: people who teach run down, people who want to learn run across, and where they cross someone can help](docs/evidence/phase-5/screenshots/01-landing-desktop.webp)
 
-> **Status:** the backend is complete and verified. The owner did not accept the design in these pictures, and [two new concepts](docs/design/v2/README.md) wait for a choice. The owner's own walkthrough has not been done yet. See the [current status](docs/HANDOFF.md). Everyone in the sample and in these pictures is invented.
+> **Status:** the backend is complete and verified. The owner did not accept the design in these pictures, and chose a [new one](docs/design/v2/README.md) that is not built into the app yet. The owner's own walkthrough has not been done yet. See the [current status](docs/HANDOFF.md). Everyone in the sample and in these pictures is invented.
 
 ## What it does
 

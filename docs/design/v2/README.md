@@ -1,6 +1,6 @@
 # Second design round: reference board and two concepts
 
-The owner rejected "Warp and weft" on 29 December 2026 (D71): basic, dated and not polished enough. This round starts again with a different visual direction. **It stops here for the owner to choose A or B.** The 22 screens in `frontend/src` keep the old look until then.
+The owner rejected "Warp and weft" on 29 December 2026 (D71): basic, dated and not polished enough. This round starts again with a different visual direction. **The owner chose A on 29 December 2026, with the table and the week of B (D74).** The 22 screens in `frontend/src` keep the old look until the [complete scope](../../COMPLETE_SCOPE.md) is approved.
 
 - [Open the concepts](#open-the-concepts)
 - [Reference board](#reference-board)
@@ -174,7 +174,7 @@ There are no scores, percentages, testimonials or user numbers.
 
 ## After the choice
 
-Nothing here starts before the owner chooses.
+The [complete scope](../../COMPLETE_SCOPE.md) now holds the plan. This was the outline before the choice.
 
 1. **Foundation:** move the chosen colours, type and controls into `frontend/src`, and settle how members get a portrait.
 2. **Main loop:** public page, sign-in, home, find people, person, agree a time, request, session.

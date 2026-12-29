@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Built and verified, but **the owner rejected the visual design** on 29 December 2026 (D71). A [second round](../design/v2/README.md) waits for a choice. |
+| Status | Built and verified, but **the owner rejected the visual design** on 29 December 2026 (D71). Concept A of the [second round](../design/v2/README.md) was chosen (D74). |
 | Authorised | 28 December 2026, by the owner in the development session, ahead of the Phase 4 walkthrough |
 | Branch and pull request | `design/peerloom-frontend`, which builds on pull request 5 |
 | Starting commit | `272241b3552246dd0ff257e7c3f7e68f47c2a80f`, the head of pull request 5. All seven of its CI jobs passed. |
@@ -99,7 +99,7 @@ The results above are about behaviour, access and speed. They did not make the d
 - [x] Real products looked at, and a [reference board](../design/v2/README.md#reference-board) written
 - [x] Two different concepts, four working pages each
 - [x] [Critique and corrections](../design/v2/README.md#critique-and-corrections) from pictures at three sizes
-- [ ] The owner chooses a concept
+- [x] The owner chose A, with B's table and week (D74)
 - [ ] The chosen concept is built on all 22 screens, and every criterion is checked again
 
 ## 7. Close-out

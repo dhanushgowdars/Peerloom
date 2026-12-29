@@ -10,7 +10,8 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
 - **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner rejected how it looks (D71). Its behaviour and tests are kept.
-- **Two new design concepts wait for the owner's choice** on `design/peerloom-v2`, which builds on that branch. See the [second round](design/v2/README.md). No other screen is restyled until then (D72).
+- **Concept A is the chosen design** (D74), as four working pages on `design/peerloom-v2`. See the [second round](design/v2/README.md).
+- **A larger product scope is proposed** in the [complete scope](COMPLETE_SCOPE.md), on `plan/complete-scope`. No code, table or rule changes before the owner approves it.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
@@ -36,7 +37,7 @@ Someone can register in a browser and go all the way to a completed session, wit
    git push origin m3-sessions
    ```
 
-5. The owner opens [both concepts](design/v2/README.md#open-the-concepts) and chooses A or B, or asks for changes. The [remaining plan](design/v2/README.md#after-the-choice) starts after that.
+5. The owner reads the [complete scope](COMPLETE_SCOPE.md), answers its [seven questions](COMPLETE_SCOPE.md#18-owner-decisions), and approves it or lists changes. Work then starts with wave 0.
 
 ## Read in this order
 

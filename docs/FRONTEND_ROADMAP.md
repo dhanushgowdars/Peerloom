@@ -1,6 +1,6 @@
 # Frontend roadmap
 
-**Status:** all four stages were built, and the owner rejected the visual design (D71). Stages 5a and 5b are repeated in the [second round](design/v2/README.md), which waits for the owner's choice. Results: [evidence](evidence/phase-5/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
+**Status:** all four stages were built, and the owner rejected the visual design (D71). Stages 5a and 5b are repeated in the [second round](design/v2/README.md), where the owner chose concept A (D74). Results: [evidence](evidence/phase-5/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
 
 The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thread concept, graph behaviour and quality bar, and [Phase 5](PEERLOOM_ROADMAP.md#phase-5-premium-frontend) holds the acceptance criteria. This document sets out how the premium design work is done.
 

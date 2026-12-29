@@ -68,6 +68,7 @@ Decisions D1 to D20 are in the [roadmap](PEERLOOM_ROADMAP.md#2-decision-log) and
 | D71 | 2026-12-29 | "Warp and weft" is rejected, with its serif type, checked swatches and woven strips. This ends D67 and D68. | Approved | The owner looked at it and found it basic and dated. The code stays on `design/peerloom-frontend`, because its behaviour and tests are kept. |
 | D72 | 2026-12-29 | Two new concepts of four pages each are built, and no other screen is restyled until the owner chooses one | Approved | The [second round](design/v2/README.md) has the reference board and the comparison. Passing tests do not count as visual acceptance. |
 | D73 | 2026-12-29 | The concepts may use small, maintained component packages. This replaces that part of D69. Fonts stay bundled. | Provisional | The owner asked for professional components. Each is pinned, has a licence that allows it, and ran no install script. Only the chosen concept's packages stay. |
+| D74 | 2026-12-29 | Concept A, "Portraits", is the visual identity. B's comparison table becomes A's list view, and B's week an extra view for agreeing a time. | Approved | The owner chose it. The wider product scope is a [proposal](COMPLETE_SCOPE.md) and waits for approval. |
 
 ## Template for larger decisions
 
