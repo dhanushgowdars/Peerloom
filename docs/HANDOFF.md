@@ -9,16 +9,24 @@ Start here when resuming work. This page describes the present only. Rewrite it 
 - **Phases 0 to 3 are complete** and merged.
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
-- **Phase 5, the premium design, is built and provisional** (D66), on `design/peerloom-frontend`, on top of pull request 5. The [evidence](evidence/phase-5/README.md) covers all its criteria. The owner rejected how it looks (D71). Its behaviour and tests are kept.
-- **Concept A is the chosen design** (D74). See the [second round](design/v2/README.md).
-- **The [complete scope](COMPLETE_SCOPE.md) is approved** (D75) and being built on `peerloom-complete`. Its backend is merged. The screens are being built on `wp/f1` to `wp/f5`. See the [progress](phases/COMPLETE_SCOPE_PROGRESS.md).
+- **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`, in draft pull request 6.
+- **The [complete scope](COMPLETE_SCOPE.md) is built and tested** on `peerloom-complete`, with concept A for every page (D74, D75). It waits for the owner in a pull request. The [evidence](evidence/complete/README.md) covers all 38 criteria except C38, which is the owner's.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
 
-Someone can register in a browser and go all the way to a completed session, with swaps, open seats, cancellation, replacements, and changing or deleting their account. The interface is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>. The [demonstration](DEMO.md) takes five minutes.
+Everything in the [README](../README.md#what-it-does): from first steps or guest entry, through finding someone in a community or beyond it, to a confirmed session, lessons and progress. The interface is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>. The [demonstration](DEMO.md) takes five minutes.
 
 ## Next action
+
+All of this is for the owner:
+
+- Look at the finished screens, with the [demonstration](DEMO.md), and accept them or list what to change (C38).
+- Confirm or change D85 and D86, on blocks and on what a private pair shows.
+- Decide in which order to merge. `peerloom-complete` contains everything of pull request 5.
+- Decide separately about a public deployment. Nothing is deployed.
+
+Still open from Phase 4:
 
 1. The owner tries the journey for criterion 4.5, using the [walkthrough](OWNER_WALKTHROUGH.md), and lists what was confusing.
 2. Each item is fixed, or listed with a reason, for criterion 4.6. Record both in the evidence.
@@ -37,8 +45,6 @@ Someone can register in a browser and go all the way to a completed session, wit
    git push origin m3-sessions
    ```
 
-5. Continue with the next open package in the [progress record](phases/COMPLETE_SCOPE_PROGRESS.md).
-
 ## Read in this order
 
 1. [Master roadmap](PEERLOOM_ROADMAP.md), for scope, phases and acceptance criteria
@@ -55,7 +61,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Ranking, reasons, benchmark | [Recommendation engine](RECOMMENDATION_ENGINE.md) |
 | Suites and reporting | [Testing strategy](TESTING_STRATEGY.md) |
 | Threats and controls | [Security](SECURITY.md) |
-| Colours, threads, type, motion, words | [Design system](design/brand/README.md) |
+| Colours, type, motion, words | [Design system](design/brand/README.md) |
 | Design stages and toolkit | [Frontend roadmap](FRONTEND_ROADMAP.md) |
 | What each page needs from the API | [From interface to API](FRONTEND_BACKEND_MAP.md) |
 
@@ -71,6 +77,8 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Phase 4 code | `fd4db29`, branch `phase-4-backend-completion` |
 | Phase 5 code | `1617628`, branch `design/peerloom-frontend` |
 | Design concepts | `4038ec1`, branch `design/peerloom-v2` |
+| Complete scope, plan | `48536a4`, branch `plan/complete-scope` |
+| Complete scope, code | branch `peerloom-complete` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know
@@ -84,7 +92,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 - **Adding a refusal code** needs a row in the contract. A test compares them.
 - **Work that adds something to an account** must call `lock_account` first, so that nothing survives a deletion.
 - **Browser tests use the built interface.** Run `npm run build` before them.
-- **Styles come in two parts.** `public.css` loads for everyone, and `workspace.css` after sign-in. Put a rule in the first only if a public page needs it, because it slows the first page (5.7).
+- **Building or changing a page** starts with [the guide](../frontend/BUILDING.md). Look at the pictures afterwards with `tests/gallery.mjs`.
 - **Colours have one meaning each.** See the [design system](design/brand/README.md) before adding one.
 - **Changing a ranking rule** needs a new `RULES` value in `backend/engine/__init__.py`, new benchmark seeds, and a new results folder. Keep the old results. CI fails if the committed results cannot be reproduced.
 - **The checker in `backend/tests/engine/` must never import the engine's functions.** It is a second opinion.
@@ -99,6 +107,6 @@ Someone can register in a browser and go all the way to a completed session, wit
 
 | Item | Needed by |
 | --- | --- |
-| The walkthrough for 4.5 | Before Phase 5. The roadmap says to revise the product if the journey is not useful. |
-| Whether members may still see shared hours before a request is accepted | Before strangers can share a space |
+| The walkthrough for 4.5 | Before a release. The roadmap says to revise the product if the journey is not useful. |
+| C38, D85 and D86 | Before merging the complete scope |
 | Name, licence, hosting and the future of `skill-sync/` | Phase 6 |

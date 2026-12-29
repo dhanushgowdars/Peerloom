@@ -27,7 +27,7 @@ The parts ran at the same time on separate databases. After the last full run, o
 | 5.2 | Passed | All 10 journeys at the three widths. Each measures sideways scrolling whenever a page is opened. |
 | 5.3 | Passed | From painting free time to a completed session, with the list of connections, and only keys. One date is set by script, because the keys of a date field belong to the browser. |
 | 5.4 | Passed | axe finds no serious or critical fault on any page, at five sizes, or in any state of a request or session. It finds only part of all possible faults. |
-| 5.5 | Passed | axe checks the contrast of text. The [threads](../../design/brand/README.md#threads) differ in shape. |
+| 5.5 | Passed | axe checks the contrast of text. The threads differ in shape. |
 | 5.6 | Passed | 95% of 182 frames took under 16.7 ms while a graph of 60 people was moved |
 | 5.7 | Passed | Lighthouse 13.9.1, phone settings, three runs: largest text after 0.9 s each time, and 80 kB of compressed code. It was 3.0 s before the fix below. |
 | 5.8 | Passed | With reduced motion no animation runs, and the text and graph are identical |

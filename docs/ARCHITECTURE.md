@@ -16,6 +16,11 @@ Only the owning module writes to a table. Other modules use its service function
 | `profiles` | `skills`, `skill_links`, `member_skills`, `goals`, `availability` | `accounts`, `events` | 1 |
 | `discovery` | `recommendations` | `accounts`, `profiles`, `sessions` (read), `engine` | 2 |
 | `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`. Also the shared `idempotency_keys`, through `app/idempotency.py`. | `accounts`, `profiles`, `events` | 3 |
+| `about` | `learner_profiles`, `institutions`: languages, studies, ways of learning, portrait | `accounts`, `profiles` | Complete scope |
+| `network` | `discovery_profiles`, `discovery_skills`, `contacts`, `blocks`, `reports` | `accounts`, `profiles`, `about`, `sessions`, `events`, `engine` | Complete scope |
+| `resources` | `resources`, `path_steps`, `resource_marks`, `session_resources` | `profiles`, `sessions` | Complete scope |
+| `activity` | `notifications`, `xp_events`, `learning_log` | Called by `events` in the same transaction | Complete scope |
+| `guests` | `sandboxes`. Makes, resets and deletes private copies. | Every module, as a person would | Complete scope |
 | `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `discovery`, `sessions` | 2 and 3 |
 | `events` | `events` | Nothing | 1 |
 | `engine` | Nothing. Plain data in, plain data out. | Nothing | 2 |

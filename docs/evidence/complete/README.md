@@ -1,0 +1,185 @@
+# Complete scope: evidence
+
+**Code tested:** `a5aea59`, and the last fix below, on 29 December 2026. **Baseline:** the approved plan, `48536a4`.
+**Where:** a cloud computer with Linux and 4 processors, PostgreSQL 16, Python 3.13, Chromium. CI repeats the tests, and its results are on the pull request.
+
+Everyone here is invented. This says nothing about whether real people learn more, or like the design.
+
+**Contents:** [Results](#results) · [Criteria](#acceptance-criteria) · [Speed](#speed) · [Guests](#isolation-of-guests) · [Not tested](#not-tested-and-known-limits) · [Work](#who-did-what) · [Changes to the API and database](#changes-to-the-api-and-database) · [Screens](#screens)
+
+## Results
+
+| Check | Result |
+| --- | --- |
+| Backend tests | 1,645 passed, without the timed tests. They ran in four parts on separate databases, on `e19d9eb`. Afterwards only the order of the guests' drawings changed in the backend, with one more test, and the 102 guest tests passed again. |
+| Speed tests, run alone | 11 passed. See [speed](#speed). |
+| Both frozen benchmarks | Byte for byte the committed results, and still the same ranking |
+| [Benchmark for learning together](../together/README.md) | T1 to T7 passed |
+| Browser tests at 1280 pixels | 79 passed |
+| The ten whole journeys at 768 and 360 pixels | 10 passed at each width |
+| With no network at all | All 99 of these browser tests ran where only this computer could be reached, in 16.5 minutes |
+| [Every page](#screens) at five sizes | 40 pages, 200 pictures. No error, no sideways scrolling, and no serious or critical accessibility fault. |
+| [Lessons](../resources/checked.csv) | All 76 links opened, and their titles matched |
+| Types, format and build | Passed. 87 kB of compressed code for the first page. |
+
+## Acceptance criteria
+
+The criteria are in the [complete scope](../../COMPLETE_SCOPE.md#16-acceptance-criteria).
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| C1 | Passed | Both folders were made again without a difference. `test_without_a_relationship_nothing_new_has_any_effect`. |
+| C2 | Passed, with changes | See [changed tests](#earlier-tests-that-changed) |
+| C3 | Passed | `test_contract.py` compares the Phase 4 description with the present one |
+| C4 | Passed | `test_migrations.py`, and `test_readiness.py` for an upgrade with data |
+| C5 | Passed | `test_permissions.py` fails for a route in neither table |
+| C6 | Passed | Browser: "the first steps, from a code to someone to ask" |
+| C7 | Passed | The 20 cases in `engine/test_together.py` and `test_together.py` |
+| C8 | Passed | T1: 19,390 partners in 1,000 generated spaces |
+| C9 | Passed | T2: 45,065 people checked by a program that does not import the engine |
+| C10 | Passed | T5, for 60 and 120 people. With 30 the gain is smaller. |
+| C11 | Passed | Browser: "learning together, where both can say what they know now". API: `test_it_is_not_a_teaching_session`. |
+| C12 | Passed | `test_the_kinds_of_partner`, and the cases of C7 |
+| C13 | Passed | `test_about.py`. Nothing but the person's own list is read. |
+| C14 | Passed | `test_scopes_hold_only_people_inside_them`, `test_an_empty_scope_offers_a_wider_one` |
+| C15 | Passed | Browser: "two clocks, a refusal, and a server that fails", and "a guest in a private pair, with another clock" |
+| C16 | Passed | `test_discovery_is_off_until_it_is_switched_on` |
+| C17 | Passed | `test_what_a_search_returns_exactly`, `test_a_hidden_field_looks_exactly_like_an_empty_one` |
+| C18 | Passed | `test_network_races.py` |
+| C19 | Passed | `test_separation.py`, `test_a_pair_is_closed_to_everyone_else` |
+| C20 | Passed | `test_network.py`, `test_limits_are_shared_by_two_server_processes` |
+| C21 | Passed | `test_permissions.py`, `test_separate_names.py`. An independent review found eight faults here, all fixed in `8597685`. |
+| C22 | Passed | `test_a_production_server_refuses_discovery`, `test_readiness.py` |
+| C23 | Passed for links | Titles, publishers and dates are checked. Nobody watched the videos. |
+| C24 | Passed | `test_links_in_a_pair_lead_only_to_known_services`, and the browser tests for sessions. Communities accept any https address (a rule from Phase 3). |
+| C25 | Passed | [Below](#isolation-of-guests) |
+| C26 | Passed | With 200 guests: 372 ms for 95 of 100, and 282 ms for half of them. `test_reset_makes_the_same_copy_again`, `test_nothing_is_left_of_expired_copies`, `test_places_run_out`. |
+| C27 | Passed | `test_guest_scenarios.py`, every week of a year |
+| C28 | Passed by the test | `demo.spec.ts` sends a request within a minute, without typing. No first-time visitor has tried it. |
+| C29 | Passed | `test_simultaneous_confirmations_give_xp_once_and_keep_the_limits` |
+| C30 | Passed | `test_streaks_across_clock_changes_and_midnight`, `test_moving_time_zone_does_not_change_the_past` |
+| C31 | Passed | `test_the_board_needs_five_who_joined_and_shares_places` |
+| C32 | Passed | `test_deleting_an_account_removes_everything`, `test_deleting_an_account_leaves_nothing_in_discovery` |
+| C33 | Passed | The [pictures](#screens): the script fails on sideways scrolling |
+| C34 | Passed, in part by sample | axe on every page at the five sizes. By keyboard: entering, first steps, choosing someone, asking, a whole session, progress. Other pages were not walked by keyboard. |
+| C35 | Passed | "With no network at all", above |
+| C36 | Passed | Lighthouse 13.9.1 with phone settings, three runs: 0.9 s each time. 87 kB of compressed script. |
+| C37 | Passed, with a small margin | See [speed](#speed) |
+| C38 | **Open** | Only the owner can decide |
+
+The Phase 4 criteria 4.5 and 4.6 are also open. The owner has not done the [walkthrough](../../OWNER_WALKTHROUGH.md).
+
+### Found late, by looking
+
+All tests passed while the guest page showed the same face for all six situations. A change to the drawings an hour earlier had caused it. It is fixed, a test now covers it, and the pictures were taken again.
+
+### Earlier tests that changed
+
+No earlier test was skipped or removed. These changed because an approved decision changed what is right:
+
+- Counts of tables, routes and permissions, for the new ones.
+- One count of unread notices: answering a request now marks its own notice as read.
+- The browser journeys follow the new words and buttons. They still check the same facts. Doing this found two that the new screens had left out, about the 14 days to answer, and both were added.
+
+## Speed
+
+PostgreSQL 16 and the tests on the same four processors, with nothing else running.
+
+| What | Half under | 95 of 100 under | Limit |
+| --- | --- | --- | --- |
+| Suggestions, 500 members | 51 ms | 155 ms | 300 ms |
+| Suggestions with every kind of partner, 500 members | 94 ms | 231 ms | 300 ms |
+| Learning together, 500 members | 86 ms | 212 ms | 300 ms |
+| Discovery, 50,000 people | 170 ms | 225 ms | 300 ms |
+| Entering as a guest, 200 guests present | 282 ms | 372 ms | 2,000 ms |
+
+One earlier run of the second row **failed with 342 ms**, while Lighthouse was running on the same machine. Alone it took 185, 200 and 231 ms. A slower or busier server can pass the limit.
+
+## Isolation of guests
+
+`test_nobody_reaches_a_guest_through_any_route` lets another guest and a real person read every address of the API, in the guest's space and in their own, with the identifiers of everything in one guest's copy. With all of them (`PEERLOOM_ALL_IDS=1`) that was **18,978 reads with 629 identifiers. Not one answer contained anything from the copy.** CI tries up to 12 identifiers of each kind.
+
+Other tests show that guests see no real people, a real person cannot join a copy, the shared sample stays the same, and nothing is left after a copy ends.
+
+## Not tested, and known limits
+
+- Not tested: a screen reader, Firefox, Safari, a real phone, Windows, a public server, and use by real people.
+- Discovery between real strangers is refused by a production server, until email is confirmed, someone handles reports, and there is advice on younger users (D84).
+- An entry in the learning log can be replaced today and yesterday, but not deleted alone. Deleting the account deletes it.
+- Someone who cancels cannot give a reason. There is a private note after a session, but no rating.
+- A helper cannot offer help first. The person who wants to learn asks.
+- The new privacy preview comes after the form on phones.
+- The languages of lessons were judged from titles. The 65 institutions are a starting list that was not checked online, and people can add theirs.
+- D85 and D86, on blocks and on what a private pair shows, came from the independent review and are provisional until the owner confirms them.
+
+## Who did what
+
+The coordinator owned the tables, migrations, API description, contracts and every merge. The others worked at the same time in their own worktrees, and no two had the same files.
+
+| Worker | Branch | Did | Merged as |
+| --- | --- | --- | --- |
+| Coordinator | `peerloom-complete` | Contract and tables, merges, fixes after review, demonstration test, documents | |
+| Matching | `wp/matching` | Profiles, languages, learning together and its benchmark | `9c608bd` |
+| Learning | `wp/learning` | Lessons, paths, points, streaks, notifications | `b51a8b3` |
+| Guests | `wp/guests` | Private copies, six situations, reset and ending | `28ff237` |
+| Network | `wp/network` | Discovery, contacts, pairs, blocks, reports | `933a805` |
+| F0 | `wp/f0` | Foundation, parts and shell | `9f5e2ee` |
+| F1 | `wp/f1` | First page, guest entry, sign-in, settings | `2b6405e` |
+| F2 | `wp/f2` | First steps, profile, community | `e382fb9` |
+| F3 | `wp/f3` | Discover, person, connections | `bcc1e78` |
+| F4 | `wp/f4` | Agreeing a time, sessions | `af1afe1` |
+| F5 | `wp/f5` | Home, progress, lessons, notifications | `50632f5` |
+| F7 | `wp/f7` | Journeys and quality checks for the new screens | `12b3c0f` |
+| Reviewer | none | Read the merged backend for ways to break its promises | Fixed in `8597685` |
+
+## Changes to the API and database
+
+- **API:** 103 operations instead of 66. Every earlier one still works as described. See the [contract](../../API_CONTRACT.md#change-history) and the [exact description](../../api/openapi.json).
+- **Database:** migrations `0005` to `0013`. See the [database design](../../DATABASE_DESIGN.md).
+
+## Screens
+
+Taken by [the script](../../../frontend/tests/gallery.mjs) from the built version. It also looked at each page at 1534 × 729, 1366 × 768 and 360 × 800.
+
+| Page | 1440 × 900 | 390 × 844 |
+| --- | --- | --- |
+| First page | ![First page, on a computer](screenshots/landing-1440x900.webp) | ![First page, on a phone](screenshots/landing-390x844.webp) |
+| Guest entry | ![Guest entry, on a computer](screenshots/guest-entry-1440x900.webp) | ![Guest entry, on a phone](screenshots/guest-entry-390x844.webp) |
+| How it works | ![How it works, on a computer](screenshots/how-it-works-1440x900.webp) | ![How it works, on a phone](screenshots/how-it-works-390x844.webp) |
+| Sign in | ![Sign in, on a computer](screenshots/sign-in-1440x900.webp) | ![Sign in, on a phone](screenshots/sign-in-390x844.webp) |
+| Create an account | ![Create an account, on a computer](screenshots/register-1440x900.webp) | ![Create an account, on a phone](screenshots/register-390x844.webp) |
+| First steps: community | ![First steps: community, on a computer](screenshots/welcome-community-1440x900.webp) | ![First steps: community, on a phone](screenshots/welcome-community-390x844.webp) |
+| First steps: learn | ![First steps: learn, on a computer](screenshots/welcome-learn-1440x900.webp) | ![First steps: learn, on a phone](screenshots/welcome-learn-390x844.webp) |
+| First steps: free time | ![First steps: free time, on a computer](screenshots/welcome-time-1440x900.webp) | ![First steps: free time, on a phone](screenshots/welcome-time-390x844.webp) |
+| First steps: languages | ![First steps: languages, on a computer](screenshots/welcome-languages-1440x900.webp) | ![First steps: languages, on a phone](screenshots/welcome-languages-390x844.webp) |
+| First steps: how you learn | ![First steps: how you learn, on a computer](screenshots/welcome-how-1440x900.webp) | ![First steps: how you learn, on a phone](screenshots/welcome-how-390x844.webp) |
+| First steps: studies | ![First steps: studies, on a computer](screenshots/welcome-studies-1440x900.webp) | ![First steps: studies, on a phone](screenshots/welcome-studies-390x844.webp) |
+| First steps: teach | ![First steps: teach, on a computer](screenshots/welcome-teach-1440x900.webp) | ![First steps: teach, on a phone](screenshots/welcome-teach-390x844.webp) |
+| First steps: portrait | ![First steps: portrait, on a computer](screenshots/welcome-portrait-1440x900.webp) | ![First steps: portrait, on a phone](screenshots/welcome-portrait-390x844.webp) |
+| Home | ![Home, on a computer](screenshots/home-1440x900.webp) | ![Home, on a phone](screenshots/home-390x844.webp) |
+| Discover | ![Discover, on a computer](screenshots/discover-1440x900.webp) | ![Discover, on a phone](screenshots/discover-390x844.webp) |
+| Discover, as a table | ![Discover, as a table, on a computer](screenshots/discover-table-1440x900.webp) | ![Discover, as a table, on a phone](screenshots/discover-table-390x844.webp) |
+| Discover, a swap | ![Discover, a swap, on a computer](screenshots/discover-swap-1440x900.webp) | ![Discover, a swap, on a phone](screenshots/discover-swap-390x844.webp) |
+| Beyond the community | ![Beyond the community, on a computer](screenshots/discover-beyond-1440x900.webp) | ![Beyond the community, on a phone](screenshots/discover-beyond-390x844.webp) |
+| A person | ![A person, on a computer](screenshots/person-1440x900.webp) | ![A person, on a phone](screenshots/person-390x844.webp) |
+| Connections | ![Connections, on a computer](screenshots/connections-1440x900.webp) | ![Connections, on a phone](screenshots/connections-390x844.webp) |
+| Agree a time | ![Agree a time, on a computer](screenshots/ask-teacher-1440x900.webp) | ![Agree a time, on a phone](screenshots/ask-teacher-390x844.webp) |
+| Agree a time to learn together | ![Agree a time to learn together, on a computer](screenshots/ask-together-1440x900.webp) | ![Agree a time to learn together, on a phone](screenshots/ask-together-390x844.webp) |
+| Sessions | ![Sessions, on a computer](screenshots/sessions-1440x900.webp) | ![Sessions, on a phone](screenshots/sessions-390x844.webp) |
+| Sessions, as a week | ![Sessions, as a week, on a computer](screenshots/sessions-week-1440x900.webp) | ![Sessions, as a week, on a phone](screenshots/sessions-week-390x844.webp) |
+| Requests | ![Requests, on a computer](screenshots/sessions-requests-1440x900.webp) | ![Requests, on a phone](screenshots/sessions-requests-390x844.webp) |
+| A session that is agreed | ![A session that is agreed, on a computer](screenshots/session-agreed-1440x900.webp) | ![A session that is agreed, on a phone](screenshots/session-agreed-390x844.webp) |
+| A session to confirm | ![A session to confirm, on a computer](screenshots/session-confirm-1440x900.webp) | ![A session to confirm, on a phone](screenshots/session-confirm-390x844.webp) |
+| A session that took place | ![A session that took place, on a computer](screenshots/session-done-1440x900.webp) | ![A session that took place, on a phone](screenshots/session-done-390x844.webp) |
+| Progress | ![Progress, on a computer](screenshots/progress-1440x900.webp) | ![Progress, on a phone](screenshots/progress-390x844.webp) |
+| Lessons and paths | ![Lessons and paths, on a computer](screenshots/resources-1440x900.webp) | ![Lessons and paths, on a phone](screenshots/resources-390x844.webp) |
+| Profile | ![Profile, on a computer](screenshots/profile-1440x900.webp) | ![Profile, on a phone](screenshots/profile-390x844.webp) |
+| Community | ![Community, on a computer](screenshots/community-1440x900.webp) | ![Community, on a phone](screenshots/community-390x844.webp) |
+| Skills wanted and offered | ![Skills wanted and offered, on a computer](screenshots/community-skills-1440x900.webp) | ![Skills wanted and offered, on a phone](screenshots/community-skills-390x844.webp) |
+| Invites | ![Invites, on a computer](screenshots/community-invites-1440x900.webp) | ![Invites, on a phone](screenshots/community-invites-390x844.webp) |
+| Settings of a community | ![Settings of a community, on a computer](screenshots/community-settings-1440x900.webp) | ![Settings of a community, on a phone](screenshots/community-settings-390x844.webp) |
+| Your communities | ![Your communities, on a computer](screenshots/communities-1440x900.webp) | ![Your communities, on a phone](screenshots/communities-390x844.webp) |
+| A guest's visit | ![A guest's visit, on a computer](screenshots/settings-1440x900.webp) | ![A guest's visit, on a phone](screenshots/settings-390x844.webp) |
+| Privacy and discovery | ![Privacy and discovery, on a computer](screenshots/settings-privacy-1440x900.webp) | ![Privacy and discovery, on a phone](screenshots/settings-privacy-390x844.webp) |
+| Delete account | ![Delete account, on a computer](screenshots/settings-delete-1440x900.webp) | ![Delete account, on a phone](screenshots/settings-delete-390x844.webp) |
+| An address for people who are signed in | ![An address for people who are signed in, on a computer](screenshots/missing-1440x900.webp) | ![An address for people who are signed in, on a phone](screenshots/missing-390x844.webp) |

@@ -1,6 +1,6 @@
 # Complete scope: roadmap amendment
 
-**Status: approved by the owner on 29 December 2026** (D75 to D84), and being built on `peerloom-complete`. This page is the plan of record for the work packages. Public deployment is not approved.
+**Status: approved by the owner on 29 December 2026** (D75 to D84), and built on `peerloom-complete`. The [evidence](evidence/complete/README.md) shows how each criterion was met. This page is the plan of record for the work packages. Public deployment is not approved.
 
 Sections 1 to 4 are **verified facts**. Sections 5 to 18 were the proposal, and are now the approved scope. File and line references are in the five [review reports](evidence/scope-review/README.md). Where a report and this page differ, this page is the later decision.
 

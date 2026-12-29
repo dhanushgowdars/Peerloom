@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** the suites for Phases 1 to 4 and CI exist. Later suites are design. **Update when:** a suite, command or CI job is added.
+**Status:** every suite below exists and runs in CI. **Update when:** a suite, command or CI job is added.
 
 The [roadmap](PEERLOOM_ROADMAP.md#9-testing-strategy) holds the test layers and rules. This document maps criteria to suites and explains how difficult tests are written and reported.
 
@@ -47,6 +47,14 @@ Run from `backend/`, after the set-up in its [README](../backend/README.md).
 | Sessions nobody settles, levels, and what is waiting | `test_settling.py` | `uv run pytest tests/test_settling.py` |
 | Attacks, privacy, the API description and refusal codes | `test_security.py` | `uv run pytest tests/test_security.py` |
 | Deployment check, and an upgrade with data | `test_readiness.py` | `uv run pytest tests/test_readiness.py` |
+| Languages, studies and ways of learning | `test_about.py` | `uv run pytest tests/test_about.py` |
+| Learning together, through the API | `test_together.py` | `uv run pytest tests/test_together.py` |
+| Discovery, contacts, pairs, blocks and reports, also at the same moment | `test_network.py`, `test_network_races.py` | `uv run pytest tests/test_network.py tests/test_network_races.py` |
+| Speed with 50,000 people | `test_network_speed.py` | `uv run pytest tests/test_network_speed.py` |
+| Lessons, points, streaks, boards, notifications | `test_resources.py`, `test_activity.py` | `uv run pytest tests/test_resources.py tests/test_activity.py` |
+| Guests: isolation, reset, ending, speed, and every situation for a year | `test_guests.py`, `test_guest_scenarios.py` | `uv run pytest tests/test_guests.py tests/test_guest_scenarios.py` |
+| Database rules for pairs and guests, and who is behind a public name | `test_separation.py`, `test_separate_names.py` | `uv run pytest tests/test_separation.py tests/test_separate_names.py` |
+| Every page at five sizes, with pictures to look at | `frontend/tests/gallery.mjs` | See the [interface instructions](../frontend/README.md#look-at-it) |
 | `browser` | `frontend/tests/` | See the [interface instructions](../frontend/README.md) |
 | Simultaneous requests | `test_concurrency.py` | `uv run pytest tests/test_concurrency.py` |
 
@@ -61,6 +69,8 @@ Tests use quick password hashing, except for one that checks the real strength.
 **Swap failure.** A fault is forced after each write inside the transaction, and at the commit: first an error, then a lost connection. The test then compares every stored row with those before.
 
 **Workload.** The benchmark's invented week is played through the API, and must give the choices already published. This proves that the product is connected, not that spreading requests helps anyone.
+
+**Guests.** Two guests and a real person try every route with every identifier of the others. `PEERLOOM_ALL_IDS=1` tries all of them, and without it a sample.
 
 **No network.** The browser tests run where only this computer can be reached. A script first proves that the network is gone. The server and the browser are both inside.
 

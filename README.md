@@ -75,9 +75,9 @@ flowchart LR
 
 | What | How much |
 | --- | --- |
-| Rules, permissions, isolation of guests, things that happen at the same moment, deletion, security | @BACKEND@ backend tests on a real PostgreSQL |
-| Whole journeys in a browser, with no network, at 360, 768 and 1280 pixels | @JOURNEYS@ |
-| Every page at five sizes: accessibility, sideways scrolling, errors | @GALLERY@ |
+| Rules, permissions, isolation of guests, things that happen at the same moment, deletion, security | 1,657 backend tests on a real PostgreSQL |
+| Whole journeys in a browser, with no network, at 360, 768 and 1280 pixels | 99 browser tests, with 10 whole journeys at all three widths |
+| Every page at five sizes: accessibility, sideways scrolling, errors | A script that also takes the pictures |
 
 [The latest results](docs/evidence/complete/README.md) list what was not tested as well.
 
