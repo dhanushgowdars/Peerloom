@@ -84,7 +84,7 @@ export default function Communities() {
   const code = key.startsWith("join/") ? (arg ?? undefined) : undefined;
   const all = pairs.data?.items ?? [];
   const mine = spaces.data?.items;
-  const none = mine?.length === 0;
+  const none = mine?.length === 0 && all.length === 0;
   // The accounts of the sample may only use the sample, so they get no forms that would be refused.
   const own = !guest && !user.is_sample;
   return (

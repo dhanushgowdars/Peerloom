@@ -106,7 +106,7 @@
   display: grid;
   gap: 20px 24px;
   margin-top: 18px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
 }
 .communities-pairs a {
   display: flex;
