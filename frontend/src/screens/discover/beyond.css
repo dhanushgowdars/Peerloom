@@ -1,0 +1,64 @@
+.discover-closed {
+  display: grid;
+  gap: 32px clamp(28px, 5vw, 88px);
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--cobalt);
+  border-radius: var(--r-panel);
+  color: #fff;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+.discover-closed :focus-visible {
+  outline-color: var(--butter);
+}
+.discover-closed > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  justify-items: start;
+}
+.discover-closed h2 {
+  font-size: var(--t-show);
+}
+.discover-closed > div:first-child p {
+  max-width: 40ch;
+  font-size: var(--t-l);
+}
+.discover-closed .discover-closed-note {
+  color: #e3e8ff;
+  font-size: var(--t-s);
+}
+.discover-closed-lists {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+}
+.discover-closed h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #fff;
+}
+.discover-closed h3 .icon {
+  color: var(--butter);
+}
+.discover-closed li {
+  padding: 9px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.32);
+  line-height: 1.4;
+}
+.discover-closed li:last-child {
+  border-bottom: 0;
+}
+.discover-state {
+  font-weight: 650;
+}
+.discover-pages {
+  display: flex;
+  gap: 8px;
+}
+@media (width < 960px) {
+  .discover-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

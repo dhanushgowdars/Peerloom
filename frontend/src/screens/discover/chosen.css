@@ -1,0 +1,132 @@
+.discover-field {
+  display: grid;
+  overflow: hidden;
+  gap: 18px;
+  padding: clamp(20px, 2vw, 30px) clamp(20px, 2vw, 30px) 0;
+  background: var(--cobalt);
+  border-radius: var(--r-panel);
+  color: #fff;
+}
+.discover-field :focus-visible {
+  outline-color: var(--butter);
+}
+.discover-field-text {
+  display: grid;
+  gap: 12px;
+}
+.discover-field h2 {
+  font-size: clamp(1.625rem, 1.2rem + 1.05vw, 2.125rem);
+}
+.discover-lines-of {
+  display: grid;
+  gap: 8px;
+  color: #e8ecff;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.discover-lines-of p {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 20px 1fr;
+}
+.discover-lines-of .icon {
+  margin-top: 1px;
+  color: var(--butter);
+}
+.discover-field-act {
+  display: grid;
+  gap: 8px;
+}
+.discover-field-act > .discover-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.discover-side :is(a, button).ui-button.is-text {
+  color: #fff;
+}
+.discover-duo {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.discover-duo .ui-portrait.is-bare.has-initials {
+  width: 86%;
+  margin: 10px auto 0;
+  aspect-ratio: 1 / 1.02;
+}
+.discover-duo-lines {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 26px;
+  margin: 0 -10px;
+  align-self: center;
+}
+.discover-duo-lines p {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 36px;
+  place-items: center;
+}
+.discover-duo-lines p::before {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  left: 2px;
+  border-top: 3px solid #fff;
+  content: "";
+  translate: 0 -50%;
+}
+.discover-duo-lines p:not(.is-both)::after {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 3px 3px 0 0;
+  content: "";
+  rotate: 45deg;
+  translate: 0 -50%;
+}
+.discover-duo-lines .is-out::before {
+  border-color: var(--ink);
+}
+.discover-duo-lines p.is-out::after {
+  right: auto;
+  left: 2px;
+  border-color: var(--ink);
+  rotate: 225deg;
+}
+.discover-duo-lines .is-both::before {
+  border-top-style: dashed;
+}
+.discover-duo-lines b {
+  position: relative;
+  display: inline-flex;
+  max-width: calc(100% - 38px);
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: #fff;
+  border-radius: var(--r-tag);
+  color: var(--cobalt-deep);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.discover-duo-lines .is-out b {
+  background: var(--ink);
+  color: #fff;
+}
+.discover-duo-lines .is-both b {
+  background: var(--mint);
+  color: var(--ink);
+}
+.discover-why {
+  display: grid;
+  gap: 16px;
+  padding: 24px 4px 0;
+}
