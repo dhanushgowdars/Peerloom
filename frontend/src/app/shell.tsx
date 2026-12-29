@@ -3,7 +3,7 @@
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import type { GuestEntered, Notice } from "../contracts";
 import { useAction } from "../lib/action";
-import { post } from "../lib/api";
+import { get, post } from "../lib/api";
 import { useData } from "../lib/data";
 import type { SignedIn } from "../types";
 import {
@@ -295,7 +295,8 @@ function SampleLine() {
             onClick={() =>
               void run(async () => {
                 const answer = await post<GuestEntered>("/demo/reset");
-                enter(answer as unknown as SignedIn, linksFor(answer.space_id).home);
+                // Read again, because the answer does not say that this is a guest.
+                enter(await get<SignedIn>("/me"), linksFor(answer.space_id).home);
                 say("The demo is as it was at the start.");
               })
             }

@@ -32,12 +32,16 @@
     font-size: var(--t-s);
     line-height: 1.4;
   }
+  .is-cobalt .ui-hint {
+    color: inherit;
+  }
   .ui-input {
     display: block;
     width: 100%;
     min-height: 50px;
     padding: 11px 15px;
     background: var(--paper);
+    color: var(--ink);
     border: 1.5px solid var(--edge);
     border-radius: var(--r-control);
     font-weight: 500;

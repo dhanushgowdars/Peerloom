@@ -30,7 +30,8 @@ export type Space = {
 export type Member = Ref & { role: Role };
 export type Direction = "teach" | "learn";
 export type HeldSkill = {
-  skill: SkillRef & { area: string };
+  /** `shared` is false for a skill that only this community has. */
+  skill: SkillRef & { area: string; shared?: boolean };
   direction: Direction;
   level: number;
   target_level: number | null;

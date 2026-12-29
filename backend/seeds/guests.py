@@ -39,6 +39,12 @@ PARTS = (("morning", 6, 12), ("afternoon", 12, 17), ("evening", 17, 22), ("night
 # --- People who are not in the club -----------------------------------------------------
 
 
+ON_THE_FIRST_PAGE = {
+    "Asha": 1, "Ben": 2, "Chen": 3, "Olu": 5, "Dina": 9, "Lina": 10, "Kai": 12,
+    "Yara": 13, "Yusuf": 15, "Lukas": 16, "Sara": 17, "Noah": 24,
+}  # fmt: skip
+
+
 @dataclass(frozen=True)
 class Stranger:
     name: str
@@ -467,7 +473,8 @@ class Copy:
         """By number only. One in four shows initials, and nobody named looks like the guest."""
         if number % 4 == 0 and name not in partners():
             return None
-        drawing = number * 7
+        # The first page shows these people too: frontend/src/screens/landing/people.ts
+        drawing = ON_THE_FIRST_PAGE.get(name, number * 7 + 1) - 1
         if f"peeps-{drawing % 24 + 1:02}" == self.guest.portrait:
             drawing += 1
         return f"peeps-{drawing % 24 + 1:02}"
