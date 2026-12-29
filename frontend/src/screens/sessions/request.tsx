@@ -50,7 +50,8 @@ export function Asked({ halves, big }: { halves: Request[]; big?: boolean }) {
   const Title = big ? "h2" : "h3";
   return (
     <article className={big ? "asked is-big" : "asked"}>
-      <a href={links.person(other.id)} className="asked-who" aria-label={other.display_name}>
+      <a href={links.person(other.id)} className="asked-who">
+        <span className="unseen">{other.display_name}</span>
         <Portrait of={other} size="fill" shape={big ? "bare" : "soft"} />
       </a>
       <div className="asked-words">

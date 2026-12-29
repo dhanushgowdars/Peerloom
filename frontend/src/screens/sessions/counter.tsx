@@ -24,7 +24,7 @@ export function Counter(props: {
       size="l"
       open={props.open}
       onClose={props.onClose}
-      title={`Suggest another time to ${name}`}
+      title="Suggest another time"
     >
       {props.open && <Inside {...props} name={name} />}
     </Dialog>
