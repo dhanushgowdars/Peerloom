@@ -1,0 +1,86 @@
+.discover-nobody {
+  display: grid;
+  align-items: end;
+  gap: 32px clamp(24px, 5vw, 80px);
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--butter);
+  border-radius: var(--r-panel);
+}
+.discover-nobody.is-start {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.discover-nobody > div {
+  display: grid;
+  max-width: 760px;
+  gap: 14px;
+  justify-items: start;
+}
+.discover-nobody h2 {
+  font-size: var(--t-show);
+}
+.discover-nobody p {
+  font-size: var(--t-l);
+}
+.discover-nobody .discover-small {
+  font-size: var(--t-s);
+}
+.discover-nobody aside {
+  display: grid;
+  max-width: 300px;
+  gap: 14px;
+  justify-items: start;
+}
+.discover-nobody .ui-crowd > :is(.ui-portrait, .ui-crowd-more) {
+  box-shadow: 0 0 0 3px var(--butter);
+}
+.discover-nobody-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.discover-paths {
+  display: grid;
+  width: 100%;
+  border-top: 2px solid var(--ink);
+}
+.discover-paths li {
+  border-bottom: 2px solid var(--ink);
+}
+.discover-paths button {
+  display: grid;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: 2px 18px;
+  padding: 8px 4px;
+  background: none;
+  border: 0;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.discover-paths b {
+  font-size: var(--t-xl);
+  letter-spacing: -0.02em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .discover-paths button:hover b {
+    text-decoration: underline;
+  }
+}
+@media (width < 960px) {
+  .discover-nobody.is-start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 480px) {
+  .discover-paths button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .discover-paths button span {
+    grid-row: 2;
+  }
+  .discover-paths .icon {
+    grid-row: span 2;
+  }
+}

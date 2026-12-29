@@ -1,0 +1,89 @@
+@layer ui {
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    background: var(--well);
+    border-radius: var(--r-mark);
+    color: var(--ink);
+    font-size: var(--t-s);
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .ui-badge.is-open {
+    background: var(--paper);
+    outline: 1.5px dashed var(--ink-2);
+    outline-offset: -1.5px;
+  }
+  .ui-badge.is-ink {
+    background: var(--ink);
+    color: #fff;
+  }
+  .ui-badge.is-cobalt {
+    background: var(--cobalt-tint);
+    color: var(--cobalt-deep);
+  }
+  .ui-badge.is-butter {
+    background: var(--butter);
+  }
+  .ui-badge.is-blossom {
+    background: var(--blossom);
+  }
+  .ui-badge.is-mint {
+    background: var(--mint);
+    color: var(--mint-ink);
+  }
+  .ui-badge.is-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .ui-skill {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    background: var(--well);
+    border-radius: var(--r-tag);
+    font-weight: 650;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  .ui-skill.is-learn {
+    background: var(--cobalt);
+    color: #fff;
+  }
+  .ui-skill.is-teach {
+    background: var(--ink);
+    color: #fff;
+  }
+  .ui-skill.is-both {
+    background: var(--mint);
+  }
+  .ui-skill button {
+    display: grid;
+    width: 36px;
+    height: 34px;
+    padding: 0;
+    margin: -5px -12px -5px -4px;
+    background: none;
+    border: 0;
+    border-radius: var(--r-tag);
+    color: inherit;
+    place-items: center;
+  }
+  .ui-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.ui-skill:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+  }
+}

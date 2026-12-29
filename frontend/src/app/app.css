@@ -1,0 +1,21 @@
+/* The width of every page, with or without the navigation around it. */
+.app-page {
+  max-width: var(--page);
+  min-height: 70vh;
+  padding: 36px var(--gutter) 110px;
+  margin: 0 auto;
+}
+.app-alone {
+  max-width: var(--page);
+  padding: 72px var(--gutter);
+  margin: 0 auto;
+}
+@media (width < 720px) {
+  .app-page {
+    padding-top: 12px;
+    padding-bottom: calc(var(--dock) + 28px);
+  }
+  .app-alone {
+    padding-top: 40px;
+  }
+}

@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -32,7 +32,12 @@ Reader = Annotated[Membership, Depends(require(Action.READ_PRIVATE))]
 
 
 def _person(member: Membership) -> PersonRef:
-    return PersonRef(id=member.id, display_name=member.user.display_name)
+    return PersonRef(id=member.id, display_name=member.name, portrait=member.user.portrait)
+
+
+def _named(id_: uuid.UUID, names: dict[uuid.UUID, tuple[str, str | None]]) -> PersonRef:
+    name, portrait = names[id_]
+    return PersonRef(id=id_, display_name=name, portrait=portrait)
 
 
 def _requests(db: Session, rows: list[SessionRequest]) -> list[s.RequestOut]:
@@ -41,14 +46,15 @@ def _requests(db: Session, rows: list[SessionRequest]) -> list[s.RequestOut]:
     return [
         s.RequestOut(
             id=r.id,
-            sender=PersonRef(id=r.sender_id, display_name=names[r.sender_id]),
-            recipient=PersonRef(id=r.recipient_id, display_name=names[r.recipient_id]),
+            sender=_named(r.sender_id, names),
+            recipient=_named(r.recipient_id, names),
             teacher_id=r.teacher_id,
             skill=SkillRef.model_validate(r.skill),
             starts_at=r.starts_at,
             ends_at=r.ends_at,
             expires_at=r.expires_at,
             message=r.message,
+            kind=r.kind,
             status=asking.status_now(r),
             previous_id=r.previous_id,
             swap_id=swaps[r.id].id if r.id in swaps else None,
@@ -97,10 +103,11 @@ def _sessions(db: Session, me: Membership, rows: list[LearningSession]) -> list[
                     for seat in row.seats
                     if seat.status == ("released" if row.status == "cancelled" else "active")
                 ],
-                i_teach=row.teacher_id == me.id,
+                i_teach=row.teacher_id == me.id and row.kind == "teach",
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
+                kind=row.kind,
                 status=service.status_now(row),
                 version=row.version,
                 agenda=row.agenda,
@@ -173,10 +180,15 @@ def list_requests(
 def send_request(
     body: s.RequestIn, me: Asker, db: Db, request: Request, idempotency_key: IdempotencyKey
 ) -> s.RequestOut:
-    """Ask someone to teach you at a time. It expires after 72 hours, or when that time comes."""
+    """Ask someone to teach you, or to learn with you, at a time.
+
+    It expires after 72 hours, or when that time comes.
+    """
 
     def work() -> s.RequestOut:
-        return _request(db, me, asking.send_request(db, me, body.to, _wanted(body), body.message))
+        wanted = replace(_wanted(body), kind=body.kind)
+        row = asking.send_request(db, me, body.to, wanted, body.message)
+        return _request(db, me, row)
 
     return once(db, request, me, idempotency_key, body, work)
 
@@ -296,6 +308,7 @@ def list_open_sessions(
                 starts_at=row.starts_at,
                 ends_at=row.ends_at,
                 seat_count=row.seat_count,
+                kind=row.kind,
                 seats_free=row.seat_count - len(service.active_learners(row)),
             )
             for row in items

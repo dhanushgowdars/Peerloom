@@ -1,10 +1,10 @@
 # From interface to API
 
-**Status:** complete for everything built in Phases 1 to 4. **Update when:** an endpoint, permission or journey changes.
+**Status:** complete for everything built, including the [complete scope](COMPLETE_SCOPE.md). **Update when:** an endpoint, permission or journey changes.
 
-What each part of the interface needs from the backend, for the design work in Phase 5. Exact fields are in the [OpenAPI file](api/openapi.json). Refusals are in the [API contract](API_CONTRACT.md#every-refusal), and design stages in the [frontend roadmap](FRONTEND_ROADMAP.md).
+What each part of the interface needs from the backend. Exact fields are in the [OpenAPI file](api/openapi.json). Refusals are in the [API contract](API_CONTRACT.md#every-refusal), and design stages in the [frontend roadmap](FRONTEND_ROADMAP.md).
 
-The plain interface in `frontend/` already does everything below. **Its behaviour is proven, and its appearance is meant to be replaced.** Paths below `/spaces/{space_id}` are shortened to `…`.
+The interface in `frontend/` does everything below. Its addresses are in [`routes.ts`](../frontend/src/app/routes.ts). Paths below `/spaces/{space_id}` are shortened to `…`.
 
 ## User journeys
 
@@ -20,6 +20,10 @@ The plain interface in `frontend/` already does everything below. **Its behaviou
 | Organise | Invite, change roles, remove, add skills, see gaps and unanswered counts | Browser tests "leaving" and 4.2, and the API tests |
 | Manage an account | Change name, password or email, sign out elsewhere, delete | Browser test "password" and the API tests |
 | Look around | Enter the sample space without an account | Browser test "sample" |
+| Try as guest | Choose a situation, enter, use everything, start again | Browser tests `demo.spec.ts` and `entry.spec.ts` |
+| Learn together | Find someone who is also new, agree a time, follow a path | `test_together.py`, and browser tests `scheduling.spec.ts` |
+| Meet someone beyond the community | Switch discovery on, ask to connect, get a private space, agree a time | `test_network.py`, and browser test `discover.spec.ts` |
+| See progress | Points, streak, log, achievements, and a board by choice | Browser test `progress.spec.ts` |
 
 ## Pages
 
@@ -40,11 +44,19 @@ The eight pages in the [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) ar
 | Organiser tools | `GET …/invites`, `…/organiser/gaps`, `…/organiser/unanswered`, `…/members/{id}/leaving-preview` | Invites, roles, removal, `POST …/skills`, `PATCH …` | Organiser |
 | Account | `GET /me`, `GET /me/deletion-preview` | `PATCH /me`, `POST /me/password`, `/me/email`, `/auth/sign-out-others`, `/me/delete` | Signed in |
 
+| First steps | `GET /me/learner-profile`, `/institutions` | `PUT /me/learner-profile`, and as for Own profile | Signed in |
+| Guest entry | `GET /demo/scenarios`, `/demo/profile` | `POST /auth/guest`, `/demo/reset`, `/demo/answer` | Anyone. The last two only for guests. |
+| Beyond the community | `GET /discover`, `/discover/{public_id}`, `/contacts` | `POST /contacts`, and `/accept`, `/decline`, `/withdraw` | Who switched discovery on |
+| Privacy | `GET /me/discovery`, `/blocks` | `PUT` and `DELETE /me/discovery`, `POST /blocks`, `/reports`, `DELETE /blocks/{id}` | Signed in |
+| Lessons | `GET /resources`, `/paths` | `PUT /resources/{id}/mark`, `PUT …/sessions/{id}/resources` | Signed in |
+| Progress | `GET /me/progress`, `…/leaderboard` | `PUT /me/learning-log/{date}`, `…/leaderboard/me` | Own only. The board for those who joined it. |
+| Notifications | `GET /me/notifications` | `POST /me/notifications/read` | Own only |
+
 `my_role` in `GET …` says whether to show organiser tools. Hiding them is only for clarity, because the server checks every request again.
 
 ## Rules for talking to the API
 
-[`frontend/src/api.ts`](../frontend/src/api.ts) follows all of these and can be kept.
+[`frontend/src/lib/api.ts`](../frontend/src/lib/api.ts) follows all of these.
 
 1. Keep `csrf_token` in memory, and send it with every change. Replace it whenever an answer contains a new one.
 2. Give each action one `Idempotency-Key`, and use the same key when repeating it after a lost connection or `try_again`.
@@ -111,7 +123,7 @@ The server sends facts and the interface puts them into words. Never show a scor
 | `graph/path` | The shortest chain, from you to a person or skill. `connected: false` is a normal answer. |
 | `graph/what-if` | People you could help, and swaps that would appear or end. Saves nothing. |
 
-Only people in the reader's own view are included, never a map of everyone. Every link must also be readable as a list and by keyboard (criterion 5.3). The plain interface has that list.
+Only people in the reader's own view are included, never a map of everyone. Every link must also be readable as a list and by keyboard (criterion 5.3). **Connections** has that list.
 
 ## Life of a request
 

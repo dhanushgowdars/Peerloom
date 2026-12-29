@@ -4,6 +4,7 @@ from typing import Annotated, Self
 
 from pydantic import Field, StringConstraints, model_validator
 
+from app.about.schemas import AboutOut
 from app.permissions import Role
 from app.profiles.models import Direction, GoalStatus
 from app.schemas import Input, Name, Output, Text, TimeZone
@@ -30,12 +31,16 @@ class MySkillIn(Input):
     level: Level
     target_level: Level | None = Field(None, description="Needed when learning")
     open_to_requests: bool = True
+    study_together: bool = Field(
+        False, description="Also learn it with someone at about your level. Only when learning."
+    )
 
 
 class MySkillPatch(Input):
     level: Level | None = None
     target_level: Level | None = None
     open_to_requests: bool | None = None
+    study_together: bool | None = None
 
 
 class MySkillOut(Output):
@@ -45,10 +50,25 @@ class MySkillOut(Output):
     level: int = Field(description="Self-reported")
     target_level: int | None
     open_to_requests: bool
+    study_together: bool
 
 
 class MySkillsOut(Output):
     items: list[MySkillOut]
+
+
+class HeldName(Output):
+    skill: SkillOut
+    direction: Direction
+
+
+class SkillsOfOneOut(Output):
+    id: uuid.UUID = Field(description="The membership")
+    skills: list[HeldName]
+
+
+class SkillsOfAllOut(Output):
+    items: list[SkillsOfOneOut] = Field(description="Only members who listed a skill")
 
 
 class MemberSkillOut(Output):
@@ -57,6 +77,7 @@ class MemberSkillOut(Output):
     level: int = Field(description="Self-reported")
     target_level: int | None
     open_to_requests: bool
+    study_together: bool
 
 
 class MemberProfileOut(Output):
@@ -64,8 +85,10 @@ class MemberProfileOut(Output):
 
     id: uuid.UUID
     display_name: str
+    portrait: str | None
     role: Role
     skills: list[MemberSkillOut]
+    about: AboutOut | None = Field(description="Null when they hide it or entered nothing")
 
 
 class GoalIn(Input):

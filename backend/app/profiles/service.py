@@ -2,12 +2,12 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import delete, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.accounts.models import Membership
 from app.accounts.service import apply_changes, lock_space
@@ -89,6 +89,21 @@ def list_member_skills(session: Session, membership_id: uuid.UUID) -> list[Membe
     )
 
 
+def skills_of_all(session: Session, space_id: uuid.UUID) -> dict[uuid.UUID, list[MemberSkill]]:
+    """What every active member listed, for the list of members and its search."""
+    found: dict[uuid.UUID, list[MemberSkill]] = {}
+    for row in session.scalars(
+        select(MemberSkill)
+        .join(MemberSkill.skill)
+        .join(Membership, Membership.id == MemberSkill.membership_id)
+        .where(Membership.space_id == space_id, Membership.status == "active")
+        .options(contains_eager(MemberSkill.skill))
+        .order_by(func.lower(Skill.name), MemberSkill.id)
+    ):
+        found.setdefault(row.membership_id, []).append(row)
+    return found
+
+
 def _check_levels(direction: str, level: int, target_level: int | None) -> None:
     if direction == "teach":
         if level < 1:
@@ -99,8 +114,14 @@ def _check_levels(direction: str, level: int, target_level: int | None) -> None:
         raise Problem(422, "invalid_level", "Choose a target above your current level")
 
 
+def _check_together(direction: str, study_together: bool) -> None:
+    if study_together and direction == "teach":
+        raise Problem(422, "invalid_level", "Learn together only what you are learning")
+
+
 def add_my_skill(session: Session, me: Membership, **values: Any) -> MemberSkill:
     _check_levels(values["direction"], values["level"], values["target_level"])
+    _check_together(values["direction"], values.get("study_together", False))
     skill = get_skill(session, me.space_id, values.pop("skill_id"))
     row = MemberSkill(membership_id=me.id, skill=skill, **values)
     session.add(row)
@@ -122,6 +143,18 @@ def teaches_openly(session: Session, membership_id: uuid.UUID, skill_id: uuid.UU
         MemberSkill.open_to_requests,
     )
     return session.scalar(query) is not None
+
+
+def both_learn(
+    session: Session, ids: set[uuid.UUID], skill_id: uuid.UUID, *, agreed: bool = True
+) -> bool:
+    """Whether all these people learn a skill and, if `agreed`, said that they would together."""
+    query = select(func.count()).select_from(MemberSkill)
+    query = query.where(MemberSkill.membership_id.in_(ids), MemberSkill.skill_id == skill_id)
+    query = query.where(MemberSkill.direction == "learn")
+    if agreed:
+        query = query.where(MemberSkill.study_together)
+    return session.scalar(query) == len(ids)
 
 
 def raise_level(session: Session, me: Membership, skill_id: uuid.UUID, level: int) -> None:
@@ -187,6 +220,7 @@ def update_my_skill(
         changes.get("level", row.level),
         changes.get("target_level", row.target_level),
     )
+    _check_together(row.direction, changes.get("study_together", row.study_together))
     if apply_changes(row, changes):
         _record(session, me, "member_skill.updated", row.id)
     return row
@@ -295,6 +329,7 @@ class SpaceProfiles:
     member_skills: list[tuple[uuid.UUID, uuid.UUID, str, int, int | None, bool]]
     free_time: list[tuple[uuid.UUID, int, int, int, str]]
     links: list[tuple[uuid.UUID, uuid.UUID, str]]
+    together: list[tuple[uuid.UUID, uuid.UUID]]  # Who would learn which skill with someone
 
 
 def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
@@ -312,9 +347,9 @@ def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
     member_skills = session.execute(
         select(
             ms.membership_id, ms.skill_id, ms.direction, ms.level, ms.target_level,
-            ms.open_to_requests,
+            ms.open_to_requests, ms.study_together,
         ).where(ms.membership_id.in_(active))
-    )  # fmt: skip
+    ).all()  # fmt: skip
     free_time = session.execute(
         select(
             free.membership_id, free.weekday, free.start_minute, free.end_minute, free.time_zone
@@ -324,7 +359,33 @@ def read_space(session: Session, space_id: uuid.UUID) -> SpaceProfiles:
     return SpaceProfiles(
         skills=skills,
         # A skill added between two of these queries is left for the next request.
-        member_skills=[row for row in member_skills if row[1] in skills],
+        member_skills=[row[:6] for row in member_skills if row[1] in skills],
         free_time=list(free_time),
         links=[row for row in links if row[0] in skills and row[1] in skills],
+        together=[(row[0], row[1]) for row in member_skills if row[6]],
     )
+
+
+# --- For activity (read only) -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class GoalFacts:
+    membership_id: uuid.UUID
+    skill_id: uuid.UUID
+    status: str
+    created_at: datetime
+
+
+def goal_facts(session: Session, id_: uuid.UUID) -> GoalFacts:
+    row = session.get_one(Goal, id_)
+    return GoalFacts(row.membership_id, row.skill_id, row.status, row.created_at)
+
+
+def has_skill_and_time(session: Session, membership_ids: list[uuid.UUID]) -> bool:
+    """Whether one of these memberships has both a skill and some free time."""
+    skills = select(MemberSkill.id).where(MemberSkill.membership_id == Availability.membership_id)
+    query = select(Availability.id).where(
+        Availability.membership_id.in_(membership_ids), skills.exists()
+    )
+    return session.scalar(query.limit(1)) is not None

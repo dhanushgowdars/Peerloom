@@ -1,0 +1,501 @@
+.page-sessions {
+  padding-top: 28px;
+}
+.page-sessions .ui-head {
+  margin-bottom: 14px;
+}
+.page-sessions .ui-section {
+  margin-top: 44px;
+}
+.page-sessions .ui-section:first-child {
+  margin-top: 0;
+}
+.page-sessions .ui-section > header {
+  margin-bottom: 8px;
+}
+.sessions-note {
+  margin-bottom: 18px;
+}
+.nobody {
+  font-size: var(--t-l);
+  font-weight: 600;
+}
+
+/* What waits for me */
+.waiting {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+}
+.asked {
+  display: grid;
+  gap: 18px clamp(20px, 3vw, 44px);
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.asked-who {
+  display: block;
+  align-self: start;
+  border-radius: 24px;
+}
+.asked-words {
+  display: grid;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr); /* a long name wraps instead of widening */
+  gap: 14px;
+  justify-items: start;
+}
+.asked-words > h3 {
+  font-size: var(--t-xl);
+}
+.asked blockquote {
+  max-width: 58ch;
+  font-size: var(--t-l);
+  line-height: 1.45;
+}
+.asked blockquote::before {
+  content: "“";
+}
+.asked blockquote::after {
+  content: "”";
+}
+.asked-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+}
+.asked-times > div {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, auto);
+  gap: 8px;
+  justify-items: start;
+}
+.counter-end .both-mine b {
+  font-size: var(--t-xl);
+}
+.asked .both-mine span {
+  display: inline;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.asked .both-mine span::after {
+  content: ",";
+}
+.asked .both-mine b {
+  display: inline;
+  font-size: var(--t-xl);
+  white-space: nowrap;
+}
+.asked-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 600;
+}
+.asked-end {
+  font-size: var(--t-s);
+}
+.asked .ui-notice {
+  background: var(--paper);
+}
+
+.asked.is-big {
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 22%);
+}
+.asked.is-big .asked-words {
+  align-self: center;
+  gap: 12px;
+  padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.8vw, 40px);
+  padding-right: 0;
+}
+.asked.is-big .asked-who {
+  width: min(100%, 240px);
+  align-self: end;
+  justify-self: center;
+  order: 2;
+}
+.asked.is-big .asked-words > h2 {
+  max-width: 28ch;
+  font-size: var(--t-h1);
+  letter-spacing: -0.032em;
+  line-height: 1.12;
+}
+.waiting + .ui-state {
+  margin-top: 36px;
+}
+.waiting .asked:not(.is-big) {
+  padding: 28px clamp(24px, 2.8vw, 40px);
+  border-top: 2px solid rgb(25 20 49 / 0.14);
+}
+.waiting-more > li {
+  display: grid;
+  min-height: 84px;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 16px clamp(20px, 2.8vw, 40px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.waiting-more > li + li,
+.asked + .waiting-more > li:first-child {
+  border-top: 2px solid rgb(25 20 49 / 0.14);
+}
+.waiting-more h3 {
+  margin-bottom: 4px;
+  font-size: var(--t-l);
+}
+/* On a ground of its own colour a mark needs paper behind it. */
+.waiting .ui-badge.is-blossom {
+  background: var(--paper);
+}
+.waiting-more .ui-crowd > * {
+  box-shadow: 0 0 0 3px var(--blossom);
+}
+
+/* The next session, when nothing waits */
+.next {
+  display: grid;
+  overflow: hidden;
+  min-height: 270px;
+  align-items: end;
+  gap: 0 32px;
+  padding: 0;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.next-words {
+  display: grid;
+  align-self: stretch;
+  align-content: space-between;
+  gap: 16px;
+  padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.6vw, 38px);
+  padding-right: 0;
+}
+.next-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.next h2 {
+  font-size: var(--t-show);
+  letter-spacing: -0.034em;
+  line-height: 1.08;
+}
+.next .both-mine :is(span, b) {
+  display: inline;
+  font-size: var(--t-l);
+  letter-spacing: 0;
+}
+.next .both-mine b {
+  font-stretch: 100%;
+  white-space: nowrap;
+}
+.next .both-mine span::after {
+  content: ",";
+}
+.next-who {
+  display: flex;
+  justify-content: center;
+}
+.next-who .ui-portrait {
+  width: min(250px, 100%);
+}
+.next-who .ui-portrait.has-initials,
+.asked.is-big .has-initials {
+  width: min(74%, 170px);
+  margin-inline: auto;
+}
+.next-who .ui-portrait + .ui-portrait {
+  margin-left: -26%;
+}
+
+/* Lines of sessions */
+.coming > li + li {
+  border-top: 1.5px solid var(--line);
+}
+.coming-row {
+  display: grid;
+  min-height: 92px;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 14px 0;
+  border-radius: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-decoration: none;
+}
+.coming-row .ui-day {
+  width: 68px;
+  background: var(--well);
+}
+.coming-words {
+  display: grid;
+  gap: 2px;
+}
+.coming-words b {
+  font-size: var(--t-xl);
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.coming-plan {
+  overflow: hidden;
+  max-width: 70ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coming-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.past-row {
+  display: grid;
+  min-height: 84px;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 14px 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.past-row h3 {
+  font-size: var(--t-l);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.past-row .more {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 650;
+}
+.sessions-seats {
+  margin-bottom: 4px;
+}
+.seats {
+  display: flex;
+  width: 68px;
+  gap: 4px;
+}
+.seats i {
+  width: 18px;
+  height: 30px;
+  border: 2px dashed var(--edge);
+  border-radius: 7px;
+}
+.seats .is-taken {
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+.sent {
+  display: grid;
+  gap: 36px;
+  padding-top: 12px;
+}
+
+/* A week */
+.weekly-head {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.weekly-head h2 {
+  flex: 1;
+}
+.weekly .ui-block > :is([aria-hidden], span:not(.unseen)) {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.weekly .ui-block b {
+  font-weight: 700;
+}
+.weekly .ui-week .ui-block b {
+  font-size: var(--t-m);
+}
+.weekly-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+/* The columns of a computer show the time and the mark, and the key below names the mark. The
+   list of a phone has the time already, and names the state itself. */
+.weekly .ui-week .weekly-word,
+.weekly .ui-agenda .weekly-hours {
+  display: none;
+}
+.weekly .ui-agenda .weekly-time {
+  order: 3;
+}
+.weekly .pick-key {
+  max-width: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 12px;
+}
+.weekly .pick-key > span:not(.ui-badge) {
+  margin-left: 8px;
+}
+
+/* Another time */
+.counter {
+  display: grid;
+  gap: 20px;
+}
+.counter .pick {
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 260px;
+}
+.counter .pick-time h2 {
+  min-height: 38px;
+  font-size: 1.5rem;
+  line-height: 38px;
+}
+/* What is chosen and the button stay in view while the rest scrolls. */
+.counter-end {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  padding: 14px 0;
+  background: var(--paper);
+  border-top: 1.5px solid var(--line);
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coming-row:hover .coming-words b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+@media (width < 960px) {
+  .counter .pick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 720px) {
+  .page-sessions {
+    padding-top: 10px;
+  }
+  .page-sessions .ui-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    margin-bottom: 10px;
+  }
+  .page-sessions .ui-head h1 {
+    overflow-wrap: normal;
+  }
+  /* The list names each state itself. */
+  .weekly .pick-key .ui-badge {
+    display: none;
+  }
+  .weekly .pick-key > span:not(.ui-badge) {
+    margin: 0;
+  }
+  .asked.is-big:has(.has-initials) .asked-words > h2 {
+    min-height: 72px;
+  }
+  .counter-end {
+    gap: 10px;
+  }
+  .counter-end .both-mine :is(span, b) {
+    font-size: var(--t-l);
+  }
+  .counter-end .both-note {
+    display: none;
+  }
+  .counter-end .ui-button {
+    width: 100%;
+  }
+  .asked {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .asked-who .ui-portrait.is-fill:not(.is-bare) {
+    border-radius: 18px;
+  }
+  .asked.is-big {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  /* The face sits in the corner beside the sentence, so that the buttons stay in view. */
+  .asked.is-big {
+    position: relative;
+    display: block;
+  }
+  .asked.is-big .asked-who {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: 104px;
+  }
+  .asked.is-big .asked-words {
+    gap: 12px;
+    padding: 18px;
+  }
+  .asked.is-big .asked-words > h2 {
+    min-height: 92px;
+    padding-right: 112px;
+    font-size: 1.5rem;
+  }
+  .asked blockquote {
+    font-size: var(--t-m);
+  }
+  .waiting .asked:not(.is-big) {
+    padding: 22px 18px;
+  }
+  .waiting-more > li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .waiting-more > li > .ui-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .waiting-more h3 {
+    font-size: var(--t-l);
+  }
+  .next {
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+  .next-words {
+    gap: 14px;
+    padding: 20px 20px 0;
+  }
+  .next-who .ui-portrait {
+    width: 160px;
+  }
+  .next-who .ui-portrait.has-initials {
+    width: 108px;
+    margin-top: 12px;
+  }
+  .coming-row {
+    gap: 6px 14px;
+  }
+  .coming-end {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .coming-row .ui-day {
+    width: 60px;
+    align-self: start;
+  }
+  .coming-words b {
+    font-size: var(--t-l);
+  }
+  .past-row {
+    gap: 6px 14px;
+  }
+  .past-row > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

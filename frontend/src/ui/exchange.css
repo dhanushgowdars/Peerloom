@@ -1,0 +1,118 @@
+@layer ui {
+  .ui-exchange {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ui-exchange figure {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+  }
+  .ui-exchange .ui-portrait {
+    width: 104px;
+    height: 104px;
+  }
+  .ui-exchange figcaption {
+    font-weight: 650;
+  }
+  .ui-lines {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .ui-lines > * {
+    max-width: none;
+  }
+  .ui-lines p {
+    position: relative;
+    display: grid;
+    min-height: 38px;
+    place-items: center;
+  }
+  .ui-lines p::before {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    left: 6px;
+    height: 3px;
+    background: var(--cobalt);
+    content: "";
+    translate: 0 -50%;
+  }
+  .ui-lines p::after {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 11px;
+    height: 11px;
+    border: solid var(--cobalt);
+    border-width: 3px 3px 0 0;
+    content: "";
+    rotate: 45deg;
+    translate: 0 -50%;
+  }
+  .ui-lines b {
+    position: relative;
+    display: inline-flex;
+    max-width: calc(100% - 44px);
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    background: var(--cobalt);
+    border-radius: var(--r-tag);
+    color: #fff;
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .ui-lines .is-left::before,
+  .ui-lines .is-left b {
+    background: var(--ink);
+  }
+  .ui-lines .is-left::after {
+    right: auto;
+    left: 6px;
+    border-color: var(--ink);
+    rotate: 225deg;
+  }
+  .ui-lines .is-both::before {
+    height: 0;
+    background: none;
+    border-top: 3px dashed var(--ink);
+  }
+  .ui-lines .is-both::after {
+    display: none;
+  }
+  .ui-lines .is-both b {
+    background: var(--mint);
+    color: var(--ink);
+  }
+  .ui-exchange.is-big .ui-portrait {
+    width: clamp(96px, 24vw, 340px);
+    height: clamp(96px, 24vw, 340px);
+  }
+  .ui-exchange.is-big .ui-lines {
+    gap: clamp(12px, 3vw, 44px);
+  }
+  .ui-exchange.is-big .ui-lines b {
+    padding: 0.35em 0.7em;
+    border-radius: 0.45em;
+    font-size: clamp(16px, 2.7vw, 38px);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+  }
+  .ui-exchange.is-big figcaption {
+    font-size: clamp(17px, 1.6vw, 22px);
+  }
+  @media (width < 420px) {
+    .ui-exchange:not(.is-big) .ui-portrait {
+      width: 84px;
+      height: 84px;
+    }
+    .ui-lines b {
+      max-width: calc(100% - 34px);
+      padding: 5px 9px;
+    }
+  }
+}

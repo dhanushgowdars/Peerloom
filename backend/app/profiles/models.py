@@ -75,6 +75,7 @@ class MemberSkill(HasId, HasUpdatedAt, Base):
             " AND target_level IS NOT NULL AND target_level BETWEEN level + 1 AND 3)",
             name="levels",
         ),
+        CheckConstraint("direction = 'learn' OR NOT study_together", name="study_together"),
         Index(None, "skill_id", "direction"),
     )
 
@@ -87,6 +88,8 @@ class MemberSkill(HasId, HasUpdatedAt, Base):
     target_level: Mapped[int | None]
     # Whether others may ask this person to teach the skill.
     open_to_requests: Mapped[bool] = mapped_column(server_default=text("true"), default=True)
+    # Whether this person would learn the skill together with someone at about the same level
+    study_together: Mapped[bool] = mapped_column(server_default=text("false"), default=False)
 
     skill: Mapped[Skill] = relationship(lazy="raise")
 

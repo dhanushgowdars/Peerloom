@@ -98,6 +98,8 @@ Hosting is [not approved yet](../docs/SECURITY.md#before-any-public-deployment).
 uv run python -m app.cli check
 ```
 
+`python -m app.cli host` does everything that a free host needs in one command: it prepares the database, removes what is too old, prints this check and starts the server. The [guide](../docs/DEPLOYMENT.md) explains the settings.
+
 ## Back up and restore
 
 A backup of the Docker database, in one file:

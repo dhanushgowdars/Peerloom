@@ -13,10 +13,18 @@ from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.errors import Problem, is_conflict_of, not_found
 from app.events.service import record
+from app.network import service as network
 from app.profiles import service as profiles
 from app.schemas import encode_cursor
 from app.sessions import service as booked
-from app.sessions.models import ASK_CHANGES, AskStatus, LearningSession, SessionRequest, Swap
+from app.sessions.models import (
+    ASK_CHANGES,
+    AskStatus,
+    LearningSession,
+    SessionKind,
+    SessionRequest,
+    Swap,
+)
 from app.sessions.service import Connection, People
 
 EXPIRES_AFTER = timedelta(hours=72)
@@ -31,6 +39,7 @@ class Wanted:
     skill_id: uuid.UUID
     starts_at: datetime
     minutes: int
+    kind: SessionKind = "teach"
 
     @property
     def ends_at(self) -> datetime:
@@ -180,10 +189,39 @@ def _check_time(wanted: Wanted) -> None:
         raise Problem(422, "invalid_time", "Choose a time in the next 90 days")
 
 
-def _check_offer(session: Session, teacher: Membership, wanted: Wanted) -> None:
+def _not_offered() -> Problem:
+    return Problem(409, "not_offered", "This skill is not open to requests")
+
+
+def _blocked(session: Session, a: Membership, b: Membership) -> bool:
+    """Whether either blocked the other. Always answer as for something ordinary."""
+    return b.user_id in network.hidden_from(session, a.user_id)
+
+
+def _check_offer(
+    session: Session, teacher: Membership, learner: Membership, wanted: Wanted
+) -> None:
     profiles.get_skill(session, teacher.space_id, wanted.skill_id)
-    if not profiles.teaches_openly(session, teacher.id, wanted.skill_id):
-        raise Problem(409, "not_offered", "This skill is not open to requests")
+    offered = profiles.teaches_openly(session, teacher.id, wanted.skill_id)
+    if not offered or _blocked(session, teacher, learner):
+        raise _not_offered()
+
+
+def _check_together(session: Session, a: Membership, b: Membership, wanted: Wanted) -> None:
+    profiles.get_skill(session, a.space_id, wanted.skill_id)
+    # Two people in a pair have agreed to connect already.
+    agreed = a.space.kind != "pair"
+    both = profiles.both_learn(session, {a.id, b.id}, wanted.skill_id, agreed=agreed)
+    if not both or _blocked(session, a, b):
+        raise Problem(409, "not_together", "You are not both learning this skill together")
+
+
+def _check_still_open(session: Session, people: People) -> None:
+    """Refuse to go on with something that was asked before one of them blocked the other."""
+    # Someone who blocks locks both accounts too, so an answer cannot slip in after the block.
+    accounts.lock_users(session, {person.user_id for person in people.values()})
+    if _blocked(session, *people.values()):
+        raise _not_offered()
 
 
 def _lock_people(session: Session, me: Membership, other_id: uuid.UUID) -> People:
@@ -201,10 +239,16 @@ def _check_own_time(session: Session, me: Membership, wanted: Wanted) -> None:
 
 def _check_room(session: Session, me: Membership, new: int) -> None:
     r = SessionRequest
+    if me.space.kind == "pair":
+        accounts.lock_users(session, {me.user_id})  # The limit covers their other pairs too.
     waiting = session.scalar(
         select(func.count())
         .select_from(r)
-        .where(r.sender_id == me.id, r.status == "pending", r.expires_at > clock.now())
+        .where(
+            r.sender_id.in_(booked.counted_with(session, me)),
+            r.status == "pending",
+            r.expires_at > clock.now(),
+        )
     )
     if (waiting or 0) + new > MAX_WAITING:
         raise Problem(409, "too_many_requests", "Wait for an answer, or withdraw a request")
@@ -231,6 +275,7 @@ def _ask(
         ends_at=wanted.ends_at,
         expires_at=expires_at or min(clock.now() + EXPIRES_AFTER, wanted.starts_at),
         message=message,
+        kind=wanted.kind,
         status="pending",
         previous_id=previous.id if previous else None,
     )
@@ -248,15 +293,26 @@ def _ask(
 
 
 def send_request(
-    session: Session, me: Membership, to: uuid.UUID, wanted: Wanted, message: str | None
+    session: Session,
+    me: Membership,
+    to: uuid.UUID,
+    wanted: Wanted,
+    message: str | None,
 ) -> SessionRequest:
+    """Ask someone to teach, or to learn together. In both, `teacher` is the person asked."""
     if to == me.id:
         raise Problem(422, "not_yourself", "Choose someone else")
     people = _lock_people(session, me, to)
     _check_time(wanted)
-    _check_offer(session, people[to], wanted)
+    if wanted.kind == "together":
+        _check_together(session, people[me.id], people[to], wanted)
+    else:
+        _check_offer(session, people[to], people[me.id], wanted)
     _check_own_time(session, me, wanted)
-    booked.check_week(session, people[to], wanted.starts_at)
+    if wanted.kind == "together":
+        booked.check_study(session, [people[me.id], people[to]], wanted.starts_at)
+    else:
+        booked.check_week(session, people[to], wanted.starts_at)
     store_expired(session, me)
     _check_room(session, me, 1)
     return _ask(session, people[me.id], people[to], people[to], wanted, message)
@@ -285,6 +341,7 @@ def _open_request(
 
 def accept(session: Session, me: Membership, id_: uuid.UUID) -> LearningSession:
     row, people = _open_request(session, me, id_)
+    _check_still_open(session, people)
     _change(session, row, "accepted", me)
     return booked.confirm(session, me, people, [row], None)[0]
 
@@ -309,15 +366,20 @@ def suggest_time(
 ) -> SessionRequest:  # fmt: skip
     """Decline a request and answer with a new one for another time."""
     row, people = _open_request(session, me, id_)
-    wanted = Wanted(row.skill_id, starts_at, minutes)
+    _check_still_open(session, people)
+    wanted = Wanted(row.skill_id, starts_at, minutes, row.kind)
     if (wanted.starts_at, wanted.ends_at) == (row.starts_at, row.ends_at):
         raise Problem(422, "same_time", "Choose a different time, or accept this one")
     _check_time(wanted)
     _check_own_time(session, me, wanted)
-    booked.check_week(session, people[row.teacher_id], starts_at)
+    sender, recipient = people[row.recipient_id], people[row.sender_id]
+    if row.kind == "together":
+        teacher = recipient  # The host is always the person asked.
+        booked.check_study(session, [sender, recipient], starts_at)
+    else:
+        teacher = people[row.teacher_id]
+        booked.check_week(session, teacher, starts_at)
     _change(session, row, "declined", me)
-    sender = people[row.recipient_id]
-    recipient, teacher = people[row.sender_id], people[row.teacher_id]
     return _ask(session, sender, recipient, teacher, wanted, message, previous=row)
 
 
@@ -338,9 +400,9 @@ def propose_swap(
         raise Problem(422, "overlapping_times", "The two sessions overlap")
     people = _lock_people(session, me, partner_id)
     mine, partner = people[me.id], people[partner_id]
-    for teacher, wanted in ((partner, learn), (mine, teach)):
+    for teacher, learner, wanted in ((partner, mine, learn), (mine, partner, teach)):
         _check_time(wanted)
-        _check_offer(session, teacher, wanted)
+        _check_offer(session, teacher, learner, wanted)
         _check_own_time(session, me, wanted)
         booked.check_week(session, teacher, wanted.starts_at)
     store_expired(session, me)
@@ -383,6 +445,7 @@ def _open_swap(
 def accept_swap(session: Session, me: Membership, id_: uuid.UUID) -> list[LearningSession]:
     """Confirm both sessions, or neither. Everything is in the caller's one transaction."""
     swap, halves, people = _open_swap(session, me, id_)
+    _check_still_open(session, people)
     swap.partner_accepted_at = clock.now()
     _change(session, swap, "accepted", me)
     for half in halves:
@@ -471,7 +534,8 @@ def request_connections(session: Session, me: Membership) -> set[Connection]:
             row.recipient_id if row.sender_id == me.id else row.sender_id,
             row.skill_id,
             "requested",
-            row.teacher_id == me.id,
+            row.teacher_id == me.id and row.kind == "teach",
+            row.kind,
         )
         for row in session.scalars(query)
     }

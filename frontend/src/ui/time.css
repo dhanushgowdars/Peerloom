@@ -1,0 +1,80 @@
+@layer ui {
+  .ui-range {
+    display: grid;
+    gap: 8px;
+  }
+  .ui-range p {
+    line-height: 1.35;
+  }
+  .ui-range b {
+    display: block;
+    font-weight: 700;
+  }
+  .ui-range span {
+    color: var(--ink-2);
+    font-size: var(--t-s);
+  }
+  .ui-range p + p b {
+    font-weight: 600;
+  }
+  .ui-range .ui-range-same {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ui-day {
+    display: grid;
+    width: 60px;
+    flex: none;
+    padding: 8px 0;
+    background: var(--paper);
+    border-radius: 14px;
+    color: var(--ink-2);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .ui-day b {
+    color: var(--ink);
+    font-size: 1.4375rem;
+    font-stretch: 108%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .ui-streak {
+    display: inline-flex;
+    gap: 8px;
+  }
+  .ui-streak li {
+    display: grid;
+    gap: 6px;
+    color: var(--ink-2);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    justify-items: center;
+    line-height: 1.2;
+  }
+  .ui-streak i {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    background: var(--off);
+    border-radius: 50%;
+    color: var(--ink);
+    place-items: center;
+  }
+  .ui-streak i.is-on {
+    background: var(--butter);
+  }
+  .ui-streak .icon {
+    stroke-width: 3;
+  }
+  .ui-streak .is-today i {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .ui-streak .is-today {
+    color: var(--ink);
+  }
+}

@@ -28,6 +28,8 @@ services:
     environment:
       PEERLOOM_DATABASE_URL: postgresql+psycopg://peerloom:peerloom@db:5432/peerloom
       PEERLOOM_DEMO_MODE: "true"
+      # Empty means no search on YouTube. See docs/YOUTUBE_SETUP.md. Never write the key here.
+      PEERLOOM_YOUTUBE_API_KEY: "${PEERLOOM_YOUTUBE_API_KEY:-}"
       PEERLOOM_ALLOWED_ORIGINS: '["http://localhost:${PEERLOOM_API_PORT:-8000}", "http://127.0.0.1:${PEERLOOM_API_PORT:-8000}"]'
     ports: ["127.0.0.1:${PEERLOOM_API_PORT:-8000}:8000"]
     depends_on:

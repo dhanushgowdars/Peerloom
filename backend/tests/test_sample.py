@@ -36,6 +36,11 @@ from tests.conftest import Clock, NewPerson, Person, World, code_of, invite, mak
 # Changes only when the sample data is changed on purpose.
 FINGERPRINT = "0ce106bf6885cf8bb206ab16c55b80f15d6d5d12a81fc92229e37a3417307e33"
 
+LATER = {
+    "deleted_at", "suspended_at", "portrait", "sandbox_id", "kind", "preferred_relationship",
+    "on_leaderboard", "study_together", "shown_name",
+}  # fmt: skip
+
 
 def snapshot(db: Session) -> str:
     """Every stored value in the sample space, in a fixed order."""
@@ -44,8 +49,8 @@ def snapshot(db: Session) -> str:
     for model in (Space, User, Membership, MemberSkill, Goal, Availability):
         table = model.__table__
         for row in db.execute(select(table).order_by(table.c.id)):
-            # Added in Phase 4, and always empty for sample accounts
-            values = {name: value for name, value in row._mapping.items() if name != "deleted_at"}
+            # Added later, and always empty for the shared sample
+            values = {name: value for name, value in row._mapping.items() if name not in LATER}
             rows.append([table.name, *(str(value) for value in values.values())])
     return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 

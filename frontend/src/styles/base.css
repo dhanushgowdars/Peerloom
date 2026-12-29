@@ -1,0 +1,135 @@
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "./tokens.css";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--bar) + 16px);
+  }
+  /* Behind an open sheet the page stays where it is. Beside a scroll bar this would move it. */
+  @media (width < 720px) {
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 450 var(--t-m) / 1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+  :is(h1, h2, h3, h4, p, ul, ol, dl, dd, fieldset, figure, blockquote, legend) {
+    margin: 0;
+    padding: 0;
+  }
+  :is(ul, ol) {
+    list-style: none;
+  }
+  fieldset {
+    min-width: 0;
+    border: 0;
+  }
+  :is(h1, h2, h3) {
+    font-stretch: 108%;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: var(--t-h1);
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: var(--t-h2);
+    letter-spacing: -0.026em;
+  }
+  h3 {
+    font-size: var(--t-xl);
+  }
+  p {
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+  b,
+  strong {
+    font-weight: 700;
+  }
+  small {
+    font-size: var(--t-s);
+  }
+  a {
+    color: inherit;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: inherit;
+    letter-spacing: inherit;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  .icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+  :is(main, h1):focus {
+    outline: none;
+  }
+  .unseen {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .soft {
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

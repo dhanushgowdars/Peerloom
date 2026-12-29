@@ -67,11 +67,22 @@ class UserOut(Output):
     email: str
     time_zone: str
     is_sample: bool
+    portrait: str | None = Field(description="A drawing you chose. Null means initials.")
 
 
 class SignedInOut(Output):
     user: UserOut
     csrf_token: str = Field(description="Send this in the X-CSRF-Token header with every change")
+
+
+class GuestOut(Output):
+    scenario: str
+    space_id: uuid.UUID
+    expires_at: datetime
+
+
+class MeOut(SignedInOut):
+    guest: GuestOut | None = Field(description="Only for guests, who have a private copy")
 
 
 class UserPatch(Input):
@@ -94,6 +105,7 @@ class SpaceOut(Output):
     name: str
     time_zone: str
     is_sample: bool
+    kind: Literal["group", "pair"] = Field(description="A pair is private to two people")
     my_role: Role
     my_membership_id: uuid.UUID
 
@@ -102,19 +114,29 @@ class SpacesOut(Output):
     items: list[SpaceOut]
 
 
+Preference = Literal["mentor", "together", "exchange"]
+
+
 class MembershipOut(Output):
     id: uuid.UUID
     role: Role
     weekly_limit: int
+    preferred_relationship: Preference | None
 
 
 class MembershipPatch(Input):
-    weekly_limit: Annotated[int, Field(ge=1, le=20)]
+    """What is left out stays as it is."""
+
+    weekly_limit: Annotated[int, Field(ge=1, le=20)] = 1
+    preferred_relationship: Preference | None = Field(
+        None, description="The kind of partner to suggest first. Null for all kinds."
+    )
 
 
 class MemberOut(Output):
     id: uuid.UUID = Field(description="Identifies this person inside this space only")
     display_name: str
+    portrait: str | None
     role: Role
 
 

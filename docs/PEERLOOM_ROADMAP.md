@@ -9,7 +9,9 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | Direction approved | 28 December 2026, by the project owner |
 | Completed | Phases 0 to 3. Phase 4 is built, except for the owner's own walkthrough. |
 | Current phase | Phase 4, awaiting the owner's walkthrough and approval |
-| Next phase | Phase 5, **not authorised yet** |
+| Also built | Phase 5 with [concept A](design/v2/README.md) (D74), and the whole [complete scope](COMPLETE_SCOPE.md). Both wait for the owner. |
+| Complete scope | The [complete scope](COMPLETE_SCOPE.md) was approved on 29 December 2026 (D75). Where it differs from this roadmap, it wins. |
+| Final refinements | [Section 19](COMPLETE_SCOPE.md#19-final-refinements) of the complete scope, approved on 29 December 2026, with criteria C39 to C50 (D87 to D91) |
 | Legacy checkpoint | `86cd31d75df71b00712a0d854b3fabe8fb1eec63` (tag `legacy-v0`) |
 
 **Contents:** [1 Product](#1-product-definition) · [2 Decisions](#2-decision-log) · [3 Features](#3-feature-matrix) · [4 Architecture](#4-architecture) · [5 Database](#5-database-proposal) · [6 Recommendations](#6-recommendation-and-graph-methodology) · [7 Sessions](#7-booking-swap-and-cancellation-rules) · [8 Frontend](#8-frontend-requirements) · [9 Testing](#9-testing-strategy) · [10 Phases](#10-phases-and-acceptance-criteria) · [11 Checkpoints](#11-approval-and-git-checkpoints) · [12 Deferred](#12-deferred-and-rejected-features) · [13 Risks](#13-risks-and-open-questions) · [14 Legacy record](#14-legacy-record)
@@ -31,6 +33,7 @@ This document is authoritative for scope, phases and acceptance criteria. [Suppo
 | [Frontend roadmap](FRONTEND_ROADMAP.md) | Design stages and toolkit |
 | [From interface to API](FRONTEND_BACKEND_MAP.md) | What each page needs from the backend |
 | [Owner walkthrough](OWNER_WALKTHROUGH.md) | Steps for criterion 4.5 |
+| [Public demonstration](DEPLOYMENT.md) | Free hosting for guests only, prepared and not approved |
 | [Evidence](evidence/README.md), [design](design/README.md) | Results, and design work |
 
 ---
@@ -348,6 +351,8 @@ Phase 4 delivers a plain, working interface. Phase 5 delivers the design. Neithe
 
 ### Signature idea: links are threads
 
+Ended by D71 and D74. The [design system](design/brand/README.md) describes what is built. The rest of this part is the original plan.
+
 | State | Thread |
 | --- | --- |
 | Suggested | Faint dotted line |
@@ -370,7 +375,7 @@ Phase 4 delivers a plain, working interface. Phase 5 delivers the design. Neithe
 - Phone, tablet and desktop layouts.
 - Designed empty, loading, error, offline and cancelled states.
 - Reduced-motion alternative for every animation.
-- Direction: warm paper tones, ink-dark text, one thread colour and one reserved for change. No glowing backgrounds, purple gradients or generic dashboard cards. The owner chooses the final direction in Phase 5.
+- Direction: warm paper tones, ink-dark text, one thread colour and one reserved for change. No glowing backgrounds, purple gradients or generic dashboard cards. The owner chooses the final direction in Phase 5. The paper tones were tried and rejected (D71).
 
 ---
 
@@ -489,6 +494,15 @@ A working, undecorated interface for the whole loop, and a stable API.
 | 5b | Isolated prototypes, including the thread graph, with sample data | Owner gives visual approval |
 | 5c | Implementation of all eight pages and their states | |
 | 5d | Playwright verification, motion, accessibility and speed | Owner approves |
+
+**Corrective milestone 5R, added 29 December 2026.** The first design was built and tested, but the owner rejected how it looks (D71). The steps below repeat 5a to 5d for the visual design only. Behaviour, API and tests are kept.
+
+| Step | Work | State |
+| --- | --- | --- |
+| 5R-1 | Reference board from real products, and two working concepts of four pages | Built: [second round](design/v2/README.md) |
+| 5R-2 | Owner chooses A or B, or asks for changes | Done: A, with B's table and week (D74) |
+| 5R-3 | The chosen design on all screens and their states | In progress, as part of the [complete scope](COMPLETE_SCOPE.md) |
+| 5R-4 | All criteria below again, a visual critique, and the owner's approval | Not started |
 
 The [frontend roadmap](FRONTEND_ROADMAP.md) describes each step and the intended toolkit.
 

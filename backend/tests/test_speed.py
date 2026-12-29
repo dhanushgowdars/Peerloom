@@ -8,14 +8,16 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import insert
+from sqlalchemy import insert, update
 from sqlalchemy.dialects.postgresql import Range
 
 from app import security
+from app.about.lists import INTERESTS
 from app.models import (
     Availability,
     Booking,
     Goal,
+    LearnerProfile,
     LearningSession,
     Membership,
     MemberSkill,
@@ -127,6 +129,44 @@ def test_a_large_space_is_fast(
     with capsys.disabled():
         print(f"\n{path}: median {p50:.0f} ms, 95% under {p95:.0f} ms, slowest {times[-1]:.0f} ms")
     assert p95 < limit_ms
+
+
+@pytest.fixture
+def described(app: FastAPI, tokens: list[tuple[uuid.UUID, str]]) -> None:
+    """Everyone has a study profile, and would learn everything on their list with someone."""
+    codes = ["en", "hi", "kn", "ta", "te", "ml", "mr", "bn"]
+    interests = sorted(INTERESTS)
+    people = list(make_space("balanced", 500, 0).members.values())
+    rows = [
+        {
+            "user_id": m.id, "department": ["cse", "ise", "ece"][n % 3],
+            "languages": [
+                {"code": codes[(n + k * 3) % 8], "comfort": ["fluent", "conversational"][k % 2]}
+                for k in range(3)
+            ],
+            "interests": [interests[(n * 5 + k) % len(interests)] for k in range(5)],
+            "study_styles": [], "only_shared_language": False, "show_in_communities": True,
+        }
+        for n, m in enumerate(people)
+    ]  # fmt: skip
+    with app.state.session_factory.begin() as db:
+        db.execute(insert(LearnerProfile), rows)
+        db.execute(
+            update(MemberSkill).where(MemberSkill.direction == "learn").values(study_together=True)
+        )
+
+
+@pytest.mark.parametrize("relationship", ["any", "together"])
+def test_learning_together_is_fast_in_a_large_space(
+    app: FastAPI,
+    tokens: list[tuple[uuid.UUID, str]],
+    described: None,
+    relationship: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Threshold T8."""
+    path = f"suggestions?relationship={relationship}&limit=100"
+    test_a_large_space_is_fast(app, tokens, path, 300, capsys)
 
 
 @pytest.fixture

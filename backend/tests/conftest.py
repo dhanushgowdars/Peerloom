@@ -45,8 +45,12 @@ def create_database(url: str) -> None:
 
 
 def make_settings(**changes: Any) -> Settings:
-    values: dict[str, Any] = {"database_url": TEST_DATABASE_URL, "demo_mode": False, **changes}
-    return Settings(_env_file=None, **values)
+    values: dict[str, Any] = {
+        "database_url": TEST_DATABASE_URL,
+        "demo_mode": False,
+        "youtube_api_key": None,
+    }
+    return Settings(_env_file=None, **{**values, **changes})
 
 
 @pytest.fixture(scope="session", autouse=True)

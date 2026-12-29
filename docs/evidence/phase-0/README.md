@@ -8,7 +8,7 @@ No CI is configured, so every result below was produced by hand.
 | --- | --- | --- |
 | 0.1 | Passed | See "Legacy checkpoint" below |
 | 0.2 | Passed | README compared with the source, and every endpoint called. See "Original API". |
-| 0.3 | Passed | Listed in the [README](../../../README.md#known-limitations) |
+| 0.3 | Passed | Listed in the [README](../../ORIGINAL_PROTOTYPE.md#known-limitations) |
 | 0.4 | Passed | See "Scope of the change". The one script checks Markdown and is not part of the app. |
 | 0.5 | Passed | The [roadmap](../../PEERLOOM_ROADMAP.md) covers each topic. Its three diagrams rendered in Mermaid 11. |
 | 0.6 | Passed | See "Commit identity" |

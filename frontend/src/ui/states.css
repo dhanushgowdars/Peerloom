@@ -1,0 +1,100 @@
+@layer ui {
+  .ui-state {
+    display: flex;
+    align-items: center;
+    gap: 24px 36px;
+    padding: 36px 0;
+  }
+  .ui-state > div {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .ui-state .ui-button {
+    margin-top: 8px;
+  }
+  .ui-state-text {
+    max-width: 52ch;
+    color: var(--ink-2);
+  }
+  .ui-state.is-small {
+    padding: 8px 0;
+  }
+  .ui-missing {
+    flex: none;
+    overflow: visible;
+  }
+  .ui-missing circle {
+    fill: var(--cobalt);
+  }
+  .ui-missing.is-failed circle {
+    fill: var(--blossom);
+  }
+  .ui-missing circle + circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-dasharray: 2 2;
+    stroke-linecap: round;
+    stroke-width: 3.5;
+  }
+  .ui-skeleton {
+    display: grid;
+    gap: 12px;
+  }
+  .ui-skeleton i {
+    display: block;
+    height: 18px;
+    animation: ui-breathe 1.2s ease-in-out infinite alternate;
+    background: var(--well);
+    border-radius: 9px;
+  }
+  .ui-skeleton.is-lines i:last-child {
+    width: 60%;
+  }
+  .ui-skeleton.is-row i {
+    height: 80px;
+    border-radius: var(--r-row);
+  }
+  .ui-skeleton.is-panel i {
+    height: 260px;
+    border-radius: var(--r-panel);
+  }
+  .ui-skeleton.is-people {
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  .ui-skeleton.is-people i {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+  }
+  .ui-skeleton.is-page {
+    gap: 26px 16px;
+    grid-template-columns: 1.75fr 1fr;
+  }
+  .ui-skeleton.is-page i {
+    height: 340px;
+    border-radius: var(--r-panel);
+  }
+  .ui-skeleton.is-page i:first-of-type {
+    width: min(420px, 80%);
+    height: 48px;
+    border-radius: 16px;
+    grid-column: 1 / -1;
+  }
+  @keyframes ui-breathe {
+    to {
+      background: var(--off);
+    }
+  }
+  @media (width < 720px) {
+    .ui-state {
+      align-items: start;
+      flex-direction: column;
+      padding: 20px 0;
+    }
+    .ui-skeleton.is-page {
+      grid-template-columns: 1fr;
+    }
+  }
+}

@@ -1,5 +1,10 @@
-// The parts of docs/api/openapi.json that this interface reads.
-export type Ref = { id: string; display_name: string };
+// The parts of docs/api/openapi.json that this interface reads. What docs/COMPLETE_SCOPE.md added
+// is in contracts.ts, and the new fields of older types are here. They are optional until the
+// server sends them everywhere.
+import type { Guest, ReasonCode2, Relationship, SessionKind } from "./contracts";
+
+/** A person. `portrait` is the key of a drawing, such as "peeps-07", or null for initials. */
+export type Ref = { id: string; display_name: string; portrait?: string | null };
 export type SkillRef = { id: string; name: string };
 export type Role = "member" | "organiser";
 export type User = {
@@ -8,24 +13,31 @@ export type User = {
   email: string;
   time_zone: string;
   is_sample: boolean;
+  portrait?: string | null;
 };
-export type SignedIn = { user: User; csrf_token: string };
+/** `guest` is set for someone who tries Peerloom in a private copy of the sample. */
+export type SignedIn = { user: User; csrf_token: string; guest?: Guest | null };
 export type Space = {
   id: string;
   name: string;
   time_zone: string;
   is_sample: boolean;
+  /** A pair is private to two people. It has no invites, roles or organiser. */
+  kind?: "group" | "pair";
   my_membership_id: string;
   my_role: Role;
 };
 export type Member = Ref & { role: Role };
 export type Direction = "teach" | "learn";
 export type HeldSkill = {
-  skill: SkillRef & { area: string };
+  /** `shared` is false for a skill that only this community has. */
+  skill: SkillRef & { area: string; shared?: boolean };
   direction: Direction;
   level: number;
   target_level: number | null;
   open_to_requests: boolean;
+  /** Willing to learn this together with someone at a similar level. */
+  study_together?: boolean;
 };
 export type MySkill = HeldSkill & { id: string };
 export type Goal = {
@@ -45,17 +57,23 @@ export type Reason = {
     | "serves_goal"
     | "shared_time"
     | "can_swap"
-    | "no_shared_time";
+    | "no_shared_time"
+    | ReasonCode2;
   skills: SkillRef[];
   levels: number | null;
   goals: string[];
   times: (Slot & { minutes: number })[];
+  languages?: string[];
+  interests?: string[];
 };
 export type Suggestion = {
   person: Ref;
   wanted: SkillRef;
   taught: SkillRef;
   related: boolean;
+  /** Left out by the answers of Phase 4, which hold helpers only. */
+  relationship?: Exclude<Relationship, "exchange">;
+  exchange?: boolean;
   reasons: Reason[];
   warnings: Reason[];
 };
@@ -71,6 +89,7 @@ export type Suggestions = {
   total: number;
   gaps: Gap[];
   hints: ("add_skills_to_learn" | "add_free_time")[];
+  hidden_by_language?: number;
   time_zone: string;
 };
 export type Lens = "help_me" | "help_others" | "completed";
@@ -97,6 +116,7 @@ export type WhatIf = {
 export type AskStatus = "pending" | "accepted" | "declined" | "withdrawn" | "expired";
 export type Request = {
   id: string;
+  kind?: SessionKind;
   sender: Ref;
   recipient: Ref;
   teacher_id: string;
@@ -112,6 +132,7 @@ export type Request = {
 export type SessionStatus = "confirmed" | "completed" | "cancelled" | "not_held" | "unconfirmed";
 export type Session = {
   id: string;
+  kind?: SessionKind;
   skill: SkillRef;
   teacher: Ref;
   learners: Ref[];
@@ -138,6 +159,7 @@ export type Cancel = {
 };
 export type OpenSession = {
   id: string;
+  kind?: SessionKind;
   skill: SkillRef;
   teacher: Ref;
   starts_at: string;

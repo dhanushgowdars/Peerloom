@@ -2,25 +2,34 @@
 
 Start here when resuming work. This page describes the present only. Rewrite it at the end of every phase, or whenever work pauses.
 
-**Last updated:** 28 December 2026
+**Last updated:** 29 December 2026
 
 ## Where things stand
 
 - **Phases 0 to 3 are complete** and merged.
 - **Phase 4 is built and verified.** Pull request 5 is waiting for the owner. The [evidence](evidence/phase-4/README.md) covers every criterion except 4.5 and 4.6, which need the owner.
 - **The API is frozen.** A test fails on any change that is not recorded.
-- **Phase 5, the premium design, is not authorised.**
+- **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`, in draft pull request 6.
+- **The [complete scope](COMPLETE_SCOPE.md) is built and tested** on `peerloom-complete`, with concept A for every page (D74, D75). It waits for the owner in a pull request. The [final refinements](COMPLETE_SCOPE.md#19-final-refinements) are included: YouTube, account-wide blocks, chosen names and a last pass over the screens. The [evidence](evidence/complete/README.md) covers all 50 criteria except C38 and the owner's part of C49 and C50.
 - The original app in `skill-sync/` is unchanged and preserved as `legacy-v0`.
 
 ## What works now
 
-Someone can register in a browser and go all the way to a completed session, with swaps, open seats, cancellation, replacements, and changing or deleting their account. The interface is deliberately plain. It is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>.
+Everything in the [README](../README.md#what-it-does): from first steps or guest entry, through finding someone in a community or beyond it, to a confirmed session, lessons and progress. The interface is in [`frontend/`](../frontend/README.md), and the Docker demo serves it at <http://localhost:8000>. The [demonstration](DEMO.md) takes five minutes.
 
 ## Next action
 
+All of this is for the owner, in this order:
+
+1. Merge pull requests 5 and 7, and close 6, as the [deployment guide](DEPLOYMENT.md#1-merge-in-this-order) describes.
+2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Accept the screens or list what to change (C38, C49, C50). Agree with the page **Privacy**, or change it (D94).
+3. Approve the creation of the free database and server, and follow the rest of the guide. The plan is approved (D93). Nothing is deployed.
+
+Still open from Phase 4:
+
 1. The owner tries the journey for criterion 4.5, using the [walkthrough](OWNER_WALKTHROUGH.md), and lists what was confusing.
 2. Each item is fixed, or listed with a reason, for criterion 4.6. Record both in the evidence.
-3. The owner merges pull request 5. D61 and D63 are approved. The merge commit is the stable backend checkpoint.
+3. The owner merges pull request 5, with a merge commit. D61 and D63 are approved. That commit is the stable backend checkpoint.
 4. The owner publishes the tag for Phase 3. The cloud environment tried again on 28 December and was refused with HTTP 403. The commands name the commit, so they can be run at any time:
 
    ```bash
@@ -34,8 +43,6 @@ Someone can register in a browser and go all the way to a completed session, wit
    ```bash
    git push origin m3-sessions
    ```
-
-5. The owner authorises Phase 5. Start with the [frontend roadmap](FRONTEND_ROADMAP.md) and the [map from interface to API](FRONTEND_BACKEND_MAP.md).
 
 ## Read in this order
 
@@ -53,6 +60,7 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Ranking, reasons, benchmark | [Recommendation engine](RECOMMENDATION_ENGINE.md) |
 | Suites and reporting | [Testing strategy](TESTING_STRATEGY.md) |
 | Threats and controls | [Security](SECURITY.md) |
+| Colours, type, motion, words | [Design system](design/brand/README.md) |
 | Design stages and toolkit | [Frontend roadmap](FRONTEND_ROADMAP.md) |
 | What each page needs from the API | [From interface to API](FRONTEND_BACKEND_MAP.md) |
 
@@ -66,6 +74,10 @@ Someone can register in a browser and go all the way to a completed session, wit
 | Phase 2 | `888b5ee16e0a7b2e085fa8d892c1e1db5a877f99` |
 | Phase 3 | `d530dd8055fcdef4c97082579a822a3f20e37be4` |
 | Phase 4 code | `fd4db29`, branch `phase-4-backend-completion` |
+| Phase 5 code | `1617628`, branch `design/peerloom-frontend` |
+| Design concepts | `4038ec1`, branch `design/peerloom-v2` |
+| Complete scope, plan | `48536a4`, branch `plan/complete-scope` |
+| Complete scope, code | branch `peerloom-complete` |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know
@@ -79,6 +91,8 @@ Someone can register in a browser and go all the way to a completed session, wit
 - **Adding a refusal code** needs a row in the contract. A test compares them.
 - **Work that adds something to an account** must call `lock_account` first, so that nothing survives a deletion.
 - **Browser tests use the built interface.** Run `npm run build` before them.
+- **Building or changing a page** starts with [the guide](../frontend/BUILDING.md). Look at the pictures afterwards with `tests/gallery.mjs`.
+- **Colours have one meaning each.** See the [design system](design/brand/README.md) before adding one.
 - **Changing a ranking rule** needs a new `RULES` value in `backend/engine/__init__.py`, new benchmark seeds, and a new results folder. Keep the old results. CI fails if the committed results cannot be reproduced.
 - **The checker in `backend/tests/engine/` must never import the engine's functions.** It is a second opinion.
 - **Changing the sample data** changes its fingerprint in `backend/tests/test_sample.py`. Update it only on purpose.
@@ -86,12 +100,13 @@ Someone can register in a browser and go all the way to a completed session, wit
 - **Git identity.** A new environment may use a different default. Set the name and email used on commit `0cbee16` for this repository, then check both the author and committer. Leave out co-author trailers and session links.
 - **Signatures.** Commits made in the cloud environment appear as "Unverified" on GitHub, because the signing key is not registered to the owner.
 - **PostgreSQL in the cloud environment.** The programs are installed but not running. Start a temporary server, or run `dockerd`.
+- **A YouTube key** belongs only in `backend/.env`, which Git ignores. Tests never use the network.
 - **Do not repeat the product research.** Its conclusions are in the roadmap.
 
 ## Waiting on the owner
 
 | Item | Needed by |
 | --- | --- |
-| The walkthrough for 4.5 | Before Phase 5. The roadmap says to revise the product if the journey is not useful. |
-| Whether members may still see shared hours before a request is accepted | Before strangers can share a space |
+| The walkthrough for 4.5 | Before a release. The roadmap says to revise the product if the journey is not useful. |
+| C38, C49 and C50 | Before merging the complete scope |
 | Name, licence, hosting and the future of `skill-sync/` | Phase 6 |

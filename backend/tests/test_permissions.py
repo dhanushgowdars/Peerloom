@@ -13,6 +13,14 @@ from fastapi.testclient import TestClient
 
 from app import clock as app_clock
 from app.permissions import PERMISSIONS, Action
+from tests import (
+    routes_about,
+    routes_activity,
+    routes_guests,
+    routes_network,
+    routes_resources,
+    routes_videos,
+)
 from tests.booking import AT, HOUR, ask, book, offers, ok, propose, when
 from tests.conftest import PASSWORD, Clock, Person, World, code_of, invite, join, skill
 
@@ -33,6 +41,7 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
     ("GET", ""): (Action.VIEW_SPACE, None, ""),
     ("PATCH", ""): (Action.MANAGE_SPACE, {"name": "New"}, ""),
     ("GET", "/members"): (Action.VIEW_SPACE, None, ""),
+    ("GET", "/member-skills"): (Action.VIEW_SPACE, None, ""),
     ("GET", "/members/{membership_id}"): (Action.VIEW_SPACE, None, "membership"),
     ("PATCH", "/members/{membership_id}"): (
         Action.MANAGE_MEMBERS,
@@ -113,6 +122,37 @@ ROUTES: dict[tuple[str, str], tuple[Action, Any, str]] = {
         {"happened": True},
         "past",
     ),
+}
+# Each part of the product lists its own routes, so that they can be built side by side.
+PARTS = (
+    routes_about,
+    routes_activity,
+    routes_guests,
+    routes_network,
+    routes_resources,
+    routes_videos,
+)
+for part in PARTS:
+    ROUTES |= part.SPACE_ROUTES
+# Routes outside a space: those that need an account, and those that do not.
+SIGNED_IN = {
+    ("GET", "/me"),
+    ("PATCH", "/me"),
+    ("POST", "/me/delete"),
+    ("GET", "/me/deletion-preview"),
+    ("POST", "/me/email"),
+    ("POST", "/me/password"),
+    ("POST", "/auth/sign-out-others"),
+    ("GET", "/spaces"),
+    ("POST", "/spaces"),
+    ("POST", "/invites/accept"),
+}
+PUBLIC = {
+    ("GET", "/health"),
+    ("POST", "/auth/demo"),
+    ("POST", "/auth/register"),
+    ("POST", "/auth/sign-in"),
+    ("POST", "/auth/sign-out"),
 }
 SPACE = "/api/v1/spaces/{space_id}"
 CASES = [pytest.param(m, p, *case, id=f"{m} {p or '/'}") for (m, p), case in ROUTES.items()]
@@ -205,6 +245,31 @@ def test_no_space_route_is_left_out(app: FastAPI) -> None:
         for method in methods
     }
     assert documented == {(method, path.split("?")[0]) for method, path in ROUTES}
+
+
+def test_every_other_route_says_who_can_use_it(app: FastAPI) -> None:
+    documented = {
+        (method.upper(), path.removeprefix("/api/v1"))
+        for path, methods in app.openapi()["paths"].items()
+        if "{space_id}" not in path
+        for method in methods
+    }
+    listed = [route for part in PARTS for route in (*part.SIGNED_IN, *part.PUBLIC)]
+    listed += [*SIGNED_IN, *PUBLIC]
+    assert sorted(listed) == sorted(documented)  # Also refuses a route that is listed twice
+
+
+@pytest.mark.parametrize(
+    ("method", "path"), [*SIGNED_IN, *(r for part in PARTS for r in part.SIGNED_IN)]
+)
+def test_personal_routes_need_someone_signed_in(
+    visitor: Callable[[], Person], method: str, path: str
+) -> None:
+    """Nothing is said about the address or the body before it is known who asks."""
+    response = visitor().call(
+        method, fill_in(path, MISSING), {"bad": 1} if method != "GET" else None
+    )
+    assert code_of(response) == (401, "not_signed_in")
 
 
 def test_no_route_is_hidden_from_that_check(app: FastAPI) -> None:

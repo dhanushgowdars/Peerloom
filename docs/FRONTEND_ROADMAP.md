@@ -1,6 +1,6 @@
 # Frontend roadmap
 
-**Status:** ready to start when Phase 5 is authorised. Nothing is designed yet. **Update when:** a stage ends, or a tool or component is adopted.
+**Status:** the first design was built and rejected (D71). The owner chose concept A in the [second round](design/v2/README.md) (D74). It is built for every page, and waits for the owner (C38). Results: [evidence](evidence/complete/README.md) and [design system](design/brand/README.md). **Update when:** a stage ends, or a tool or component is adopted.
 
 The [roadmap](PEERLOOM_ROADMAP.md#8-frontend-requirements) holds the pages, thread concept, graph behaviour and quality bar, and [Phase 5](PEERLOOM_ROADMAP.md#phase-5-premium-frontend) holds the acceptance criteria. This document sets out how the premium design work is done.
 
@@ -11,7 +11,7 @@ Phase 4 delivered a plain working interface with no visual design, so that desig
 | Ready | Where |
 | --- | --- |
 | A frozen API with an exact description | [Contract](API_CONTRACT.md) |
-| Code that handles tokens, repeats and refusals | `frontend/src/api.ts`, which can be kept |
+| Code that handles tokens, repeats and refusals | `frontend/src/lib/api.ts` |
 | Browser journeys that must keep passing | `frontend/tests/` |
 | Wording for reasons, gaps, states and permanent actions | The map, and the plain pages |
 | 81 kB of compressed code, of the 200 kB allowed by criterion 5.7 | Almost all of it is React |
@@ -64,7 +64,7 @@ The roadmap suggests warm paper tones. A warm cream background with a serif head
 
 ## Intended toolkit
 
-The owner has chosen these tools. **None is installed.** Licences below are unconfirmed reports. Check each project's own licence file before use.
+The owner has chosen these tools. **None is installed in the project.** What was read, which licence it has and what was used is in the [research](design/research/README.md#tools).
 
 | Tool | Role | Source | Reported licence |
 | --- | --- | --- | --- |

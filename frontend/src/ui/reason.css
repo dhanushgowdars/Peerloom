@@ -1,0 +1,29 @@
+@layer ui {
+  .ui-reasons {
+    display: grid;
+    gap: 14px;
+  }
+  .ui-reasons.is-wide {
+    gap: 12px 32px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .ui-reasons li {
+    display: grid;
+    gap: 12px;
+    font-weight: 550;
+    grid-template-columns: 22px 1fr;
+  }
+  .ui-reasons .icon {
+    margin-top: 2px;
+    color: var(--cobalt);
+  }
+  .ui-reasons small {
+    display: block;
+    color: var(--ink-2);
+    font-weight: 450;
+    line-height: 1.4;
+  }
+  .ui-reasons .is-limit .icon {
+    color: var(--edge);
+  }
+}

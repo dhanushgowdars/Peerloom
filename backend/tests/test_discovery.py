@@ -69,7 +69,11 @@ def test_a_suggestion_explains_itself(world: World) -> None:
 
     answer = suggestions(me, space)
     item = answer["items"][0]
-    assert item["person"] == {"id": other.ids["membership"], "display_name": "Olu"}
+    assert item["person"] == {
+        "id": other.ids["membership"],
+        "display_name": "Olu",
+        "portrait": None,
+    }
     assert (item["wanted"]["name"], item["taught"]["name"], item["related"]) == (
         "Figma",
         "Figma",

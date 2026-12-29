@@ -4,16 +4,17 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from app import idempotency, security
+from app import security
 from app.accounts import lifecycle, service
 from app.accounts import schemas as s
+from app.accounts.leaving import leave
 from app.accounts.models import Membership, User
 from app.db import Db
 from app.deps import AppSettings, CurrentUser, require
-from app.discovery import service as discovery
+from app.erasure import forget_person
 from app.errors import Problem, not_found
+from app.guests import service as guests
 from app.permissions import Action
-from app.profiles import service as profiles
 from app.ratelimit import by_address, client_address, count_attempt, forget_attempts
 from app.schemas import Cursor, Limit, Page
 from app.sessions import asking
@@ -81,6 +82,8 @@ def _sign_in(
 def register(
     body: s.RegisterIn, request: Request, response: Response, db: Db, settings: AppSettings
 ) -> s.SignedInOut:
+    if settings.guests_only:
+        raise Problem(403, "guests_only", "This is a demonstration. Try it as a guest.")
     user = service.register(db, **body.model_dump())
     return _sign_in(request, response, db, settings, user)
 
@@ -102,6 +105,8 @@ def sign_in(
         count_attempt(request, "sign_in_account", body.email)
         count_attempt(request, "sign_in_account_address", body.email, address)
     user = service.check_sign_in(db, email=body.email, password=body.password)
+    if settings.guests_only and not user.is_sample:
+        raise Problem(403, "guests_only", "This is a demonstration. Try it as a guest.")
     forget_attempts(db, "sign_in_account_address", body.email, address)
     forget_attempts(db, "sign_in_known_device", body.email, device or "")
     return _sign_in(request, response, db, settings, user)
@@ -135,9 +140,13 @@ def sign_out_others(
 
 
 @router.get("/me", tags=["accounts"])
-def get_me(request: Request, settings: AppSettings, user: CurrentUser) -> s.SignedInOut:
-    token = request.cookies[settings.session_cookie]
-    return s.SignedInOut(user=s.UserOut.model_validate(user), csrf_token=security.csrf_token(token))
+def get_me(request: Request, settings: AppSettings, user: CurrentUser, db: Db) -> s.MeOut:
+    guest = guests.guest_of(db, user)
+    return s.MeOut(
+        user=s.UserOut.model_validate(user),
+        csrf_token=security.csrf_token(request.cookies[settings.session_cookie]),
+        guest=s.GuestOut.model_validate(guest) if guest else None,
+    )
 
 
 @router.patch("/me", tags=["accounts"])
@@ -209,12 +218,14 @@ def delete_account(
     lifecycle.check_deletion(db, user)
     for me in lifecycle.my_memberships(db, user):
         try:
-            _leave(db, me, me.id, may_close=True)
+            leave(db, me, me.id, may_close=True)
         except Problem as problem:
             if problem.status == 404:  # Their membership ended while this was running.
                 raise Problem(409, "try_again", "Something just changed. Try again.") from problem
             raise
+    sessions.clear_links(db, user.id)
     lifecycle.erase(db, user)
+    forget_person(db, user.id)
     _delete_cookie(response, settings, settings.session_cookie)
     _delete_cookie(response, settings, settings.device_cookie)
 
@@ -229,6 +240,7 @@ def _space(membership: Membership) -> s.SpaceOut:
         name=space.name,
         time_zone=space.time_zone,
         is_sample=space.is_sample,
+        kind=space.kind,
         my_role=membership.role,
         my_membership_id=membership.id,
     )
@@ -236,7 +248,10 @@ def _space(membership: Membership) -> s.SpaceOut:
 
 @router.get("/spaces", tags=["spaces"])
 def list_spaces(user: CurrentUser, db: Db) -> s.SpacesOut:
-    return s.SpacesOut(items=[_space(m) for m in service.list_my_memberships(db, user.id)])
+    """Your communities. Private pairs are in `GET /pairs`."""
+    # Filtered here, because deleting an account must also find the pairs.
+    mine = service.list_my_memberships(db, user.id)
+    return s.SpacesOut(items=[_space(m) for m in mine if m.space.kind != "pair"])
 
 
 @router.post("/spaces", status_code=201, tags=["spaces"])
@@ -269,7 +284,7 @@ def get_membership(me: Self_) -> s.MembershipOut:
 
 @router.patch("/spaces/{space_id}/me", tags=["profile"])
 def update_membership(body: s.MembershipPatch, me: Self_, db: Db) -> s.MembershipOut:
-    service.update_membership(db, me, body.model_dump())
+    service.update_membership(db, me, body.model_dump(exclude_unset=True))
     return s.MembershipOut.model_validate(me)
 
 
@@ -278,7 +293,10 @@ def update_membership(body: s.MembershipPatch, me: Self_, db: Db) -> s.Membershi
 
 def _member(membership: Membership) -> s.MemberOut:
     return s.MemberOut(
-        id=membership.id, display_name=membership.user.display_name, role=membership.role
+        id=membership.id,
+        display_name=membership.name,
+        portrait=membership.user.portrait,
+        role=membership.role,
     )
 
 
@@ -312,17 +330,7 @@ def end_membership(membership_id: uuid.UUID, me: Leaver, db: Db) -> None:
     waiting are closed. It cannot be undone, so an interface must show the preview and ask for
     confirmation first.
     """
-    _leave(db, me, membership_id)
-
-
-def _leave(db: Db, me: Membership, membership_id: uuid.UUID, *, may_close: bool = False) -> None:
-    """End a membership, and everything in every module that depends on it."""
-    leaver = service.end_membership(db, me, membership_id, may_close=may_close)
-    asking.close_all(db, me, leaver)
-    sessions.withdraw_from_all(db, me, leaver)
-    idempotency.forget(db, leaver)
-    profiles.delete_profile(db, membership_id)
-    discovery.forget(db, membership_id)
+    leave(db, me, membership_id)
 
 
 # --- Invites ----------------------------------------------------------------------------

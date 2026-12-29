@@ -6,7 +6,7 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 
 ## The original prototype
 
-`skill-sync/` has no real access control and runs a debug server. Use it only on your own machine. Its issues are listed in the [README](../README.md#known-limitations). They are not being fixed, because the code is being replaced.
+`skill-sync/` has no real access control and runs a debug server. Use it only on your own machine. Its issues are listed in the [README](ORIGINAL_PROTOTYPE.md#known-limitations). They are not being fixed, because the code is being replaced.
 
 ## What needs protecting
 
@@ -49,6 +49,14 @@ The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline
 | Private text in PostgreSQL's log | Terse logging in the supplied database, and a check before deployment | CI | 4 |
 | Loading code or data from another site | Content security policy, and no outside addresses in the interface | Browser tests | 4 |
 | Showing the page inside another site | Framing is refused | `test_security.py` | 4 |
+| Being found by strangers without wanting it | Discovery is off until switched on. A new random id each time, and it cannot be used in production. | `test_network.py` | 5 |
+| Learning a hidden field by filtering | A hidden field counts as empty everywhere, and a filter needs one's own field to be shown | `test_network.py` | 5 |
+| Learning an account name, email or community from discovery | Exact lists of returned fields. The account name is not shown in a pair either (D90). | `test_network.py`, `test_separate_names.py` | 5 |
+| Unwanted messages from strangers | Contacts have no free text, end after 7 days, and have limits shared by all server processes | `test_network.py`, `test_network_races.py` | 5 |
+| Meeting someone who was blocked | Both disappear from each other's discovery. Waiting contacts close and a pair ends, also when it happens at the same moment. | `test_network_races.py` | 5 |
+| Learning that one was blocked | The answers are the same as when someone left, switched off or never existed | `test_network.py` | 5 |
+| Copying private facts into a pair | Only published skills are copied. No goals and no free time. | `test_network.py` | 5 |
+| Guests and real people meeting | Everything is searched within one demonstration or among real accounts only | `test_network.py` | 5 |
 | Vulnerable packages | Pinned versions and an audit in CI | CI | 1 onwards |
 
 Registration necessarily reveals that an email is taken unless email confirmation exists. That is accepted for the core release, rate limited, and must be reviewed before public hosting.
@@ -70,6 +78,44 @@ This applies only to people who offer a skill and accept requests, within one sp
 
 Hiding it completely would mean showing no times before a request is accepted. That changes an approved permission, so it is the owner's choice. It should be looked at again before strangers can share a space.
 
+## Searching YouTube
+
+- **The key** is read from the environment, is sent only in a header to one fixed address, and is never in an answer, a log or the interface. Redirects are refused.
+- **What Google learns:** the words, level and language of a search, and the address of the server. Not who searched. The browser loads the small pictures from `i.ytimg.com`, so Google also sees the address of the person's computer then. The interface says so.
+- **What Peerloom keeps:** a fingerprint of a search, never its words. The request log leaves out what stands after `?`.
+- **What comes back is not trusted.** Only known forms of ids, pictures from one address and plain text are accepted, and links are built from the id.
+- **Using up the quota on purpose:** all guests together have 10 of the 90 daily searches, and a person has 10. Several real accounts could still use up a day. Then the lessons and the link to YouTube remain.
+- **Before a public release** Google requires a privacy policy that names YouTube's services.
+
+## Discovery between strangers
+
+These limits are known and are not solved:
+
+- **A second account** can compare what it sees with the first one, and so notice a block.
+- **City and college are free text.** They are not checked, so someone can claim any place. A public name cannot hold a link, an email address or a telephone number, but a city or a college is not checked for them here.
+- **A block works everywhere** (D89): in every community and in discovery, wherever it was made. So someone who blocks a member and then sees a public profile disappear can guess that they are the same person. The owner chose safety over hiding this. The blocked person gets the same answers as for something ordinary, and is never told.
+- **Place and time.** The country, city and rough free time that someone chooses to show can be combined. Exact times and time zones are never sent before both agree. A partner in a pair sees the time zone, and otherwise only what the person shows in discovery (D86). The difference in local time, and matching by usual time, are used only for people who show a country or a city.
+- **A name in a pair is the public name** (D90), and never the name of the account. It follows a change of the public name, and stays when discovery is switched off. Someone who returns to discovery with a new profile keeps the old name in older pairs, so that nobody learns who the new profile is. In pairs that are older than this rule, someone without a public name is shown as "Study partner" (D92).
+- **Blocking does not remove anyone from a community.** Both remain members there and can see each other. The organiser can remove someone.
+- **The age of a person is not known.** This needs a decision before any public use.
+
+The server refuses to start in production while discovery is switched on.
+
+### Reports
+
+A report keeps the reason, the reporter's own words, and what the reporter could see: the public or shown name, contacts, requests, and the agenda, notes and link of shared sessions. The reporter's own request texts are left out. The reported person is not told.
+
+Whoever runs the server handles them in `backend/`:
+
+```bash
+uv run python -m app.cli reports list
+uv run python -m app.cli reports resolve <id>
+uv run python -m app.cli suspend <email>
+uv run python -m app.cli unsuspend <email>
+```
+
+The list prints email addresses and private text, so it should not be copied elsewhere. A suspended account is signed out everywhere and disappears from discovery. Signing in then gives the same answer as a wrong password. There is no reminder that reports are waiting, so someone must look.
+
 ## What is kept, and for how long
 
 | Data | Kept |
@@ -83,6 +129,9 @@ Hiding it completely would mean showing no times before a request is accepted. T
 | Browsers a person has used | 180 days, ten at most, stored as a hash |
 | Repeated-request keys | 24 hours |
 | History of changes | Kept. It holds identifiers and no text. |
+| Discovery profile | Until discovery is switched off, or the account is deleted |
+| Contacts and blocks | Until either account is deleted. A block also ends when it is lifted. |
+| Reports | 90 days after they are resolved. They are deleted when a `reports` command next runs. A deleted reporter is no longer named. If the reported person deletes their account, the copy in the report, with their name, stays until then. |
 | Backups | Decided by whoever runs the server. They still contain deleted accounts. |
 
 Text that someone wrote in a shared agenda or note, including their own name, is not found and erased automatically.
@@ -101,10 +150,15 @@ Counted in PostgreSQL. A whole class may share one internet address, so limits b
 | Registration, one address | 100 in an hour |
 | Invite codes, one address | 300 in 15 minutes |
 | Demo sign-in, one address | 100 in 15 minutes |
+| Searches in discovery, one account | 60 in an hour |
+| Looking at people in discovery, one account | 200 in a day |
+| Reports, one account | 10 in a day |
+
+Contacts are counted from the contacts themselves: 5 in a day, 20 in 30 days and 5 waiting for one sender, and 20 waiting for one recipient.
 
 A browser that has signed in to an account before uses its own limit of 10 in 15 minutes. It ignores the first two limits, so strangers cannot use them up to keep the owner out. **What remains:** someone can still block sign-in from a *new* browser for up to 15 minutes. Without email there is no safe way to tell the owner apart from a stranger there.
 
-Behind a proxy, the server must be told which proxy to trust, or everyone will appear to share one address.
+Behind a proxy, set `PEERLOOM_ADDRESS_HEADER` to a header that the proxy replaces on every request, or everyone will appear to share one address. Never use `X-Forwarded-For` for this, because visitors can write into it (D95). Counters are deleted after about a day, also when a guest enters or the server starts.
 
 ## Secrets
 
@@ -118,9 +172,9 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 ## Before any public deployment
 
-Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. It changes nothing.
+Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. A server with `guests_only` never opens a real account, and must hold guests only. It changes nothing.
 
-Hosting is not approved. It would first need a privacy notice, data export, confirmation of email addresses, reporting and blocking of people, account recovery, a decision on younger users, and legal advice where relevant.
+A [demonstration for guests only](DEPLOYMENT.md) is approved as a plan (D93), and not deployed yet. A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 
@@ -130,3 +184,4 @@ Hosting is not approved. It would first need a privacy notice, data export, conf
 | 2026-12-28 | Phase 2, by the developer. Not independent. | One known limit recorded above. See the [evidence](evidence/phase-2/README.md). |
 | 2026-12-28 | Phase 3, by the developer. Not independent. | One more way to infer free time was recorded above. One fault was fixed: a clash caught only by the database gave a general error instead of a clear refusal. See the [evidence](evidence/phase-3/README.md). |
 | 2026-12-28 | Phase 4: the whole backend, by the developer. **Not independent.** | Nine findings, all fixed or recorded as limits. See the [evidence](evidence/phase-4/README.md#security-review). |
+| 2026-12-29 | Everything added by the complete scope in the backend, by a reviewer who had not written it. An automated review, not a professional one. | Eight faults were found, and all are fixed with tests in `tests/test_separate_names.py`, except that the possible deadlock between renaming and blocking was fixed by the order of locks and has no test. The most serious: a guest who finished a resource could not be deleted, a block could show who is behind a public name, and a partner in a pair saw what was hidden in discovery. |

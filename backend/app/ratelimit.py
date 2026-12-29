@@ -31,6 +31,15 @@ LIMITS: dict[str, tuple[int, timedelta]] = {
     "register_address": (100, timedelta(hours=1)),
     "invite_address": (300, timedelta(minutes=15)),
     "demo_address": (100, timedelta(minutes=15)),
+    "guest_address": (20, timedelta(hours=1)),
+    "guest_reset_address": (60, timedelta(hours=1)),
+    "guest_changes": (120, timedelta(minutes=10)),
+    # For one account. Contacts are counted from the contacts themselves, in app/network.
+    "discovery_search": (60, timedelta(hours=1)),
+    "discovery_view": (200, timedelta(days=1)),
+    # Also counts searches that were answered without YouTube. See app/videos/limits.py.
+    "video_search": (120, timedelta(hours=1)),
+    "report": (10, timedelta(days=1)),
 }
 
 
@@ -39,6 +48,9 @@ def _key(limit: str, *parts: str) -> bytes:
 
 
 def client_address(request: Request) -> str:
+    header = request.app.state.settings.address_header
+    if header and (address := request.headers.get(header)):
+        return str(address)
     return request.client.host if request.client else "unknown"
 
 
@@ -66,6 +78,12 @@ def count_attempt(request: Request, limit: str, *parts: str) -> None:
         )
     if count is not None and count > allowed:
         raise Problem(429, "too_many_attempts", "Too many attempts. Wait a while and try again.")
+
+
+def forget_old(session: Session) -> None:
+    """Delete counters that no longer matter. Some are made from the address of a visitor."""
+    old = RateLimit.window_start < func.now() - timedelta(days=1)
+    session.execute(delete(RateLimit).where(old))
 
 
 def forget_attempts(session: Session, limit: str, *parts: str) -> None:

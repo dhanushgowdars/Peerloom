@@ -2,8 +2,10 @@
 
 import uuid
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+from itertools import pairwise
+from typing import Literal
 
 from sqlalchemy.orm import Session
 
@@ -11,8 +13,9 @@ from app import clock
 from app.accounts.models import Membership
 from app.discovery.service import Snapshot, take_snapshot
 from app.sessions import service as sessions
-from app.sessions.service import Lost
+from app.sessions.service import WEEK, Lost, has_room_to_study
 from engine.suggest import Suggestion, suggest
+from engine.together import partners
 from engine.week import dated_windows
 
 LOOK_AHEAD = timedelta(days=14)
@@ -26,6 +29,7 @@ class Replacement:
     ends_at: datetime
     time_changes: bool
     suggestion: Suggestion | None = None  # For a person
+    relationship: Literal["mentor", "together"] = "mentor"
     session_id: uuid.UUID | None = None  # For an open session
 
 
@@ -63,6 +67,23 @@ def _next_quarter(moment: datetime) -> datetime:
     return whole + timedelta(minutes=15 - whole.minute % 15)
 
 
+def _room_to_study(
+    taken: dict[uuid.UUID, list[datetime]], people: set[uuid.UUID], start: datetime, end: datetime
+) -> Times:
+    """When a session could begin without anyone having four in seven days."""
+    theirs = [taken.get(id_, []) for id_ in people]
+    # Room only changes seven days before or after a session that is already agreed.
+    edges = {at + way for times in theirs for at in times for way in (-WEEK, WEEK)}
+    points = [start, *sorted(edge for edge in edges if start < edge < end), end]
+    return _merged(
+        [
+            (a, b)
+            for a, b in pairwise(points)
+            if all(has_room_to_study(times, a + (b - a) / 2) for times in theirs)
+        ]
+    )
+
+
 def find_replacements(
     session: Session, me: Membership, session_id: uuid.UUID, limit: int
 ) -> tuple[Snapshot, Lost, list[Replacement]]:
@@ -70,9 +91,11 @@ def find_replacements(
 
     Everything listed could be booked now: the person is free, has room that week and is open
     to requests, or the session has a seat. People keep the order of the usual suggestions.
+    After learning together, others who would learn the skill together come before teachers.
     """
     lost = sessions.get_lost(session, me, session_id)
-    snapshot = take_snapshot(session, me, hide_full=False)
+    study = lost.kind == "together"
+    snapshot = take_snapshot(session, me, hide_full=False, partners=study)
     space, myself = snapshot.space, snapshot.space.members.get(me.id)
     original, length = lost.starts_at, lost.ends_at - lost.starts_at
     start = _next_quarter(clock.now())
@@ -90,16 +113,26 @@ def find_replacements(
     day = start
     while day < end:
         first, last = clock.week_of(day, me.space.time_zone)
-        weeks.append((first, last, sessions.teaching_counts(session, me.space_id, first, last)))
+        weeks.append((first, last, sessions.teaching_counts(session, me, first, last)))
         day = last
 
+    # Someone whose next days are full can still have room later, so that is checked by date.
+    free_now = {id_: replace(a, study_sessions=0) for id_, a in snapshot.about.items()}
+    taken = sessions.coming_study(session, me, start, end) if study else {}
+    offers: list[tuple[Suggestion, Literal["mentor", "together"]]] = [
+        *((item, "together") for item in partners(space, free_now, myself, lost.skill_id)),
+        *((item, "mentor") for item in suggest(space, myself, lost.skill_id).people),
+    ]
+
     found: list[tuple[tuple[bool, int, int], Replacement]] = []
-    for place, item in enumerate(suggest(space, myself, lost.skill_id).people):
-        # The teacher ended this session, so they are not offered again for it.
-        if not item.direct or item.member_id == lost.teacher_id:
+    offered = {lost.other_id}  # They ended this session, so they are not offered again for it.
+    for place, (item, relationship) in enumerate(offers):
+        if not item.direct or item.member_id in offered:
             continue
         their_limit = space.members[item.member_id].weekly_limit
         room = [(a, b) for a, b, count in weeks if count.get(item.member_id, 0) < their_limit]
+        if relationship == "together":
+            room = _room_to_study(taken, {me.id, item.member_id}, start, end)
         times = _merged(dated_windows(snapshot.slots[item.member_id], start, end))
         times = _without(_both(times, my_times), busy.get(item.member_id, []))
         # A session belongs to the week in which it starts.
@@ -107,7 +140,11 @@ def find_replacements(
         begins = [s for s in options if s is not None]
         if begins:
             best = min(begins, key=lambda s: (abs(s - original), s))
-            row = Replacement(item.member_id, best, best + length, best != original, item)
+            changes = best != original
+            row = Replacement(
+                item.member_id, best, best + length, changes, item, relationship=relationship
+            )
+            offered.add(item.member_id)
             found.append(((row.time_changes, 1, place), row))
 
     mine = myself.level(lost.skill_id)

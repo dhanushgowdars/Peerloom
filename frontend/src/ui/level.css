@@ -1,0 +1,64 @@
+@layer ui {
+  .ui-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 550;
+  }
+  .ui-level svg {
+    flex: none;
+  }
+  .ui-level rect {
+    fill: #d5d6e4;
+  }
+  .ui-level .is-on {
+    fill: var(--ink);
+  }
+  .ui-level .is-aim {
+    fill: var(--butter);
+  }
+  .ui-path {
+    display: grid;
+    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ui-path li {
+    min-height: 48px;
+    padding: 11px 16px;
+    background: var(--well);
+    border-radius: var(--r-control);
+    color: var(--ink-2);
+    font-weight: 550;
+    line-height: 1.4;
+  }
+  .ui-path small {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ui-path .is-done {
+    background: var(--butter-soft);
+    color: var(--ink);
+  }
+  .ui-path .is-way {
+    background: var(--cobalt-tint);
+    color: var(--ink);
+  }
+  .ui-path .is-aim {
+    background: var(--ink);
+    color: #fff;
+  }
+  .ui-path .is-now {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .ui-path .is-other {
+    background: var(--cobalt);
+    color: #fff;
+  }
+  @media (width < 560px) {
+    .ui-path {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

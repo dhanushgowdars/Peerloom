@@ -1,0 +1,801 @@
+.page-resources .ui-head {
+  margin-bottom: 20px;
+}
+.page-resources .ui-head-text a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.resources-small {
+  margin-top: 40px;
+  font-size: var(--t-s);
+}
+
+/* --- The two views, and the search ------------------------------------------------------- */
+.resources-views {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--well);
+  border-radius: var(--r-control);
+}
+.resources-views a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: var(--r-tag);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.resources-views a[aria-current] {
+  background: var(--paper);
+  box-shadow: var(--lift-small);
+  color: var(--ink);
+}
+.resources-views a:hover {
+  color: var(--ink);
+}
+.resources-search {
+  display: grid;
+  align-items: start;
+  gap: 16px 12px;
+  padding: 26px 28px 28px;
+  background: var(--cobalt);
+  border-radius: var(--r-panel);
+  color: #fff;
+  grid-template-columns: minmax(0, 1fr) 160px 140px 170px auto;
+}
+.resources-search > .ui-button {
+  margin-top: 30px;
+}
+.resources-search :is(.ui-input, .ui-button):focus-visible {
+  border-color: var(--ink);
+  outline: 3px solid var(--butter);
+}
+.resources-search .ui-input {
+  border-color: transparent;
+}
+.resources-search .ui-end {
+  color: var(--ink-2);
+}
+.resources-search .ui-error {
+  padding: 4px 10px;
+  background: var(--danger-soft);
+  border-radius: var(--r-tag);
+}
+.resources-terms {
+  max-width: none;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.resources-terms a {
+  display: inline-block;
+  padding: 4px 0;
+  margin-left: 10px;
+}
+.resources-ideas {
+  margin-top: 28px;
+}
+.resources-ideas h2 {
+  font-size: var(--t-l);
+  letter-spacing: -0.01em;
+}
+.resources-ideas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.resources-ideas a {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px 9px 14px;
+  border-radius: var(--r-control);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.resources-ideas a:hover {
+  background: var(--well);
+}
+.resources-ideas .icon {
+  color: var(--cobalt);
+}
+.resources-ideas small {
+  display: block;
+  color: var(--ink-2);
+}
+
+/* --- What was found: checked lessons first and apart, then YouTube ------------------------- */
+.resources-found {
+  margin-top: 34px;
+}
+.resources-found > h2 {
+  scroll-margin-top: 8px;
+}
+.resources-found > h2:focus {
+  outline: none;
+}
+.resources-found header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.resources-found h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resources-matches {
+  padding: 18px 24px 8px;
+  margin-top: 18px;
+  background: var(--well);
+  border-radius: var(--r-panel);
+}
+.resources-matches header > a {
+  padding: 9px 0;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.resources-matches h3 .icon,
+.resources-group h3 > .icon {
+  color: var(--mint-ink);
+}
+.resources-matches .resources-lesson:last-child,
+.resources-group .resources-lesson:last-child {
+  border: 0;
+}
+.resources-matches .resources-kind {
+  background: var(--paper);
+}
+.resources-none {
+  margin-top: 12px;
+}
+.resources-none a {
+  display: inline-block;
+  padding: 10px 0;
+}
+.resources-youtube {
+  margin-top: 34px;
+}
+.resources-youtube header > a:first-child,
+.resources-group h3 > a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+}
+.resources-youtube header {
+  gap: 4px 12px;
+}
+.resources-youtube header > .ui-button {
+  margin-left: auto;
+}
+.resources-unreviewed {
+  margin-bottom: 18px;
+  color: var(--ink-2);
+}
+.resources-without {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0 20px;
+  justify-items: start;
+}
+.resources-without h4 {
+  font-size: var(--t-l);
+}
+.resources-without .ui-buttons {
+  margin-top: 10px;
+}
+
+/* --- What I saved and finished ------------------------------------------------------------- */
+.resources-group h3 {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-l);
+}
+.resources-group + .resources-group {
+  margin-top: 26px;
+}
+.resources-group .videos {
+  margin-top: 10px;
+}
+
+/* --- The paths ------------------------------------------------------------------------- */
+.resources-paths {
+  display: grid;
+  gap: 14px;
+}
+.resources-paths:focus {
+  outline: none;
+}
+.resources-paths > .ui-segmented {
+  justify-self: start;
+}
+.resources-path {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.resources-path > div:first-child {
+  display: grid;
+  padding: 28px;
+  gap: 12px;
+  justify-items: start;
+}
+.resources-path h3 {
+  font-size: var(--t-h2);
+}
+.resources-done {
+  display: flex;
+  width: 100%;
+  max-width: 460px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.resources-done progress {
+  height: 12px;
+  flex: 1 1 180px;
+  appearance: none;
+  background: var(--paper);
+  border: 0;
+  border-radius: 6px;
+}
+.resources-done progress::-webkit-progress-bar {
+  background: var(--paper);
+  border-radius: 6px;
+}
+.resources-done progress::-webkit-progress-value {
+  background: var(--cobalt);
+  border-radius: 6px;
+}
+.resources-done progress::-moz-progress-bar {
+  background: var(--cobalt);
+  border-radius: 6px;
+}
+.resources-path .ui-buttons {
+  margin-top: 8px;
+}
+.resources-two {
+  display: flex;
+  align-items: end;
+  padding-right: 34px;
+}
+.resources-two > .ui-portrait {
+  width: 190px;
+  flex: none;
+}
+.resources-two > * + .ui-portrait {
+  margin-left: -40px;
+}
+.resources-two > .has-initials {
+  width: 130px;
+  margin-bottom: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+/* The place of a person who is not found yet. */
+.resources-nobody {
+  display: grid;
+  width: 130px;
+  flex: none;
+  margin: 0 0 40px -16px;
+  aspect-ratio: 1;
+  border: 4px dashed var(--cobalt);
+  border-radius: 50%;
+  color: var(--cobalt);
+  font-size: 3.5rem;
+  font-weight: 700;
+  place-items: center;
+}
+.resources-steps > li {
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: 10px 28px;
+  padding: 20px 24px 20px 14px;
+  border-radius: var(--r-row);
+  grid-template-columns: 56px minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.resources-steps > .is-next {
+  background: var(--cobalt-wash);
+}
+/* One line leads from step to step. */
+.resources-steps > li:not(:last-child)::before {
+  position: absolute;
+  top: 48px;
+  bottom: -20px;
+  left: 40px;
+  width: 4px;
+  background: var(--sky);
+  content: "";
+}
+.resources-steps > .is-finished:not(:last-child)::before {
+  background: var(--mint);
+}
+.resources-number {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  background: var(--sky);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 750;
+  place-items: center;
+}
+.is-finished > .resources-number {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.is-next > .resources-number {
+  background: var(--cobalt);
+  color: #fff;
+}
+.resources-where {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+.resources-steps h4 {
+  font-size: var(--t-xl);
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.resources-steps h4 + p {
+  max-width: 52ch;
+  margin-top: 6px;
+}
+.resources-with {
+  display: grid;
+  justify-items: start;
+}
+.resources-with > p:first-child {
+  min-height: 26px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+
+/* --- One lesson ------------------------------------------------------------------------ */
+.resources-outside {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.resources-outside .icon {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+.resources-facts {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  margin-left: -20px;
+  clip-path: inset(0 0 0 20px);
+}
+/* A dot between two facts, but none at the end or the start of a line. */
+.resources-facts > li::before {
+  display: inline-block;
+  width: 20px;
+  content: "·" / "";
+  text-align: center;
+}
+.resources-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+.resources-marks .ui-button {
+  font-size: 0.9375rem;
+}
+.resources-marks [aria-pressed="true"] {
+  color: var(--mint-ink);
+}
+.resources-lesson {
+  display: grid;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.resources-lesson > div:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.resources-lesson h4 {
+  font-size: 1.0625rem;
+}
+.resources-lesson h4 .resources-outside {
+  padding: 10px 0 11px;
+  line-height: 1.3;
+}
+.resources-kind {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  background: var(--well);
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  place-items: center;
+}
+.is-finished > .resources-kind {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+
+/* --- One skill ------------------------------------------------------------------------- */
+.resources-next {
+  display: flex;
+  min-height: 290px;
+  flex-direction: column;
+  align-items: start;
+  gap: 14px;
+  padding: 32px 34px 34px;
+}
+.resources-next h2 {
+  max-width: 22em;
+  font-size: var(--t-h2);
+  overflow-wrap: anywhere;
+}
+.resources-next p {
+  font-size: var(--t-l);
+  font-weight: 550;
+}
+.resources-next .ui-buttons {
+  padding-top: 12px;
+  margin-top: auto;
+}
+/* My place on the way from new to it to advanced. The list below says the same in words. */
+.resources-next {
+  position: relative;
+}
+.resources-next > :not(.resources-stairs) {
+  max-width: calc(100% - 500px);
+}
+.resources-stairs {
+  position: absolute;
+  right: 34px;
+  bottom: 0;
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+.resources-stairs > span {
+  position: relative;
+  width: 112px;
+  height: 48px;
+  background: color-mix(in oklab, var(--ink) 30%, var(--cobalt));
+  border-radius: 14px 14px 0 0;
+}
+.resources-stairs > :nth-child(2) {
+  height: 92px;
+}
+.resources-stairs > :nth-child(3) {
+  height: 136px;
+}
+.resources-stairs > :nth-child(4) {
+  height: 180px;
+}
+.resources-stairs > .is-now {
+  background: var(--butter);
+  color: var(--ink);
+}
+.resources-stairs > .is-aim {
+  background: var(--paper);
+  color: var(--ink);
+}
+.resources-stairs i {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 100%;
+  font-size: var(--t-s);
+  font-style: normal;
+  font-weight: 650;
+  text-align: center;
+}
+.resources-stairs .ui-portrait {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 112px;
+}
+.resources-stairs .has-initials {
+  left: 16px;
+  width: 80px;
+  margin-bottom: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1.75rem;
+}
+.resources-more {
+  margin-top: 24px;
+}
+.resources-to-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 16px 34px;
+  margin-top: 12px;
+  background: var(--butter-soft);
+  border-radius: var(--r-panel);
+  text-decoration: none;
+}
+.resources-to-path b {
+  font-size: var(--t-l);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.resources-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 52px;
+}
+.resources-filter > div {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.resources-filter .ui-field {
+  width: 210px;
+}
+.resources-levels > li {
+  display: grid;
+  align-items: start;
+  gap: 4px 40px;
+  padding-top: 28px;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.resources-levels > li > h3 {
+  padding: 14px 18px;
+  background: var(--well);
+  border-radius: var(--r-row);
+  font-size: var(--t-xl);
+}
+.resources-levels > .is-now > h3 {
+  background: var(--butter);
+}
+.resources-levels > li > h3 small {
+  display: block;
+  font-size: var(--t-s);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.resources-levels > li > p {
+  padding: 16px 0;
+}
+.resources-end {
+  display: grid;
+  gap: 32px 64px;
+  margin-top: 60px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.resources-end > div {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* --- All skills ------------------------------------------------------------------------ */
+.resources-about {
+  margin: -10px 0 14px;
+}
+.resources-skills {
+  display: grid;
+  gap: 0 32px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.resources-skills > li {
+  display: grid;
+}
+.resources-skills a {
+  display: grid;
+  min-height: 52px;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 12px;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-decoration: none;
+}
+:is(.resources-skills, .resources-mine) b {
+  font-size: var(--t-l);
+  font-weight: 650;
+}
+:is(.resources-skills, .resources-mine) a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+:is(.resources-skills, .resources-mine) :is(span, small) {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.resources-mine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.resources-mine a {
+  display: grid;
+  min-height: 68px;
+  align-items: baseline;
+  gap: 0 24px;
+  padding: 10px 18px;
+  background: var(--cobalt-wash);
+  border-radius: var(--r-row);
+  grid-template-columns: 1fr auto;
+  text-decoration: none;
+}
+.resources-mine small {
+  grid-column: 1 / -1;
+}
+@media (width < 1180px) {
+  .resources-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+  .resources-words {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 960px) {
+  .resources-next > :not(.resources-stairs) {
+    max-width: none;
+  }
+  .resources-stairs {
+    display: none;
+  }
+  .resources-steps > li {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .resources-with {
+    grid-column: 2;
+  }
+  .resources-lesson {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .resources-lesson > .resources-marks {
+    grid-column: 2;
+  }
+}
+@media (width < 720px) {
+  .page-resources .ui-head-aside,
+  .resources-views {
+    width: 100%;
+  }
+  .resources-views a {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .resources-search {
+    gap: 12px;
+    padding: 18px 18px 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .resources-search > .resources-language {
+    grid-column: 1 / -1;
+  }
+  .resources-search > .ui-button {
+    margin-top: 4px;
+    grid-column: 1 / -1;
+  }
+  .resources-terms a {
+    margin: 0 18px 0 0;
+  }
+  .resources-ideas ul {
+    display: grid;
+    gap: 8px;
+  }
+  .resources-youtube header > .ui-button {
+    margin-left: 0;
+  }
+  .resources-matches {
+    padding: 14px 16px 4px;
+    margin-inline: -4px;
+  }
+  .resources-mine > li {
+    flex: 1 1 100%;
+  }
+  .resources-skills {
+    gap: 0 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .resources-skills a {
+    min-height: 62px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resources-skills b {
+    font-size: var(--t-m);
+  }
+  .resources-path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resources-path > div:first-child {
+    padding: 22px 20px 0;
+  }
+  .resources-two {
+    justify-content: center;
+    padding: 6px 20px 0;
+  }
+  .resources-two > .ui-portrait {
+    width: 130px;
+  }
+  .resources-two > * + .ui-portrait {
+    margin-left: -26px;
+  }
+  .resources-two > .has-initials,
+  .resources-nobody {
+    width: 84px;
+    margin-bottom: 18px;
+  }
+  .resources-nobody {
+    font-size: 2.25rem;
+  }
+  .resources-steps > li {
+    gap: 8px 14px;
+    padding: 16px 12px 16px 8px;
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .resources-number {
+    width: 44px;
+    height: 44px;
+    font-size: 1.25rem;
+  }
+  .resources-steps > li:not(:last-child)::before {
+    top: 40px;
+    left: 28px;
+  }
+  .resources-next {
+    min-height: 0;
+    padding: 24px 22px;
+  }
+  .resources-to-path {
+    padding: 16px 22px;
+  }
+  .resources-levels > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resources-levels > li > h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+
+/* Two people without a portrait can have the same colour. A ring keeps them apart. */
+.resources-two > .has-initials {
+  box-shadow: 0 0 0 5px var(--sky);
+}

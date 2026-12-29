@@ -1,0 +1,351 @@
+.settings {
+  display: grid;
+  align-items: start;
+  gap: 32px clamp(32px, 6vw, 96px);
+  grid-template-columns: 290px minmax(0, 1fr);
+}
+.settings-side {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 22px;
+}
+.settings-side > header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.settings-side header > div {
+  min-width: 0;
+}
+.settings-side header p {
+  overflow-wrap: anywhere;
+}
+.settings-side header .settings-title {
+  font-size: var(--t-xl);
+  font-stretch: 108%;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.settings-side ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 -14px;
+}
+.settings-side nav a {
+  display: grid;
+  min-height: 54px;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  grid-template-columns: auto 1fr;
+  text-decoration: none;
+}
+.settings-side nav b,
+.settings-side nav small {
+  display: block;
+  line-height: 1.35;
+}
+.settings-side nav small {
+  color: var(--ink-2);
+}
+.settings-side nav [aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.settings-side nav [aria-current] small {
+  color: #d4d0ea;
+}
+@media (hover: hover) and (pointer: fine) {
+  .settings-side nav a:not([aria-current]):hover {
+    background: var(--well);
+  }
+}
+.settings-back {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.settings-part {
+  display: grid;
+  gap: 24px;
+}
+.settings-part > h1 {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-stretch: 112%;
+  line-height: 1.04;
+}
+.settings-part > section {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.settings-part > section + section,
+.settings-part > .ui-panel + section,
+.settings-part > .ui-state + section {
+  padding-top: 32px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.settings-part > ul + section {
+  margin-top: 16px;
+}
+.settings-part > section > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.settings-part > section > :is(p, .ui-form) {
+  width: 100%;
+  max-width: 60ch;
+}
+.settings-part > section > .ui-form {
+  max-width: 480px;
+}
+.settings-part .ui-tick.is-switch {
+  width: 100%;
+  max-width: 600px;
+}
+
+.settings-visit {
+  padding: clamp(24px, 4vw, 48px);
+}
+.settings-visit h2 {
+  max-width: 16ch;
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  font-stretch: 112%;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+.settings-visit p {
+  max-width: 54ch;
+  margin: 16px 0 22px;
+  font-size: var(--t-l);
+  line-height: 1.42;
+}
+.settings-visit > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.settings-blocked {
+  border-top: 2px solid var(--ink);
+}
+.settings-blocked li {
+  display: grid;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: auto 1fr auto;
+}
+.settings-blocked b {
+  font-size: var(--t-l);
+  overflow-wrap: anywhere;
+}
+.settings-blocked .ui-notice {
+  grid-column: 1 / -1;
+}
+.settings-points {
+  display: grid;
+  gap: 12px;
+}
+.settings-points li {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: auto 1fr;
+}
+
+.settings-part > .settings-gone {
+  align-items: start;
+  gap: 28px clamp(24px, 4vw, 64px);
+  grid-template-columns: 1fr 1fr;
+}
+.settings-gone > div {
+  width: 100%;
+}
+.settings-gone li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The form, and beside it what others get to see of it */
+.settings-discovery {
+  display: grid;
+  width: 100%;
+  align-items: start;
+  gap: 32px clamp(24px, 4vw, 56px);
+  margin-top: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+}
+.settings-discovery form {
+  display: grid;
+  gap: 32px;
+}
+.settings-discovery fieldset {
+  display: grid;
+  gap: 12px;
+}
+.settings-discovery legend {
+  font-size: var(--t-l);
+  font-weight: 700;
+}
+.settings-discovery fieldset > p {
+  color: var(--ink-2);
+}
+.settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings-preview {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 16px;
+  padding: 26px;
+  background: var(--sky);
+  border-radius: var(--r-panel);
+  overflow-wrap: anywhere;
+}
+.settings-preview h3 {
+  font-size: var(--t-m);
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.settings-preview-name {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-stretch: 112%;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.settings-preview ul {
+  display: grid;
+  gap: 10px;
+}
+.settings-preview li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.settings-preview dl {
+  display: grid;
+  gap: 10px;
+}
+.settings-preview dl:empty {
+  display: none;
+}
+.settings-preview dt {
+  font-size: var(--t-s);
+}
+.settings-preview dd {
+  font-weight: 650;
+}
+.settings-preview dd small {
+  font-weight: 450;
+}
+.settings-preview-not {
+  font-size: var(--t-s);
+}
+.settings-times {
+  width: 100%;
+  table-layout: fixed;
+}
+.settings-times :is(th, td) {
+  padding: 2px;
+  font-size: var(--t-s);
+  font-weight: 550;
+  text-align: center;
+}
+.settings-times td {
+  position: relative;
+}
+.settings-times td span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  font-weight: 700;
+  pointer-events: none;
+  place-items: center;
+}
+.settings-times th[scope="row"],
+.settings-times thead td {
+  width: 27%;
+  text-align: left;
+}
+.settings-times input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: var(--well);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.settings-times input:checked {
+  background: var(--butter);
+  border: 2px solid var(--ink);
+}
+.settings-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  background: var(--paper);
+}
+/* In reach as soon as there is something to save */
+.settings-end.is-open {
+  position: sticky;
+  z-index: 1;
+  bottom: var(--dock);
+}
+
+@media (width < 1180px) {
+  .settings-discovery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-preview {
+    position: static;
+  }
+}
+@media (width < 960px) {
+  .settings {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+@media (width < 720px) {
+  .settings {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-side {
+    position: static;
+  }
+  .settings-part > .settings-gone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-end {
+    margin: 0 -4px;
+  }
+  .settings-times thead th {
+    font-size: var(--t-xs);
+    letter-spacing: -0.02em;
+    overflow-wrap: normal;
+  }
+  .settings-end .ui-button {
+    width: 100%;
+  }
+}

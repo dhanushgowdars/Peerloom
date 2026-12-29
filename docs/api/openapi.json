@@ -1,6 +1,112 @@
 {
   "components": {
     "schemas": {
+      "AboutOut": {
+        "description": "What someone lets members of their communities see about them. Self-reported.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "interests": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "institution",
+          "department",
+          "semester",
+          "country_code",
+          "city",
+          "languages",
+          "interests",
+          "meeting_preference",
+          "time_zone"
+        ],
+        "title": "AboutOut",
+        "type": "object"
+      },
       "AcceptIn": {
         "additionalProperties": false,
         "properties": {
@@ -15,6 +121,52 @@
           "code"
         ],
         "title": "AcceptIn",
+        "type": "object"
+      },
+      "AchievementOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "first_session",
+              "first_taught",
+              "exchange",
+              "together",
+              "streak_7",
+              "steady_4_weeks",
+              "partners_3",
+              "contributor"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "earned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earned On"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "done",
+          "needed",
+          "earned_on"
+        ],
+        "title": "AchievementOut",
         "type": "object"
       },
       "AnotherTimeIn": {
@@ -75,6 +227,32 @@
         "title": "Answer",
         "type": "object"
       },
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "what": {
+            "enum": [
+              "request",
+              "swap",
+              "contact",
+              "session"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "id"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AvailabilityBody": {
         "additionalProperties": false,
         "properties": {
@@ -96,6 +274,41 @@
           "slots"
         ],
         "title": "AvailabilityBody",
+        "type": "object"
+      },
+      "BlockedListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BlockedOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BlockedListOut",
+        "type": "object"
+      },
+      "BlockedOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "BlockedOut",
         "type": "object"
       },
       "CancelIn": {
@@ -161,6 +374,14 @@
             "title": "I Teach",
             "type": "boolean"
           },
+          "kind": {
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "person_id": {
             "format": "uuid",
             "title": "Person Id",
@@ -185,9 +406,165 @@
           "person_id",
           "skill_id",
           "state",
-          "i_teach"
+          "i_teach",
+          "kind"
         ],
         "title": "ConnectionOut",
+        "type": "object"
+      },
+      "ContactIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "learn_from",
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "skill_id": {
+            "format": "uuid",
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "to": {
+            "format": "uuid",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "skill_id",
+          "kind"
+        ],
+        "title": "ContactIn",
+        "type": "object"
+      },
+      "ContactOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "i_sent": {
+            "title": "I Sent",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "learn_from",
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef",
+            "description": "With the public name, until both agree"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The private pair, once both agree",
+            "title": "Space Id"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "withdrawn",
+              "expired",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "i_sent",
+          "person",
+          "skill",
+          "kind",
+          "status",
+          "expires_at",
+          "space_id"
+        ],
+        "title": "ContactOut",
+        "type": "object"
+      },
+      "ContactsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContactOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ContactsOut",
+        "type": "object"
+      },
+      "DayOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "profile",
+                "log",
+                "resource",
+                "goal",
+                "learned",
+                "taught",
+                "together",
+                "swap"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "xp",
+          "kinds"
+        ],
+        "title": "DayOut",
         "type": "object"
       },
       "DeleteAccountIn": {
@@ -279,6 +656,90 @@
         "title": "DemoIn",
         "type": "object"
       },
+      "DiscoveryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "public_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Public Name",
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/Show"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedSkillIn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Skills",
+            "type": "array"
+          },
+          "usual_times": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 28,
+            "title": "Usual Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "public_name",
+          "show",
+          "usual_times",
+          "skills"
+        ],
+        "title": "DiscoveryIn",
+        "type": "object"
+      },
+      "DiscoveryOut": {
+        "properties": {
+          "available": {
+            "description": "Whether this server offers discovery",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "on": {
+            "description": "Whether other people who switched this on can find you",
+            "title": "On",
+            "type": "boolean"
+          },
+          "public_name": {
+            "title": "Public Name",
+            "type": "string"
+          },
+          "show": {
+            "$ref": "#/components/schemas/Show"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "usual_times": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Usual Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "on",
+          "available",
+          "public_name",
+          "show",
+          "usual_times",
+          "skills"
+        ],
+        "title": "DiscoveryOut",
+        "type": "object"
+      },
       "EmailIn": {
         "additionalProperties": false,
         "properties": {
@@ -319,6 +780,279 @@
           "message"
         ],
         "title": "FieldError",
+        "type": "object"
+      },
+      "FoundOut": {
+        "description": "People in order, best first. There is no total and no score.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FoundPersonOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "pool_limited": {
+            "description": "More people fit than could be compared",
+            "title": "Pool Limited",
+            "type": "boolean"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "wider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "worldwide",
+                  "country",
+                  "city",
+                  "institution",
+                  "department"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When nobody was found: a wider scope that has people",
+            "title": "Wider"
+          }
+        },
+        "required": [
+          "items",
+          "pool_limited",
+          "more",
+          "wider",
+          "time_zone"
+        ],
+        "title": "FoundOut",
+        "type": "object"
+      },
+      "FoundPersonOut": {
+        "properties": {
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "exchange": {
+            "title": "Exchange",
+            "type": "boolean"
+          },
+          "local_time_difference": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes ahead of you. Null unless they show a country or city.",
+            "title": "Local Time Difference"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef",
+            "description": "The id works in discovery only"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/FoundReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "relationship": {
+            "enum": [
+              "mentor",
+              "together",
+              "can_help"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "wanted": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/FoundReasonOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "relationship",
+          "exchange",
+          "wanted",
+          "reasons",
+          "warnings",
+          "local_time_difference",
+          "country_code"
+        ],
+        "title": "FoundPersonOut",
+        "type": "object"
+      },
+      "FoundReasonOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "teaches_skill",
+              "level_above",
+              "can_swap",
+              "both_learning",
+              "same_level",
+              "near_level",
+              "same_target",
+              "shared_time",
+              "no_shared_time",
+              "shared_language",
+              "partly_shared_language",
+              "no_shared_language",
+              "language_not_listed"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "goals": {
+            "default": [],
+            "description": "Always empty here. Goals are never published.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "interests": {
+            "default": [],
+            "description": "Always empty here",
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "levels": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far above you, or their own level",
+            "title": "Levels"
+          },
+          "skills": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SkillRef"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "times": {
+            "default": [],
+            "description": "Your own usual times, when they are usually free too. Never exact.",
+            "items": {
+              "$ref": "#/components/schemas/SharedTime"
+            },
+            "title": "Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "FoundReasonOut",
+        "type": "object"
+      },
+      "FoundVideosOut": {
+        "properties": {
+          "again_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With `used_up` and `wait`",
+            "title": "Again At"
+          },
+          "items": {
+            "description": "In the order of YouTube",
+            "items": {
+              "$ref": "#/components/schemas/VideoOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When YouTube was asked",
+            "title": "Read At"
+          },
+          "search_url": {
+            "description": "The same search on YouTube itself. Always works.",
+            "title": "Search Url",
+            "type": "string"
+          },
+          "state": {
+            "description": "`off`: this server has no key. `used_up`: the searches of the whole server are used up for today. `wait`: this person, or all guests together, searched often enough for now. `unavailable`: YouTube did not answer.",
+            "enum": [
+              "ok",
+              "off",
+              "used_up",
+              "wait",
+              "unavailable"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "items",
+          "read_at",
+          "again_at",
+          "search_url"
+        ],
+        "title": "FoundVideosOut",
         "type": "object"
       },
       "GapOut": {
@@ -581,6 +1315,354 @@
         "title": "GraphOut",
         "type": "object"
       },
+      "GuestAbout": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Name"
+          },
+          "interests": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenIn"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "title": "GuestAbout",
+        "type": "object"
+      },
+      "GuestEntered": {
+        "properties": {
+          "csrf_token": {
+            "description": "Send this in the X-CSRF-Token header with every change",
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who the scenario is about. The id is a membership, or in `international` a public id."
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "required": [
+          "user",
+          "csrf_token",
+          "space_id",
+          "partner"
+        ],
+        "title": "GuestEntered",
+        "type": "object"
+      },
+      "GuestGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "text": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "skill"
+        ],
+        "title": "GuestGoal",
+        "type": "object"
+      },
+      "GuestOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "space_id",
+          "expires_at"
+        ],
+        "title": "GuestOut",
+        "type": "object"
+      },
+      "GuestProfile": {
+        "additionalProperties": false,
+        "description": "A guest's profile. It is filled in already, and everything in it can be changed.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/GuestAbout"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GuestGoal"
+            },
+            "maxItems": 10,
+            "title": "Goals",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "pattern": "^peeps-(0[1-9]|1\\d|2[0-4])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
+          },
+          "scenario": {
+            "enum": [
+              "beginner",
+              "mentor",
+              "exchange",
+              "two_beginners",
+              "international",
+              "helper"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/GuestSkill"
+            },
+            "maxItems": 20,
+            "title": "Skills",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "variant": {
+            "default": 0,
+            "maximum": 9999.0,
+            "minimum": 0.0,
+            "title": "Variant",
+            "type": "integer"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "maxItems": 70,
+            "title": "Week",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenario",
+          "name",
+          "time_zone",
+          "about",
+          "skills",
+          "goals",
+          "week"
+        ],
+        "title": "GuestProfile",
+        "type": "object"
+      },
+      "GuestSkill": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "level": {
+            "description": "0 new, 1 basics, 2 working, 3 advanced",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "study_together": {
+            "default": false,
+            "title": "Study Together",
+            "type": "boolean"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "description": "0 new, 1 basics, 2 working, 3 advanced",
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "required": [
+          "skill",
+          "direction",
+          "level"
+        ],
+        "title": "GuestSkill",
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -591,6 +1673,114 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "HeldName": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillOut"
+          }
+        },
+        "required": [
+          "skill",
+          "direction"
+        ],
+        "title": "HeldName",
+        "type": "object"
+      },
+      "InstitutionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "country_code"
+        ],
+        "title": "InstitutionIn",
+        "type": "object"
+      },
+      "InstitutionOut": {
+        "description": "People choose or add these themselves. Nobody checks who studies there.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "country_code"
+        ],
+        "title": "InstitutionOut",
+        "type": "object"
+      },
+      "InstitutionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstitutionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InstitutionsOut",
         "type": "object"
       },
       "InviteIn": {
@@ -660,6 +1850,390 @@
         "title": "InvitesOut",
         "type": "object"
       },
+      "JoinIn": {
+        "additionalProperties": false,
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joined"
+        ],
+        "title": "JoinIn",
+        "type": "object"
+      },
+      "LeaderboardOut": {
+        "properties": {
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyPlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "boolean"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceOut"
+            },
+            "title": "Top",
+            "type": "array"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "joined",
+          "week_start",
+          "shown",
+          "needed",
+          "top",
+          "me"
+        ],
+        "title": "LeaderboardOut",
+        "type": "object"
+      },
+      "LearnerProfileIn": {
+        "additionalProperties": false,
+        "description": "Replaces everything. A field that is left out is cleared.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution Id"
+          },
+          "interests": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Languages you can learn in. Only what you enter here is ever used.",
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "description": "Suggest only people with a language in common",
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose, which is shown with your name",
+            "title": "Portrait"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "description": "Whether members of your communities can see this",
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "title": "LearnerProfileIn",
+        "type": "object"
+      },
+      "LearnerProfileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstitutionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interests": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Languages you can learn in. Only what you enter here is ever used.",
+            "items": {
+              "$ref": "#/components/schemas/Spoken"
+            },
+            "maxItems": 8,
+            "title": "Languages",
+            "type": "array"
+          },
+          "meeting_preference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Preference"
+          },
+          "only_shared_language": {
+            "default": false,
+            "description": "Suggest only people with a language in common",
+            "title": "Only Shared Language",
+            "type": "boolean"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose, which is shown with your name",
+            "title": "Portrait"
+          },
+          "resource_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Language"
+          },
+          "semester": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semester"
+          },
+          "show_in_communities": {
+            "default": true,
+            "description": "Whether members of your communities can see this",
+            "title": "Show In Communities",
+            "type": "boolean"
+          },
+          "study_styles": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Study Styles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "institution"
+        ],
+        "title": "LearnerProfileOut",
+        "type": "object"
+      },
+      "LearningPathOut": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "title",
+          "skill",
+          "steps"
+        ],
+        "title": "LearningPathOut",
+        "type": "object"
+      },
       "LeavingOut": {
         "properties": {
           "people_affected": {
@@ -721,6 +2295,206 @@
         "title": "LinkOut",
         "type": "object"
       },
+      "ListsOut": {
+        "description": "The choices for a profile. They are the same for everyone.",
+        "properties": {
+          "countries": {
+            "description": "ISO 3166-1 alpha-2",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "interests": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "description": "ISO 639-1",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "portraits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Portraits",
+            "type": "array"
+          },
+          "study_styles": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Study Styles",
+            "type": "array"
+          },
+          "usual_times": {
+            "description": "Morning 6 to 12, afternoon 12 to 17, evening 17 to 22, night 22 to 24",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "title": "Usual Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "languages",
+          "countries",
+          "interests",
+          "study_styles",
+          "portraits",
+          "usual_times"
+        ],
+        "title": "ListsOut",
+        "type": "object"
+      },
+      "LogEntryOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "minutes",
+          "skill",
+          "note"
+        ],
+        "title": "LogEntryOut",
+        "type": "object"
+      },
+      "LogIn": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "maximum": 720.0,
+            "minimum": 15.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "skill_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Id"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "title": "LogIn",
+        "type": "object"
+      },
+      "MarkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved",
+          "finished"
+        ],
+        "title": "MarkIn",
+        "type": "object"
+      },
+      "MeOut": {
+        "properties": {
+          "csrf_token": {
+            "description": "Send this in the X-CSRF-Token header with every change",
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "guest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GuestOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for guests, who have a private copy"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "required": [
+          "user",
+          "csrf_token",
+          "guest"
+        ],
+        "title": "MeOut",
+        "type": "object"
+      },
       "MemberOut": {
         "properties": {
           "display_name": {
@@ -732,6 +2506,17 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
           },
           "role": {
             "enum": [
@@ -745,6 +2530,7 @@
         "required": [
           "id",
           "display_name",
+          "portrait",
           "role"
         ],
         "title": "MemberOut",
@@ -753,6 +2539,17 @@
       "MemberProfileOut": {
         "description": "What members may see about each other. Goals and free time are private.",
         "properties": {
+          "about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AboutOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they hide it or entered nothing"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -761,6 +2558,17 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait"
           },
           "role": {
             "enum": [
@@ -781,8 +2589,10 @@
         "required": [
           "id",
           "display_name",
+          "portrait",
           "role",
-          "skills"
+          "skills",
+          "about"
         ],
         "title": "MemberProfileOut",
         "type": "object"
@@ -809,6 +2619,10 @@
           "skill": {
             "$ref": "#/components/schemas/SkillOut"
           },
+          "study_together": {
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -826,7 +2640,8 @@
           "direction",
           "level",
           "target_level",
-          "open_to_requests"
+          "open_to_requests",
+          "study_together"
         ],
         "title": "MemberSkillOut",
         "type": "object"
@@ -837,6 +2652,22 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "preferred_relationship": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mentor",
+                  "together",
+                  "exchange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Relationship"
           },
           "role": {
             "enum": [
@@ -854,25 +2685,60 @@
         "required": [
           "id",
           "role",
-          "weekly_limit"
+          "weekly_limit",
+          "preferred_relationship"
         ],
         "title": "MembershipOut",
         "type": "object"
       },
       "MembershipPatch": {
         "additionalProperties": false,
+        "description": "What is left out stays as it is.",
         "properties": {
+          "preferred_relationship": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mentor",
+                  "together",
+                  "exchange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of partner to suggest first. Null for all kinds.",
+            "title": "Preferred Relationship"
+          },
           "weekly_limit": {
+            "default": 1,
             "maximum": 20.0,
             "minimum": 1.0,
             "title": "Weekly Limit",
             "type": "integer"
           }
         },
-        "required": [
-          "weekly_limit"
-        ],
         "title": "MembershipPatch",
+        "type": "object"
+      },
+      "MyPlaceOut": {
+        "properties": {
+          "place": {
+            "title": "Place",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place",
+          "xp"
+        ],
+        "title": "MyPlaceOut",
         "type": "object"
       },
       "MyReflection": {
@@ -940,6 +2806,12 @@
             "title": "Skill Id",
             "type": "string"
           },
+          "study_together": {
+            "default": false,
+            "description": "Also learn it with someone at about your level. Only when learning.",
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -991,6 +2863,10 @@
           "skill": {
             "$ref": "#/components/schemas/SkillOut"
           },
+          "study_together": {
+            "title": "Study Together",
+            "type": "boolean"
+          },
           "target_level": {
             "anyOf": [
               {
@@ -1009,7 +2885,8 @@
           "direction",
           "level",
           "target_level",
-          "open_to_requests"
+          "open_to_requests",
+          "study_together"
         ],
         "title": "MySkillOut",
         "type": "object"
@@ -1041,6 +2918,17 @@
               }
             ],
             "title": "Open To Requests"
+          },
+          "study_together": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Together"
           },
           "target_level": {
             "anyOf": [
@@ -1074,6 +2962,24 @@
           "items"
         ],
         "title": "MySkillsOut",
+        "type": "object"
+      },
+      "Named": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Named",
         "type": "object"
       },
       "NewInviteOut": {
@@ -1112,6 +3018,139 @@
         "title": "NewInviteOut",
         "type": "object"
       },
+      "NoticeOut": {
+        "properties": {
+          "achievement": {
+            "anyOf": [
+              {
+                "enum": [
+                  "first_session",
+                  "first_taught",
+                  "exchange",
+                  "together",
+                  "streak_7",
+                  "steady_4_weeks",
+                  "partners_3",
+                  "contributor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "request_received",
+              "request_accepted",
+              "request_declined",
+              "session_cancelled",
+              "seat_taken",
+              "please_confirm",
+              "session_completed",
+              "contact_received",
+              "contact_accepted",
+              "achievement"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read": {
+            "title": "Read",
+            "type": "boolean"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Id"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "space_id",
+          "subject_id",
+          "person",
+          "skill",
+          "achievement",
+          "read",
+          "created_at"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
+      "NoticesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unread"
+        ],
+        "title": "NoticesOut",
+        "type": "object"
+      },
       "OpenSessionOut": {
         "properties": {
           "ends_at": {
@@ -1122,6 +3161,14 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "seat_count": {
@@ -1151,6 +3198,7 @@
           "starts_at",
           "ends_at",
           "seat_count",
+          "kind",
           "seats_free"
         ],
         "title": "OpenSessionOut",
@@ -1280,6 +3328,58 @@
         "title": "Page[SkillOut]",
         "type": "object"
       },
+      "PairOut": {
+        "properties": {
+          "ended": {
+            "description": "The other person has left. You can still read the past.",
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "my_membership_id": {
+            "format": "uuid",
+            "title": "My Membership Id",
+            "type": "string"
+          },
+          "partner": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "space_id": {
+            "format": "uuid",
+            "title": "Space Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space_id",
+          "my_membership_id",
+          "partner",
+          "since",
+          "ended"
+        ],
+        "title": "PairOut",
+        "type": "object"
+      },
+      "PairsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PairOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PairsOut",
+        "type": "object"
+      },
       "PasswordIn": {
         "additionalProperties": false,
         "properties": {
@@ -1341,6 +3441,49 @@
         "title": "PathOut",
         "type": "object"
       },
+      "PathStepOut": {
+        "properties": {
+          "do_together": {
+            "title": "Do Together",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/ResourceOut"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "title",
+          "do_together",
+          "resource"
+        ],
+        "title": "PathStepOut",
+        "type": "object"
+      },
+      "PathsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LearningPathOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PathsOut",
+        "type": "object"
+      },
       "PersonRef": {
         "properties": {
           "display_name": {
@@ -1351,6 +3494,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing they chose. Null means initials.",
+            "title": "Portrait"
           }
         },
         "required": [
@@ -1358,6 +3513,28 @@
           "display_name"
         ],
         "title": "PersonRef",
+        "type": "object"
+      },
+      "PlaceOut": {
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "place": {
+            "title": "Place",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place",
+          "person",
+          "xp"
+        ],
+        "title": "PlaceOut",
         "type": "object"
       },
       "ProblemOut": {
@@ -1406,6 +3583,331 @@
         "title": "ProblemOut",
         "type": "object"
       },
+      "ProgressOut": {
+        "properties": {
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementOut"
+            },
+            "title": "Achievements",
+            "type": "array"
+          },
+          "daily_limit": {
+            "title": "Daily Limit",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "log": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogEntryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "$ref": "#/components/schemas/RankOut"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/RecentOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakOut"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          },
+          "xp_today": {
+            "title": "Xp Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "xp",
+          "rank",
+          "xp_today",
+          "daily_limit",
+          "today",
+          "streak",
+          "days",
+          "recent",
+          "achievements",
+          "log"
+        ],
+        "title": "ProgressOut",
+        "type": "object"
+      },
+      "PublicPersonOut": {
+        "description": "Null or empty means that the person does not show it, or did not enter it.",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Between you, if waiting or accepted"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What they say. Nobody checks it.",
+            "title": "Institution"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SpokenOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "usual_times": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Usual Times",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "skills",
+          "languages",
+          "country_code",
+          "city",
+          "institution",
+          "department",
+          "usual_times",
+          "contact"
+        ],
+        "title": "PublicPersonOut",
+        "type": "object"
+      },
+      "PublishedSkillIn": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "level": {
+            "description": "0 new, 1 basics, 2 working, 3 advanced",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill_id": {
+            "format": "uuid",
+            "title": "Skill Id",
+            "type": "string"
+          },
+          "study_together": {
+            "default": false,
+            "title": "Study Together",
+            "type": "boolean"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "description": "0 new, 1 basics, 2 working, 3 advanced",
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "required": [
+          "skill_id",
+          "direction",
+          "level"
+        ],
+        "title": "PublishedSkillIn",
+        "type": "object"
+      },
+      "PublishedSkillOut": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "teach",
+              "learn"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "level": {
+            "description": "Self-reported",
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "study_together": {
+            "title": "Study Together",
+            "type": "boolean"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          }
+        },
+        "required": [
+          "skill",
+          "direction",
+          "level",
+          "target_level",
+          "study_together"
+        ],
+        "title": "PublishedSkillOut",
+        "type": "object"
+      },
+      "RankOut": {
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "integer"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "from",
+          "next"
+        ],
+        "title": "RankOut",
+        "type": "object"
+      },
+      "ReadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          }
+        },
+        "title": "ReadIn",
+        "type": "object"
+      },
       "ReasonOut": {
         "properties": {
           "code": {
@@ -1416,7 +3918,18 @@
               "serves_goal",
               "shared_time",
               "can_swap",
-              "no_shared_time"
+              "no_shared_time",
+              "both_learning",
+              "same_level",
+              "near_level",
+              "same_target",
+              "shared_language",
+              "partly_shared_language",
+              "no_shared_language",
+              "language_not_listed",
+              "shared_interest",
+              "same_department",
+              "same_institution"
             ],
             "title": "Code",
             "type": "string"
@@ -1430,6 +3943,24 @@
             "title": "Goals",
             "type": "array"
           },
+          "interests": {
+            "default": [],
+            "description": "Codes of interests in common",
+            "items": {
+              "type": "string"
+            },
+            "title": "Interests",
+            "type": "array"
+          },
+          "languages": {
+            "default": [],
+            "description": "Codes of languages in common",
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
           "levels": {
             "anyOf": [
               {
@@ -1439,7 +3970,7 @@
                 "type": "null"
               }
             ],
-            "description": "How many levels above you. Self-reported.",
+            "description": "How many levels above you. For `same_level` and `near_level`, their own level. Self-reported.",
             "title": "Levels"
           },
           "skills": {
@@ -1466,6 +3997,51 @@
         "title": "ReasonOut",
         "type": "object"
       },
+      "RecentOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "profile",
+              "log",
+              "resource",
+              "goal",
+              "learned",
+              "taught",
+              "together",
+              "swap"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "points",
+          "skill"
+        ],
+        "title": "RecentOut",
+        "type": "object"
+      },
       "ReflectionIn": {
         "additionalProperties": false,
         "properties": {
@@ -1484,7 +4060,7 @@
                 "type": "null"
               }
             ],
-            "description": "For learners. Self-reported, and never lowers a level.",
+            "description": "For learners, and for both people who learn together. Self-reported, and never lowers a level.",
             "title": "New Level"
           },
           "note": {
@@ -1572,6 +4148,15 @@
             "title": "Reasons",
             "type": "array"
           },
+          "relationship": {
+            "description": "Ask a person with the same `kind` of request: teach, or together",
+            "enum": [
+              "mentor",
+              "together"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
           "session_id": {
             "anyOf": [
               {
@@ -1601,7 +4186,8 @@
           "person",
           "starts_at",
           "ends_at",
-          "time_changes"
+          "time_changes",
+          "relationship"
         ],
         "title": "ReplacementOut",
         "type": "object"
@@ -1627,10 +4213,94 @@
         "title": "ReplacementsOut",
         "type": "object"
       },
+      "ReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "also_block": {
+            "default": true,
+            "title": "Also Block",
+            "type": "boolean"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "membership_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membership Id"
+          },
+          "public_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id"
+          },
+          "reason": {
+            "enum": [
+              "harassment",
+              "unsafe_link",
+              "pretending",
+              "spam",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Id"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
       "RequestIn": {
         "additionalProperties": false,
-        "description": "Ask someone to teach you. They must be open to requests for this skill.",
+        "description": "Ask someone to teach you, or to learn a skill together with you.\n\nA teacher must be open to requests for the skill. To learn together, you must both be\nlearning it with `study_together` on. In a private pair it is enough that you both learn it.",
         "properties": {
+          "kind": {
+            "default": "teach",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "message": {
             "anyOf": [
               {
@@ -1700,6 +4370,15 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "`together` means that nobody teaches",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "message": {
@@ -1779,12 +4458,136 @@
           "ends_at",
           "expires_at",
           "message",
+          "kind",
           "status",
           "previous_id",
           "swap_id",
           "created_at"
         ],
         "title": "RequestOut",
+        "type": "object"
+      },
+      "ResourceListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "search_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A web search. Nobody reviewed what it finds.",
+            "title": "Search Url"
+          }
+        },
+        "required": [
+          "items",
+          "search_url"
+        ],
+        "title": "ResourceListOut",
+        "type": "object"
+      },
+      "ResourceOut": {
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "finished": {
+            "description": "Only what the person said",
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "playlist",
+              "course",
+              "article",
+              "reference",
+              "exercises"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level_from": {
+            "title": "Level From",
+            "type": "integer"
+          },
+          "level_to": {
+            "title": "Level To",
+            "type": "integer"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/SkillRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "kind",
+          "skill",
+          "level_from",
+          "level_to",
+          "language",
+          "checked_on",
+          "saved",
+          "finished"
+        ],
+        "title": "ResourceOut",
+        "type": "object"
+      },
+      "ResourcesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ResourcesOut",
         "type": "object"
       },
       "RoleIn": {
@@ -1803,6 +4606,65 @@
           "role"
         ],
         "title": "RoleIn",
+        "type": "object"
+      },
+      "ScenarioOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "beginner",
+              "mentor",
+              "exchange",
+              "two_beginners",
+              "international",
+              "helper"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "summary"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScenariosOut": {
+        "properties": {
+          "available": {
+            "description": "Whether this service takes guests",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "guests_only": {
+            "description": "Whether this service has no accounts at all",
+            "title": "Guests Only",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "guests_only",
+          "items"
+        ],
+        "title": "ScenariosOut",
         "type": "object"
       },
       "SessionOut": {
@@ -1848,6 +4710,15 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "In a `together` session nobody teaches, and `teacher` is only the host",
+            "enum": [
+              "teach",
+              "together"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "learners": {
@@ -1940,6 +4811,7 @@
           "starts_at",
           "ends_at",
           "seat_count",
+          "kind",
           "status",
           "version",
           "agenda",
@@ -1956,7 +4828,7 @@
       },
       "SessionPatch": {
         "additionalProperties": false,
-        "description": "Agenda and notes can be changed by anyone taking part. The rest is for the teacher.",
+        "description": "Agenda and notes can be changed by anyone taking part. The rest is for the teacher or host.\n\nIn a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams.",
         "properties": {
           "agenda": {
             "anyOf": [
@@ -2019,6 +4891,44 @@
         "title": "SessionPatch",
         "type": "object"
       },
+      "SessionResourcesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "resource_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Resource Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_ids"
+        ],
+        "title": "SessionResourcesIn",
+        "type": "object"
+      },
+      "SessionVideosIn": {
+        "additionalProperties": false,
+        "properties": {
+          "video_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Video Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "video_ids"
+        ],
+        "title": "SessionVideosIn",
+        "type": "object"
+      },
       "SharedTime": {
         "description": "A time each week when both people are free, in the time zone of the person asking.",
         "properties": {
@@ -2051,6 +4961,41 @@
           "minutes"
         ],
         "title": "SharedTime",
+        "type": "object"
+      },
+      "Show": {
+        "additionalProperties": false,
+        "description": "Which facts about yourself other people in discovery can see.",
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "boolean"
+          },
+          "country": {
+            "title": "Country",
+            "type": "boolean"
+          },
+          "department": {
+            "title": "Department",
+            "type": "boolean"
+          },
+          "institution": {
+            "title": "Institution",
+            "type": "boolean"
+          },
+          "languages": {
+            "title": "Languages",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "languages",
+          "country",
+          "city",
+          "institution",
+          "department"
+        ],
+        "title": "Show",
         "type": "object"
       },
       "SignInIn": {
@@ -2219,6 +5164,46 @@
         "title": "SkillRef",
         "type": "object"
       },
+      "SkillsOfAllOut": {
+        "properties": {
+          "items": {
+            "description": "Only members who listed a skill",
+            "items": {
+              "$ref": "#/components/schemas/SkillsOfOneOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SkillsOfAllOut",
+        "type": "object"
+      },
+      "SkillsOfOneOut": {
+        "properties": {
+          "id": {
+            "description": "The membership",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/HeldName"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "skills"
+        ],
+        "title": "SkillsOfOneOut",
+        "type": "object"
+      },
       "Slot": {
         "additionalProperties": false,
         "properties": {
@@ -2287,6 +5272,15 @@
             "title": "Is Sample",
             "type": "boolean"
           },
+          "kind": {
+            "description": "A pair is private to two people",
+            "enum": [
+              "group",
+              "pair"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "my_membership_id": {
             "format": "uuid",
             "title": "My Membership Id",
@@ -2314,6 +5308,7 @@
           "name",
           "time_zone",
           "is_sample",
+          "kind",
           "my_role",
           "my_membership_id"
         ],
@@ -2386,8 +5381,108 @@
         "title": "SpacesOut",
         "type": "object"
       },
+      "Spoken": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "comfort": {
+            "enum": [
+              "conversational",
+              "comfortable",
+              "fluent"
+            ],
+            "title": "Comfort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "comfort"
+        ],
+        "title": "Spoken",
+        "type": "object"
+      },
+      "SpokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-z]{2}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "comfort": {
+            "enum": [
+              "conversational",
+              "comfortable",
+              "fluent"
+            ],
+            "title": "Comfort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "comfort"
+        ],
+        "title": "SpokenIn",
+        "type": "object"
+      },
+      "SpokenOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "comfort": {
+            "title": "Comfort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "comfort"
+        ],
+        "title": "SpokenOut",
+        "type": "object"
+      },
+      "StreakOut": {
+        "properties": {
+          "active_today": {
+            "title": "Active Today",
+            "type": "boolean"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "grace_left": {
+            "title": "Grace Left",
+            "type": "boolean"
+          },
+          "longest": {
+            "title": "Longest",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "current",
+          "longest",
+          "active_today",
+          "grace_left"
+        ],
+        "title": "StreakOut",
+        "type": "object"
+      },
       "SuggestionOut": {
         "properties": {
+          "exchange": {
+            "description": "Each can teach the other a skill that they want, and both have room this week. Always false when no `relationship` was asked for.",
+            "title": "Exchange",
+            "type": "boolean"
+          },
           "person": {
             "$ref": "#/components/schemas/PersonRef"
           },
@@ -2402,6 +5497,15 @@
             "description": "They teach a related skill, not the one that is wanted",
             "title": "Related",
             "type": "boolean"
+          },
+          "relationship": {
+            "description": "`together` means that both are learning the skill, and nobody teaches",
+            "enum": [
+              "mentor",
+              "together"
+            ],
+            "title": "Relationship",
+            "type": "string"
           },
           "taught": {
             "$ref": "#/components/schemas/SkillRef"
@@ -2423,7 +5527,9 @@
           "taught",
           "related",
           "reasons",
-          "warnings"
+          "warnings",
+          "relationship",
+          "exchange"
         ],
         "title": "SuggestionOut",
         "type": "object"
@@ -2437,6 +5543,11 @@
             },
             "title": "Gaps",
             "type": "array"
+          },
+          "hidden_by_language": {
+            "description": "People left out because you asked for a language in common",
+            "title": "Hidden By Language",
+            "type": "integer"
           },
           "hints": {
             "items": {
@@ -2475,7 +5586,8 @@
           "gaps",
           "hints",
           "time_zone",
-          "rule_version"
+          "rule_version",
+          "hidden_by_language"
         ],
         "title": "SuggestionsOut",
         "type": "object"
@@ -2676,6 +5788,18 @@
             "title": "Is Sample",
             "type": "boolean"
           },
+          "portrait": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drawing you chose. Null means initials.",
+            "title": "Portrait"
+          },
           "time_zone": {
             "title": "Time Zone",
             "type": "string"
@@ -2686,7 +5810,8 @@
           "display_name",
           "email",
           "time_zone",
-          "is_sample"
+          "is_sample",
+          "portrait"
         ],
         "title": "UserOut",
         "type": "object"
@@ -2720,6 +5845,213 @@
           }
         },
         "title": "UserPatch",
+        "type": "object"
+      },
+      "VideoIdeaOut": {
+        "properties": {
+          "because": {
+            "title": "Because",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "words": {
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "words",
+          "level",
+          "because"
+        ],
+        "title": "VideoIdeaOut",
+        "type": "object"
+      },
+      "VideoIdeasOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VideoIdeaOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VideoIdeasOut",
+        "type": "object"
+      },
+      "VideoMarkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved",
+          "finished"
+        ],
+        "title": "VideoMarkIn",
+        "type": "object"
+      },
+      "VideoOut": {
+        "description": "Found by YouTube. Nobody reviewed it.\n\nThe details are null once they had to be cleared after 30 days. The link always works.",
+        "properties": {
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "finished": {
+            "description": "Only what the person said",
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "playlist"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when the channel stated it",
+            "title": "Language"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Length of a video",
+            "title": "Seconds"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "videos_inside": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of videos in a playlist",
+            "title": "Videos Inside"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "url",
+          "title",
+          "channel",
+          "thumbnail_url",
+          "published_at",
+          "seconds",
+          "videos_inside",
+          "language",
+          "saved",
+          "finished"
+        ],
+        "title": "VideoOut",
+        "type": "object"
+      },
+      "VideosOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VideoOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VideosOut",
         "type": "object"
       },
       "WaitingOut": {
@@ -2852,6 +6184,50 @@
         ],
         "title": "WhatIfOut",
         "type": "object"
+      },
+      "WhoIn": {
+        "additionalProperties": false,
+        "description": "Someone in one of your spaces, or someone in discovery.",
+        "properties": {
+          "membership_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membership Id"
+          },
+          "public_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Id"
+          },
+          "space_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Id"
+          }
+        },
+        "title": "WhoIn",
+        "type": "object"
       }
     }
   },
@@ -2910,6 +6286,58 @@
         "summary": "Demo",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/auth/guest": {
+      "post": {
+        "description": "Enter as a guest, without an account. Everything is private, and is deleted afterwards.",
+        "operationId": "enter_api_v1_auth_guest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestEntered"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Enter",
+        "tags": [
+          "guests"
         ]
       }
     },
@@ -3127,6 +6555,985 @@
         ]
       }
     },
+    "/api/v1/blocks": {
+      "get": {
+        "operationId": "list_blocks_api_v1_blocks_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Blocks",
+        "tags": [
+          "network"
+        ]
+      },
+      "post": {
+        "description": "Hide two people from each other everywhere, at once and both ways. They are not told.",
+        "operationId": "block_api_v1_blocks_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Block",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/blocks/{block_id}": {
+      "delete": {
+        "description": "You can see each other again. Nothing that was ended comes back.",
+        "operationId": "unblock_api_v1_blocks__block_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Block Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Unblock",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/contacts": {
+      "get": {
+        "description": "The latest 100, sent and received.",
+        "operationId": "list_contacts_api_v1_contacts_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Contacts",
+        "tags": [
+          "network"
+        ]
+      },
+      "post": {
+        "description": "Ask someone to connect about one skill, with a set sentence. There is no free text.",
+        "operationId": "send_contact_api_v1_contacts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Send Contact",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/contacts/{contact_id}/accept": {
+      "post": {
+        "description": "Agree. You both get a private pair, and see each other's public names in it.",
+        "operationId": "accept_contact_api_v1_contacts__contact_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Accept Contact",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/contacts/{contact_id}/decline": {
+      "post": {
+        "operationId": "decline_contact_api_v1_contacts__contact_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Decline Contact",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/contacts/{contact_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_contact_api_v1_contacts__contact_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Withdraw Contact",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/demo/answer": {
+      "post": {
+        "description": "Let the invented person accept, or confirm that a session took place.\n\nNobody is really there, so an interface must say that this is a simulation.",
+        "operationId": "answer_api_v1_demo_answer_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/profile": {
+      "get": {
+        "description": "A complete invented profile. The same scenario and variant always give the same one.",
+        "operationId": "get_profile_api_v1_demo_profile_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario",
+            "required": true,
+            "schema": {
+              "enum": [
+                "beginner",
+                "mentor",
+                "exchange",
+                "two_beginners",
+                "international",
+                "helper"
+              ],
+              "title": "Scenario",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The next number is another person",
+            "in": "query",
+            "name": "variant",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "The next number is another person",
+              "maximum": 9999,
+              "minimum": 0,
+              "title": "Variant",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_zone",
+            "required": false,
+            "schema": {
+              "default": "Asia/Kolkata",
+              "title": "Time Zone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "description": "Delete this guest's copy, and make the same one again. The old token stops working.",
+        "operationId": "reset_api_v1_demo_reset_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestEntered"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Reset",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/demo/scenarios": {
+      "get": {
+        "description": "The situations that a guest can choose from.",
+        "operationId": "list_scenarios_api_v1_demo_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Scenarios",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/api/v1/discover": {
+      "get": {
+        "description": "People who also switched discovery on, best first, with reasons.",
+        "operationId": "search_api_v1_discover_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "worldwide",
+              "enum": [
+                "worldwide",
+                "country",
+                "city",
+                "institution",
+                "department"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "relationship",
+            "required": false,
+            "schema": {
+              "default": "any",
+              "enum": [
+                "any",
+                "mentor",
+                "together",
+                "exchange",
+                "can_help"
+              ],
+              "title": "Relationship",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z]{2,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 5,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/discover/{public_id}": {
+      "get": {
+        "description": "What one person chose to show.",
+        "operationId": "view_api_v1_discover__public_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPersonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "View",
+        "tags": [
+          "network"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health_api_v1_health_get",
@@ -3165,6 +7572,146 @@
         "summary": "Health",
         "tags": [
           "service"
+        ]
+      }
+    },
+    "/api/v1/institutions": {
+      "get": {
+        "description": "At most ten. Nobody checks who studies where.",
+        "operationId": "find_institutions_api_v1_institutions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Find Institutions",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "description": "Add a missing one. If it is on the list already, that one is returned.",
+        "operationId": "add_institution_api_v1_institutions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstitutionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstitutionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Add Institution",
+        "tags": [
+          "accounts"
         ]
       }
     },
@@ -3237,6 +7784,48 @@
         ]
       }
     },
+    "/api/v1/lists": {
+      "get": {
+        "description": "Every fixed choice for a profile. It changes only with a new version.",
+        "operationId": "get_lists_api_v1_lists_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Lists",
+        "tags": [
+          "service"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "get_me_api_v1_me_get",
@@ -3263,7 +7852,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignedInOut"
+                  "$ref": "#/components/schemas/MeOut"
                 }
               }
             },
@@ -3486,6 +8075,185 @@
         ]
       }
     },
+    "/api/v1/me/discovery": {
+      "delete": {
+        "description": "Switch discovery off at once. Waiting contacts are closed, and your pairs stay.",
+        "operationId": "withdraw_profile_api_v1_me_discovery_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Withdraw Profile",
+        "tags": [
+          "network"
+        ]
+      },
+      "get": {
+        "description": "What people outside your communities can see. Off until you switch it on.",
+        "operationId": "get_discovery_api_v1_me_discovery_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Discovery",
+        "tags": [
+          "network"
+        ]
+      },
+      "put": {
+        "description": "Switch discovery on, or replace everything that it shows.",
+        "operationId": "publish_api_v1_me_discovery_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoveryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Publish",
+        "tags": [
+          "network"
+        ]
+      }
+    },
     "/api/v1/me/email": {
       "post": {
         "description": "Change the address you sign in with. It works at once, and is not checked by email.",
@@ -3553,6 +8321,334 @@
         "summary": "Change Email",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/me/learner-profile": {
+      "get": {
+        "operationId": "get_learner_profile_api_v1_me_learner_profile_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Learner Profile",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "put": {
+        "description": "Replace all of it. Every field is optional, and one that is left out is cleared.",
+        "operationId": "replace_learner_profile_api_v1_me_learner_profile_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Replace Learner Profile",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/me/learning-log/{date}": {
+      "put": {
+        "description": "What you worked on, today or yesterday by your own clock.",
+        "operationId": "write_log_api_v1_me_learning_log__date__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogEntryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Write Log",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/me/notifications": {
+      "get": {
+        "operationId": "list_notifications_api_v1_me_notifications_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Notifications",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/read": {
+      "post": {
+        "operationId": "read_notifications_api_v1_me_notifications_read_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Read Notifications",
+        "tags": [
+          "activity"
         ]
       }
     },
@@ -3626,8 +8722,452 @@
         ]
       }
     },
+    "/api/v1/me/progress": {
+      "get": {
+        "description": "Your own XP, streak and achievements. Nobody else can read them.",
+        "operationId": "get_progress_api_v1_me_progress_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Progress",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/pairs": {
+      "get": {
+        "description": "The people you are connected with. Each pair is also a space.",
+        "operationId": "list_pairs_api_v1_pairs_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Pairs",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/paths": {
+      "get": {
+        "operationId": "list_paths_api_v1_paths_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Paths",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "description": "Tell the person who runs the service. A copy of what you can see is kept with it.",
+        "operationId": "report_api_v1_reports_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Report",
+        "tags": [
+          "network"
+        ]
+      }
+    },
+    "/api/v1/resources": {
+      "get": {
+        "description": "Checked links. With `skill_id`, also a web search for when none of them suits.",
+        "operationId": "list_resources_api_v1_resources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skill_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saved",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Saved",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Resources",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
+    "/api/v1/resources/{resource_id}/mark": {
+      "put": {
+        "operationId": "mark_resource_api_v1_resources__resource_id__mark_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Resource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Mark Resource",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/v1/spaces": {
       "get": {
+        "description": "Your communities. Private pairs are in `GET /pairs`.",
         "operationId": "list_spaces_api_v1_spaces_get",
         "parameters": [
           {
@@ -4378,6 +9918,155 @@
         "summary": "Cancel Invite",
         "tags": [
           "invites"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/leaderboard": {
+      "get": {
+        "description": "This week, for those who joined. Shown once enough people take part.",
+        "operationId": "get_leaderboard_api_v1_spaces__space_id__leaderboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Leaderboard",
+        "tags": [
+          "activity"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/leaderboard/me": {
+      "put": {
+        "operationId": "set_leaderboard_api_v1_spaces__space_id__leaderboard_me_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Set Leaderboard",
+        "tags": [
+          "activity"
         ]
       }
     },
@@ -5284,6 +10973,76 @@
         ]
       }
     },
+    "/api/v1/spaces/{space_id}/member-skills": {
+      "get": {
+        "description": "The skills of every member at once, without levels.",
+        "operationId": "list_skills_of_all_api_v1_spaces__space_id__member_skills_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillsOfAllOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Skills Of All",
+        "tags": [
+          "members"
+        ]
+      }
+    },
     "/api/v1/spaces/{space_id}/members": {
       "get": {
         "operationId": "list_members_api_v1_spaces__space_id__members_get",
@@ -5954,7 +11713,7 @@
         ]
       },
       "post": {
-        "description": "Ask someone to teach you at a time. It expires after 72 hours, or when that time comes.",
+        "description": "Ask someone to teach you, or to learn with you, at a time.\n\nIt expires after 72 hours, or when that time comes.",
         "operationId": "send_request_api_v1_spaces__space_id__requests_post",
         "parameters": [
           {
@@ -7228,6 +12987,172 @@
         ]
       }
     },
+    "/api/v1/spaces/{space_id}/sessions/{session_id}/resources": {
+      "get": {
+        "operationId": "get_session_resources_api_v1_spaces__space_id__sessions__session_id__resources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Session Resources",
+        "tags": [
+          "resources"
+        ]
+      },
+      "put": {
+        "operationId": "set_session_resources_api_v1_spaces__space_id__sessions__session_id__resources_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionResourcesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Set Session Resources",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/v1/spaces/{space_id}/sessions/{session_id}/seats": {
       "post": {
         "description": "Take a free seat.",
@@ -7319,6 +13244,172 @@
         "summary": "Join Session",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/v1/spaces/{space_id}/sessions/{session_id}/videos": {
+      "get": {
+        "operationId": "get_session_videos_api_v1_spaces__space_id__sessions__session_id__videos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Get Session Videos",
+        "tags": [
+          "videos"
+        ]
+      },
+      "put": {
+        "operationId": "set_session_videos_api_v1_spaces__space_id__sessions__session_id__videos_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "space_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Space Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionVideosIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Set Session Videos",
+        "tags": [
+          "videos"
         ]
       }
     },
@@ -7500,7 +13591,7 @@
     },
     "/api/v1/spaces/{space_id}/suggestions": {
       "get": {
-        "description": "Who could help with one skill, or with everything on your learning list, and why.",
+        "description": "Who could help with one skill, or with everything on your learning list, and why.\n\nWith a `relationship`, the answer can also hold people who would learn a skill together with\nyou, and says which languages you share. `any` shows the kind that you prefer first.\nWithout it, only helpers are given.",
         "operationId": "get_suggestions_api_v1_spaces__space_id__suggestions_get",
         "parameters": [
           {
@@ -7540,6 +13631,28 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "relationship",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "any",
+                    "mentor",
+                    "together",
+                    "exchange"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationship"
             }
           },
           {
@@ -8009,6 +14122,337 @@
         "summary": "Get Waiting",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/v1/videos/ideas": {
+      "get": {
+        "description": "What to search for, from my own skills and goals. YouTube is not asked.",
+        "operationId": "list_video_ideas_api_v1_videos_ideas_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoIdeasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List Video Ideas",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/api/v1/videos/mine": {
+      "get": {
+        "description": "Everything I saved or finished, the latest first.",
+        "operationId": "list_my_videos_api_v1_videos_mine_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "List My Videos",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/api/v1/videos/search": {
+      "get": {
+        "description": "What YouTube finds, in its own order. Nobody reviewed it.\n\nAsk only when a person presses a button. The answer is 200 even when YouTube cannot be used:\n`state` says why, and `search_url` always works.",
+        "operationId": "search_videos_api_v1_videos_search_get",
+        "parameters": [
+          {
+            "description": "2 to 80 characters",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "2 to 80 characters",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "beginner",
+                    "intermediate",
+                    "advanced"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "video",
+                    "playlist"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "description": "Preferred, not guaranteed",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z]{2}(-[A-Za-z]{2,4})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Preferred, not guaranteed",
+              "title": "Language"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundVideosOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Search Videos",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/api/v1/videos/{video_id}/mark": {
+      "put": {
+        "description": "Save it or say that I finished it. This gives no XP.",
+        "operationId": "mark_video_api_v1_videos__video_id__mark_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "video_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Video Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-csrf-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoMarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Refused, with a reason"
+          },
+          "5XX": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemOut"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "summary": "Mark Video",
+        "tags": [
+          "videos"
         ]
       }
     }

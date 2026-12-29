@@ -1,12 +1,17 @@
 import uuid
+from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
+from app.about import service as about
+from app.about.schemas import AboutOut
 from app.accounts import service as accounts
 from app.accounts.models import Membership
 from app.db import Db
 from app.deps import require
+from app.network import service as network
 from app.permissions import Action
 from app.profiles import schemas as s
 from app.profiles import service
@@ -35,6 +40,7 @@ def _my_skill(row: MemberSkill) -> s.MySkillOut:
         level=row.level,
         target_level=row.target_level,
         open_to_requests=row.open_to_requests,
+        study_together=row.study_together,
     )
 
 
@@ -50,18 +56,52 @@ def add_skill(body: s.SkillIn, me: SkillManager, db: Db) -> s.SkillOut:
     return _skill(service.add_skill(db, me, name=body.name, area=body.area))
 
 
+def _about(db: Session, member: Membership, *, partner: bool) -> AboutOut | None:
+    if partner:
+        # The time zone is always there, because the two have to agree on times.
+        facts: about.Facts | None = network.facts_in_pair(db, member.user_id)
+    else:
+        facts = about.facts_of(db, [member.user_id]).get(member.user_id)
+    if facts is None:
+        return None
+    spoken = [{"code": code, "comfort": comfort} for code, comfort in facts.languages.items()]
+    return AboutOut.model_validate(
+        {**asdict(facts), "languages": spoken, "time_zone": member.user.time_zone}
+    )
+
+
+@router.get("/member-skills", tags=["members"])
+def list_skills_of_all(me: Viewer, db: Db) -> s.SkillsOfAllOut:
+    """The skills of every member at once, without levels."""
+    return s.SkillsOfAllOut(
+        items=[
+            s.SkillsOfOneOut(
+                id=member_id,
+                skills=[s.HeldName(skill=_skill(r.skill), direction=r.direction) for r in rows],
+            )
+            for member_id, rows in service.skills_of_all(db, me.space_id).items()
+        ]
+    )
+
+
 @router.get("/members/{membership_id}", tags=["members"])
 def get_member(membership_id: uuid.UUID, me: Viewer, db: Db) -> s.MemberProfileOut:
     """One person and the skills they offer or want. Never their goals or free time."""
+    in_pair = me.space.kind == "pair"  # Read first: looking up oneself unloads the space
     member = accounts.get_member(db, me.space_id, membership_id)
+    # As if they hid everything and took no requests, so that nothing contradicts a refusal
+    apart = member.user_id in network.hidden_from(db, me.user_id)
+    closed = {"open_to_requests": False, "study_together": False} if apart else {}
     return s.MemberProfileOut(
         id=member.id,
-        display_name=member.user.display_name,
+        display_name=member.name,
+        portrait=member.user.portrait,
         role=member.role,
         skills=[
-            s.MemberSkillOut(**_my_skill(row).model_dump(exclude={"id"}))
+            s.MemberSkillOut(**{**_my_skill(row).model_dump(exclude={"id"}), **closed})
             for row in service.list_member_skills(db, member.id)
         ],
+        about=None if apart else _about(db, member, partner=in_pair and member.id != me.id),
     )
 
 

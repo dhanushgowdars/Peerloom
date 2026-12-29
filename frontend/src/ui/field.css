@@ -1,0 +1,295 @@
+@layer ui {
+  .ui-form {
+    display: grid;
+    align-content: start;
+    gap: var(--s5);
+    justify-items: start;
+  }
+  .ui-form > :is(.ui-field, .ui-cards, .ui-form-refused, .ui-tick.is-switch) {
+    width: 100%;
+  }
+  .ui-form-more {
+    display: block;
+    font-weight: 450;
+  }
+  .ui-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    gap: 6px;
+  }
+  .ui-label {
+    font-weight: 650;
+  }
+  .ui-optional {
+    color: var(--ink-2);
+    font-size: var(--t-s);
+    font-weight: 450;
+  }
+  .ui-hint {
+    margin-top: -4px;
+    color: var(--ink-2);
+    font-size: var(--t-s);
+    line-height: 1.4;
+  }
+  .is-cobalt .ui-hint {
+    color: inherit;
+  }
+  .ui-input {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 11px 15px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--edge);
+    border-radius: var(--r-control);
+    font-weight: 500;
+    line-height: 1.5;
+    transition: border-color var(--fast) ease;
+  }
+  textarea.ui-input {
+    resize: vertical;
+  }
+  select.ui-input {
+    padding-right: 44px;
+    appearance: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  .ui-input::placeholder {
+    color: var(--off-ink);
+    font-weight: 450;
+    opacity: 1;
+  }
+  .ui-input:focus-visible {
+    border-color: var(--cobalt);
+    outline-width: 2px;
+    outline-offset: 0;
+  }
+  .ui-input:disabled,
+  .ui-input[aria-disabled="true"] {
+    background: var(--well);
+    border-color: var(--line);
+    color: var(--off-ink);
+    cursor: default;
+  }
+  .ui-input[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: inset 0 0 0 0.5px var(--danger);
+  }
+  .ui-error {
+    display: flex;
+    align-items: start;
+    gap: 6px;
+    color: var(--danger);
+    font-size: var(--t-s);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .ui-error .icon {
+    margin-top: 2px;
+  }
+  .ui-left {
+    color: var(--ink-2);
+    font-size: var(--t-s);
+  }
+  .ui-with-end {
+    position: relative;
+    display: block;
+  }
+  .ui-with-end > input {
+    padding-right: 54px;
+  }
+  .ui-end {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 11px;
+    color: var(--ink-2);
+    place-items: center;
+  }
+  span.ui-end {
+    pointer-events: none;
+  }
+
+  .ui-tick {
+    display: grid;
+    align-items: start;
+    gap: 0 12px;
+    grid-template-columns: auto 1fr;
+  }
+  .ui-tick label {
+    padding: 10px 0;
+    cursor: pointer;
+    font-weight: 600;
+    line-height: 24px;
+  }
+  .ui-tick small {
+    display: block;
+    color: var(--ink-2);
+    font-weight: 450;
+    line-height: 1.4;
+  }
+  .ui-box {
+    position: relative;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin: 10px 0;
+    background: var(--paper);
+    border: 2px solid var(--edge);
+    border-radius: 8px;
+    color: #fff;
+    place-items: center;
+  }
+  /* The whole height of the row can be pressed. */
+  .ui-box::after,
+  .ui-switch::after {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    content: "";
+  }
+  .ui-box > span {
+    display: grid;
+  }
+  .ui-box .icon {
+    stroke-width: 3.2;
+  }
+  .ui-box[data-state="checked"] {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+  }
+  .ui-tick:has(:disabled) label {
+    color: var(--off-ink);
+    cursor: default;
+  }
+  .ui-box:disabled {
+    background: var(--off);
+    border-color: var(--off);
+    color: var(--off-ink);
+    cursor: default;
+  }
+  .ui-tick.is-switch {
+    grid-template-columns: 1fr auto;
+  }
+  .ui-switch {
+    position: relative;
+    display: block;
+    width: 52px;
+    height: 32px;
+    padding: 0;
+    margin: 6px 0;
+    background: var(--edge);
+    border: 0;
+    border-radius: 16px;
+    transition: background-color var(--fast) ease;
+  }
+  .ui-switch::after {
+    top: -6px;
+    left: 4px;
+  }
+  .ui-thumb {
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
+    background: #fff;
+    border-radius: 50%;
+    transition: translate var(--fast) var(--out);
+  }
+  .ui-switch[data-state="checked"] {
+    background: var(--cobalt);
+  }
+  .ui-switch[data-state="checked"] .ui-thumb {
+    translate: 20px;
+  }
+  .ui-switch:disabled {
+    background: var(--off);
+    cursor: default;
+  }
+
+  .ui-cards .ui-label {
+    margin-bottom: 8px;
+  }
+  .ui-cards-in {
+    display: grid;
+    gap: 8px;
+  }
+  .ui-cards-in.is-2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+  .ui-cards-in.is-3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+  .ui-card {
+    position: relative;
+    display: grid;
+    align-items: start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    color: var(--ink-2);
+    cursor: pointer;
+    grid-template-columns: 20px 1fr auto;
+    transition: background-color var(--fast) ease;
+  }
+  .ui-card b {
+    display: block;
+    color: var(--ink);
+  }
+  .ui-card input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    background: var(--paper);
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    appearance: none;
+    cursor: inherit;
+    outline: none;
+  }
+  .ui-card input:checked {
+    border: 6px solid var(--cobalt);
+  }
+  .ui-card:has(:checked) {
+    background: var(--cobalt-wash);
+    box-shadow: inset 0 0 0 2px var(--cobalt);
+  }
+  .ui-card:has(:focus-visible) {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+  .ui-card:has(:disabled) {
+    background: var(--well);
+    box-shadow: none;
+    color: var(--off-ink);
+    cursor: default;
+  }
+  .ui-card:has(:disabled) b {
+    color: var(--off-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-card:not(:has(:checked, :disabled)):hover {
+      background: var(--well);
+    }
+    .ui-input:not(:disabled, [aria-invalid]):hover {
+      border-color: var(--ink-2);
+    }
+    button.ui-end:hover {
+      background: var(--well);
+      color: var(--ink);
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Checks the public demonstration from outside. Only when someone starts it by hand.
+name: Demo check
+on:
+  workflow_dispatch:
+    inputs:
+      address:
+        description: "Address of the demonstration, such as https://peerloom.onrender.com"
+        required: true
+      cold:
+        description: "Also wait 17 minutes, until the server sleeps, and check that a guest is still there"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 backend/check_live.py "$ADDRESS" $([ "$COLD" = true ] && echo --cold)
+        env:
+          ADDRESS: ${{ inputs.address }}
+          COLD: ${{ inputs.cold }}

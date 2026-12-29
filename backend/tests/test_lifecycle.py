@@ -48,6 +48,7 @@ from tests.conftest import (
     make_settings,
     skill,
 )
+from tests.strangers import contact, learn, opt_in, teach
 
 NEW = "a different long password"
 Visitor = Callable[[], Person]
@@ -262,6 +263,9 @@ def test_deleting_an_account_removes_the_person_and_keeps_the_history(
 ) -> None:
     ana, made = full_life(world, new_person, clock)
     space, mina, bo = world.space, world.member, made["bo"]
+    opt_in(ana, "Anapublicname", teach("SQL"))
+    opt_in(bo, "Bo", learn("SQL"))
+    ok(contact(ana, bo, "teach"))
     preview = ok(ana.get("/me/deletion-preview"))
     assert preview == {
         "sessions_cancelled": 2, "seats_given_up": 0, "people_affected": 2, "requests_closed": 3,
@@ -280,7 +284,8 @@ def test_deleting_an_account_removes_the_person_and_keeps_the_history(
     everything = "".join(
         str(row) for table in Base.metadata.sorted_tables for row in db.execute(select(table))
     )
-    for secret in ("Anasecretname", ana.email, "secret goal", "secret message", f"note by {me}"):
+    words = ("Anasecretname", "Anapublicname", "secret goal", "secret message", f"note by {me}")
+    for secret in (*words, ana.email, ana.ids["public"]):
         assert secret not in everything, secret
     for model in (MemberSkill, Goal, Availability):
         query = select(func.count()).select_from(model).where(model.membership_id == me)

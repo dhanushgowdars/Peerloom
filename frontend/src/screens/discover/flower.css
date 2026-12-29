@@ -1,0 +1,286 @@
+/* One unit of the picture is one hundredth of its width, divided by how wide its frame is. */
+.discover-flower {
+  position: relative;
+  width: 100%;
+  max-width: calc(max(380px, 100svh - var(--over, 330px)) * var(--ratio));
+  margin: 0 auto;
+  aspect-ratio: var(--ratio);
+  container-type: inline-size;
+}
+.discover-flower > svg {
+  position: absolute;
+  overflow: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.discover-flower path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.discover-petal, .discover-flower li, .discover-bed) {
+  --bed: var(--cobalt-tint);
+}
+:is(.discover-petal, .discover-flower li, .discover-bed).is-1 {
+  --bed: color-mix(in srgb, var(--sky) 62%, var(--paper));
+}
+:is(.discover-petal, .discover-flower li, .discover-bed).is-2 {
+  --bed: color-mix(in srgb, var(--blossom) 55%, var(--paper));
+}
+:is(.discover-petal, .discover-flower li, .discover-bed).is-both {
+  --bed: color-mix(in srgb, var(--mint) 58%, var(--paper));
+}
+:is(.discover-petal, .discover-flower li, .discover-bed).is-teach {
+  --bed: color-mix(in srgb, var(--butter) 42%, var(--paper));
+}
+.discover-petal {
+  stroke: var(--bed);
+}
+.discover-route path {
+  animation: discover-draw 280ms var(--out) both;
+  stroke: var(--cobalt);
+  stroke-dasharray: 1;
+  stroke-width: 5px;
+}
+.discover-route.is-teach path,
+.discover-route .is-back {
+  stroke: var(--ink);
+}
+/* Nobody teaches here, so the line is not one arrow. It is dashed, as between the two portraits. */
+.discover-route.is-both path {
+  animation: none;
+  stroke: var(--ink);
+  stroke-dasharray: 3 12;
+}
+@keyframes discover-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.discover-flower > .discover-me,
+.discover-flower > .discover-skill,
+.discover-flower li {
+  position: absolute;
+  translate: -50% -50%;
+}
+.discover-me .ui-portrait {
+  width: calc(100cqw / var(--vw) * 102);
+  height: calc(100cqw / var(--vw) * 102);
+  border: 4px solid var(--paper);
+}
+.discover-me b {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  padding: 1px 11px;
+  background: var(--ink);
+  border-radius: 8px;
+  color: #fff;
+  font-size: var(--t-xs);
+  translate: -50% 0;
+}
+.discover-skill {
+  z-index: 1;
+  max-width: 11em;
+  padding: 7px 14px;
+  background: var(--cobalt);
+  border-radius: 11px;
+  color: #fff;
+  font-size: clamp(var(--t-xs), 100cqw / var(--vw) * 19, 1.125rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  width: max-content;
+}
+/* The whole name is beside the picture and in the table. */
+.discover-skill-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.discover-skill small {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 550;
+}
+.discover-skill.is-teach {
+  background: var(--ink);
+}
+.discover-skill.is-both {
+  background: var(--mint);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+.discover-flower button,
+.discover-strip button {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 24px;
+  justify-items: center;
+}
+.discover-flower button .ui-portrait {
+  width: calc(100cqw / var(--vw) * var(--face));
+  height: calc(100cqw / var(--vw) * var(--face));
+  min-width: 46px;
+  min-height: 46px;
+  transition:
+    transform var(--slow) var(--out),
+    box-shadow var(--fast) ease;
+}
+.discover-flower button b {
+  overflow: hidden;
+  max-width: calc(100cqw / var(--vw) * (var(--face) + 26));
+  padding: 0 5px;
+  /* A line may pass behind a name, never through it. */
+  background: var(--bed);
+  border-radius: 6px;
+  font-size: clamp(var(--t-xs), 100cqw / var(--vw) * 17, var(--t-m));
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discover-flower button[aria-pressed="true"] .ui-portrait {
+  box-shadow: 0 0 0 4px var(--cobalt);
+  transform: scale(1.1);
+}
+.discover-flower button[aria-pressed="true"] b {
+  margin-top: calc(100cqw / var(--vw) * var(--face) * 0.05 + 4px);
+}
+:is(.discover-flower li, .discover-strip) .ui-portrait.has-drawing {
+  background: var(--paper);
+}
+.discover-marks {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: calc(50% + 100cqw / var(--vw) * var(--face) * 0.22);
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.is-left .discover-marks {
+  right: calc(50% + 100cqw / var(--vw) * var(--face) * 0.22);
+  left: auto;
+}
+.discover-marks i {
+  display: grid;
+  width: 21px;
+  height: 22px;
+  place-items: center;
+}
+.discover-marks i.is-butter {
+  background: var(--butter);
+}
+.discover-marks i.is-paper {
+  background: var(--ink);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .discover-flower button:not([aria-pressed="true"]):hover .ui-portrait {
+    transform: scale(1.06);
+  }
+  a.discover-skill:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+.discover-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 0 var(--gutter) 6px;
+  margin: 0 calc(-1 * var(--gutter));
+  scrollbar-width: none;
+}
+.discover-bed {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  padding: 10px 14px 10px;
+  background: var(--bed);
+  border-radius: 26px;
+  justify-items: start;
+}
+.discover-bed .discover-skill {
+  position: sticky;
+  left: 14px;
+  padding: 3px 10px;
+  font-size: var(--t-s);
+  max-width: none;
+}
+.discover-strip ul {
+  display: flex;
+  gap: 10px;
+}
+.discover-strip button {
+  width: 66px;
+  min-height: 76px;
+}
+.discover-strip .ui-portrait {
+  width: 54px;
+  height: 54px;
+  margin-top: 5px;
+}
+.discover-strip b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--t-s);
+  font-weight: 650;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discover-strip [aria-pressed="true"] .ui-portrait {
+  box-shadow: 0 0 0 4px var(--cobalt);
+}
+.discover-strip .discover-marks {
+  top: 0;
+  left: 38px;
+}
+
+/* Every line, where all of them are drawn. Kinds differ in shape, and not only in colour. */
+.discover-lines path {
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-linecap: round;
+  stroke-width: 3px;
+}
+.discover-lines.is-teach path {
+  stroke: var(--ink);
+}
+.discover-lines.is-both path {
+  stroke: var(--mint-ink);
+}
+.discover-lines.is-both .is-can path {
+  stroke-dasharray: 10 9;
+}
+.discover-lines .is-asked path {
+  stroke-dasharray: 0.1 10;
+  stroke-width: 6px;
+}
+.discover-lines .is-agreed path {
+  stroke-width: 8px;
+}
+.discover-lines .is-done path {
+  stroke-width: 10px;
+}
+.discover-lines .is-done .is-inner {
+  stroke: var(--paper);
+  stroke-width: 4px;
+}
+.discover-lines .is-trunk {
+  stroke-width: 5px;
+}
+.discover-lines .is-chosen.is-can path {
+  stroke-width: 6px;
+}

@@ -1,0 +1,23 @@
+.privacy main {
+  display: grid;
+  max-width: 760px;
+  gap: 32px;
+  padding: clamp(16px, 4vh, 40px) clamp(16px, 4vw, 64px) 72px;
+}
+.privacy h1 {
+  font-size: var(--t-open);
+  font-stretch: 114%;
+  line-height: 1.06;
+}
+.privacy .privacy-first {
+  font-size: var(--t-l);
+  font-weight: 550;
+  line-height: 1.42;
+}
+.privacy section {
+  display: grid;
+  gap: 12px;
+}
+.privacy section p {
+  max-width: 68ch;
+}

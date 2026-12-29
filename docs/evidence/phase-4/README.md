@@ -11,7 +11,7 @@ Every person, space and result here is invented. This phase says nothing about w
 
 | Check | Result |
 | --- | --- |
-| Tests in CI, PostgreSQL 16, Python 3.12 and 3.13 | 1,168 passed, none failed or skipped |
+| Tests in CI, PostgreSQL 16, Python 3.12 and 3.13 | 1,142 passed, none failed or skipped. This said 1,168 until Phase 5, because 26 tests that run in two jobs were counted twice. |
 | Tests from earlier phases | Every one is still present and passing. Four files changed: a table count twice, one new route in the permission list, and the sample's fingerprint leaves out one new, empty column. |
 | Browser journeys, with no network | 10 passed |
 | Branch coverage of the backend and engine | 98% |

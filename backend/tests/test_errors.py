@@ -103,8 +103,12 @@ def test_other_constraint_errors_are_not_mistaken_for_friendly_ones(
 
 
 def test_modules_do_not_use_each_others_tables() -> None:
-    """Architecture rule 1. A Membership or Skill may be named, for its type, by any module."""
-    modules = ("accounts", "profiles", "events", "discovery", "organiser", "sessions")
+    """Architecture rule 1. Any module may name a Membership, Skill or Direction, for its type."""
+    # `guests` copies whole rows of every table, and `app/erasure.py` deletes them.
+    modules = (
+        "accounts", "profiles", "events", "discovery", "organiser", "sessions",
+        "about", "network", "resources", "activity",
+    )  # fmt: skip
     for module in modules:
         for file in (APP / module).glob("*.py"):
             for node in ast.walk(ast.parse(file.read_text("utf-8"))):
@@ -113,11 +117,13 @@ def test_modules_do_not_use_each_others_tables() -> None:
                 owner = node.module.removeprefix("app.")
                 if owner.endswith(".models") and not owner.startswith(module):
                     for name in node.names:
-                        assert name.name in {"Membership", "Skill"}, f"{file}: {name.name}"
+                        assert name.name in {"Membership", "Skill", "Direction"}, (
+                            f"{file}: {name.name}"
+                        )
 
 
 def test_every_table_is_registered() -> None:
-    assert len(models.Base.metadata.tables) == 21
+    assert len(models.Base.metadata.tables) == 40
 
 
 def test_the_engine_knows_nothing_about_the_web_or_the_database() -> None:

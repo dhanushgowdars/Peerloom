@@ -1,0 +1,75 @@
+.discover-ask {
+  display: grid;
+  gap: 14px;
+}
+.discover-ask blockquote {
+  padding: 16px 20px;
+  background: var(--cobalt-tint);
+  border-radius: 20px 20px 20px 4px;
+  font-size: var(--t-l);
+  font-weight: 650;
+}
+.discover-answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.discover-received {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.discover-received > li {
+  display: grid;
+  align-items: center;
+  gap: 14px 22px;
+  padding: 16px 24px 16px 16px;
+  background: var(--blossom);
+  border-radius: var(--r-panel);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.discover-received .ui-portrait {
+  background: var(--paper);
+}
+.discover-received h2 {
+  margin-bottom: 4px;
+  font-size: var(--t-xl);
+}
+.discover-received .ui-button.is-soft {
+  background: var(--paper);
+  box-shadow: none;
+}
+.discover-past {
+  margin-top: 28px;
+}
+.discover-past summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.discover-past li {
+  padding: 8px 0;
+}
+.discover-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 44px;
+}
+@media (width < 720px) {
+  .discover-received > li {
+    align-items: start;
+    padding: 16px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .discover-received > li > .ui-portrait {
+    width: 60px;
+    height: 60px;
+  }
+  .discover-received > li > div:last-child {
+    grid-column: 1 / -1;
+  }
+}

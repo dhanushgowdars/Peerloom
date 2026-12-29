@@ -1,0 +1,183 @@
+.connections .ui-head {
+  margin-bottom: 14px;
+}
+.connections-view {
+  display: grid;
+  align-items: start;
+  gap: 20px clamp(24px, 3vw, 48px);
+  margin-top: 14px;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 410px);
+}
+.connections-main {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  justify-items: center;
+}
+.connections-main > .discover-strip {
+  min-width: 0;
+  justify-self: stretch;
+}
+.connections-main > .discover-flower {
+  --over: 350px;
+}
+.connections-main > .discover-flower.is-many {
+  --over: 300px;
+}
+.connections-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connections-bar p {
+  font-weight: 650;
+}
+.connections-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+}
+.connections-key li,
+.connections-ties > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+:is(.connections-key, .connections-ties) i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: var(--ink);
+  border-radius: 7px;
+  color: #fff;
+  place-items: center;
+}
+.connections-line {
+  width: 40px;
+  height: 12px;
+  flex: none;
+}
+.connections-ties i {
+  margin: 0 9px;
+}
+.connections-list {
+  width: 100%;
+  border-top: 1px solid var(--ink);
+}
+.connections-list li {
+  border-bottom: 1px solid var(--line);
+}
+.connections-list button {
+  display: grid;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-radius: var(--r-row);
+  text-align: left;
+  grid-template-columns: auto minmax(90px, 0.6fr) minmax(0, 1.6fr);
+}
+.connections-list button[aria-pressed="true"] {
+  background: var(--cobalt-tint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .connections-list button:not([aria-pressed="true"]):hover {
+    background: var(--well);
+  }
+}
+.connections-list b {
+  overflow-wrap: anywhere;
+}
+.connections-ties {
+  display: grid;
+  gap: 5px;
+}
+.connections-detail {
+  display: grid;
+  overflow: hidden;
+  gap: 16px;
+  padding: clamp(20px, 2vw, 30px) clamp(20px, 2vw, 30px) 0;
+  background: var(--ink);
+  border-radius: var(--r-panel);
+  color: #fff;
+}
+.connections-detail :focus-visible {
+  outline-color: var(--butter);
+}
+.connections-detail h2 {
+  font-size: var(--t-h2);
+}
+.connections-detail li {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  grid-template-columns: 22px 1fr;
+}
+.connections-detail li .icon {
+  color: var(--butter);
+}
+.connections-act {
+  display: grid;
+  gap: 4px;
+}
+.connections-act .ui-button.is-text {
+  color: #fff;
+}
+.connections-detail > .ui-portrait {
+  width: 50%;
+  max-width: 180px;
+  justify-self: center;
+}
+.connections-explore {
+  display: grid;
+  gap: 0 clamp(32px, 6vw, 96px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+.connections-explore .ui-section > :not(header) + :not(header) {
+  margin-top: 16px;
+}
+.connections-level {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.connections-changes li {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+}
+@media (width < 1080px) {
+  .connections-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .connections-aside .connections-detail {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+@media (width < 720px) {
+  .connections > .ui-segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .connections-list button {
+    padding: 12px 4px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .connections-ties {
+    grid-column: 2;
+    font-size: var(--t-s);
+  }
+}

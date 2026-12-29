@@ -226,6 +226,7 @@ def test_joining_an_open_session(world: World, new_person: NewPerson, db: Sessio
     assert (shown["id"], shown["seats_free"]) == (made["id"], 1)
     assert set(shown) == {
         "id", "skill", "teacher", "starts_at", "ends_at", "seat_count", "seats_free",
+        "kind",
     }  # fmt: skip
     # Not to those who already take part
     for person in (world.organiser, world.member):

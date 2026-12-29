@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** every backend module is built, in [`backend/`](../backend/README.md). A plain interface is in `frontend/`, and its design comes in Phase 5. **Update when:** a module, dependency or runtime component changes.
+**Status:** every backend module is built, in [`backend/`](../backend/README.md). The interface is in `frontend/`. **Update when:** a module, dependency or runtime component changes.
 
 The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the system diagram, architecture rules and folder layout. This document adds module ownership, request handling and configuration.
 
@@ -16,6 +16,12 @@ Only the owning module writes to a table. Other modules use its service function
 | `profiles` | `skills`, `skill_links`, `member_skills`, `goals`, `availability` | `accounts`, `events` | 1 |
 | `discovery` | `recommendations` | `accounts`, `profiles`, `sessions` (read), `engine` | 2 |
 | `sessions` | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`. Also the shared `idempotency_keys`, through `app/idempotency.py`. | `accounts`, `profiles`, `events` | 3 |
+| `about` | `learner_profiles`, `institutions`: languages, studies, ways of learning, portrait | `accounts`, `profiles` | Complete scope |
+| `network` | `discovery_profiles`, `discovery_skills`, `contacts`, `blocks`, `reports` | `accounts`, `profiles`, `about`, `sessions`, `events`, `engine` | Complete scope |
+| `resources` | `resources`, `path_steps`, `resource_marks`, `session_resources` | `profiles`, `sessions` | Complete scope |
+| `videos` | `videos`, `video_searches`, `video_marks`, `session_videos`. The only module that uses the internet, and only when a key is set (D87). | `profiles`, `sessions` | Final refinements |
+| `activity` | `notifications`, `xp_events`, `learning_log` | Called by `events` in the same transaction | Complete scope |
+| `guests` | `sandboxes`. Makes, resets and deletes private copies. | Every module, as a person would | Complete scope |
 | `organiser` | Nothing. Reads summaries from the other modules. | `accounts`, `profiles`, `discovery`, `sessions` | 2 and 3 |
 | `events` | `events` | Nothing | 1 |
 | `engine` | Nothing. Plain data in, plain data out. | Nothing | 2 |
@@ -60,7 +66,7 @@ These are working choices. Exact versions are chosen and pinned when a phase sta
 | Lint, format, types | Ruff, mypy | 1 |
 | Tests | See [testing strategy](TESTING_STRATEGY.md) | 1 onwards |
 | Interface | React, Vite, TypeScript | 4 |
-| Styling | Tailwind CSS, when the design is chosen | 5 |
+| Styling | Plain CSS with [tokens](../frontend/src/styles/tokens.css), and Radix parts | 5 |
 
 ## Changes from this design
 
@@ -76,7 +82,7 @@ Each links to the [decision log](DECISION_LOG.md) where it needed a decision.
 
 ## The interface
 
-- `frontend/` is one React application without a router, state or component library. `src/api.ts` is the only file that talks to the API.
+- `frontend/` is one React application without a router or state library. `src/lib/api.ts` is the only file that talks to the API. Each page is its own file, loaded when it is opened.
 - The Docker image builds it, and the API sends it from the same address. No other server, cookie rule or cross-origin setting is needed.
 - It may load nothing from another site. The browser enforces this, and so do the tests.
 

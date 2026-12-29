@@ -5,7 +5,7 @@ from typing import Annotated, Self
 from pydantic import AfterValidator, AwareDatetime, Field, StringConstraints, model_validator
 
 from app.schemas import Input, Output, PersonRef, SkillRef, Text
-from app.sessions.models import AskStatus, SessionStatus
+from app.sessions.models import AskStatus, SessionKind, SessionStatus
 
 
 def _minute(value: datetime) -> datetime:
@@ -53,10 +53,15 @@ class WantedIn(Input):
 
 
 class RequestIn(WantedIn):
-    """Ask someone to teach you. They must be open to requests for this skill."""
+    """Ask someone to teach you, or to learn a skill together with you.
+
+    A teacher must be open to requests for the skill. To learn together, you must both be
+    learning it with `study_together` on. In a private pair it is enough that you both learn it.
+    """
 
     to: uuid.UUID = Field(description="Their membership")
     message: Text | None = None
+    kind: SessionKind = "teach"
 
 
 class AnotherTimeIn(Input):
@@ -84,6 +89,7 @@ class RequestOut(Output):
     ends_at: datetime
     expires_at: datetime
     message: str | None
+    kind: SessionKind = Field(description="`together` means that nobody teaches")
     status: AskStatus
     previous_id: uuid.UUID | None = Field(description="The request this answers with another time")
     swap_id: uuid.UUID | None
@@ -126,6 +132,9 @@ class SessionOut(Output):
     starts_at: datetime
     ends_at: datetime
     seat_count: int
+    kind: SessionKind = Field(
+        description="In a `together` session nobody teaches, and `teacher` is only the host"
+    )
     status: SessionStatus
     version: int
     agenda: str | None
@@ -160,6 +169,7 @@ class OpenSessionOut(Output):
     starts_at: datetime
     ends_at: datetime
     seat_count: int
+    kind: SessionKind
     seats_free: int
 
 
@@ -168,7 +178,10 @@ class OpenSessionsOut(Output):
 
 
 class SessionPatch(Input):
-    """Agenda and notes can be changed by anyone taking part. The rest is for the teacher."""
+    """Agenda and notes can be changed by anyone taking part. The rest is for the teacher or host.
+
+    In a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams.
+    """
 
     version: Version
     agenda: LongText | None = None
@@ -201,5 +214,7 @@ class ReflectionIn(Input):
     happened: bool
     note: LongText | None = Field(None, description="Only you can read this")
     new_level: Annotated[int, Field(ge=1, le=3)] | None = Field(
-        None, description="For learners. Self-reported, and never lowers a level."
+        None,
+        description="For learners, and for both people who learn together. Self-reported, and "
+        "never lowers a level.",
     )

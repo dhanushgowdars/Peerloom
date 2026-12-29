@@ -62,10 +62,10 @@ Always lock in this order, and by ascending identifier within each type, to avoi
 4. Swap
 5. Requests
 6. Sessions
-7. Users, just before adding bookings, or to change or delete an account
+7. Users, before accepting, taking a seat or adding bookings, to block someone, or to change or delete an account
 8. Seats and bookings
 
-Step 7 exists because two people booking each other in different spaces hold different memberships. Without it, PostgreSQL could stop one of them for a deadlock while checking for overlap.
+Step 7 exists because two people booking each other in different spaces hold different memberships. Without it, PostgreSQL could stop one of them for a deadlock while checking for overlap. Someone who blocks locks both users too, so an answer at the same moment comes either before the block or is refused.
 
 ## Migrations
 
@@ -106,6 +106,18 @@ The row in `users` stays, with `deleted_at`, because past sessions and history p
 | `0003` | 3 | `requests`, `swaps`, `sessions`, `seats`, `bookings`, `reflections`, `idempotency_keys`, and the trigger that keeps final statuses |
 
 | `0004` | 4 | `known_devices`, `users.deleted_at`, and the session status `unconfirmed` |
+| `0005` | Complete scope | `institutions`, `learner_profiles`, portraits, and who would learn together |
+| `0006` | Complete scope | `kind` on requests, sessions and suggestions |
+| `0007` | Complete scope | `discovery_profiles`, `discovery_skills`, `contacts`, `blocks`, `reports`, private pairs |
+| `0008` | Complete scope | `resources`, `resource_marks`, `session_resources`, `path_steps` |
+| `0009` | Complete scope | `learning_log`, `xp_events`, `notifications` |
+| `0010` | Complete scope | `sandboxes`, and triggers that keep guest copies apart |
+| `0011` | Complete scope | `blocks.seen_name`, so that a person can recognise whom they blocked |
+| `0012` | Complete scope | Indexes that make deleting a guest copy fast |
+| `0013` | Complete scope | `blocks.place`: where someone was blocked (D85) |
+| `0014` | Final refinements | `videos`, `video_searches`, `video_marks`, `session_videos`. Everything that came from YouTube can be empty, because it is cleared before 30 days (D88). |
+| `0015` | Final refinements | One block for two people, without a place (D89). `memberships.shown_name`: the name that someone has in a private pair (D90) |
+| `0016` | Before hosting | No account name in private pairs that are older than D90 (D92) |
 
 Going back to `0003` stops if an `unconfirmed` session exists, because the earlier version cannot store it. Restore a backup instead.
 

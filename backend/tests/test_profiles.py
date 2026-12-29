@@ -213,7 +213,7 @@ def fill(world: World) -> None:
 def test_others_see_skills_but_not_goals_or_free_time(world: World) -> None:
     fill(world)
     seen = world.organiser.get(f"{world.space}/members/{world.member.ids['membership']}")
-    assert set(seen.json()) == {"id", "display_name", "role", "skills"}
+    assert set(seen.json()) == {"id", "display_name", "portrait", "role", "skills", "about"}
     assert [(s["direction"], s["skill"]["name"]) for s in seen.json()["skills"]] == [
         ("teach", "SQL"),
         ("learn", "Figma"),
@@ -252,3 +252,28 @@ def test_history_holds_no_contents(world: World, db: Session) -> None:
         "subject_id",
         "created_at",
     }
+
+
+def test_the_preferred_kind_of_partner(world: World) -> None:
+    path = f"{world.space}/me"
+    assert world.member.get(path).json()["preferred_relationship"] is None
+    limit = world.member.get(path).json()["weekly_limit"]
+    changed = world.member.patch(path, {"preferred_relationship": "together"}).json()
+    assert (changed["preferred_relationship"], changed["weekly_limit"]) == ("together", limit)
+    changed = world.member.patch(path, {"weekly_limit": 5}).json()
+    assert (changed["preferred_relationship"], changed["weekly_limit"]) == ("together", 5)
+    changed = world.member.patch(path, {"preferred_relationship": None}).json()
+    assert changed["preferred_relationship"] is None
+    for bad in ({"preferred_relationship": "friend"}, {"weekly_limit": None}, {"weekly_limit": 0}):
+        assert world.member.patch(path, bad).status_code == 422
+
+
+def test_the_skills_of_everyone_come_at_once_without_levels(world: World) -> None:
+    space = world.space
+    skill = world.member.get(space + "/skills").json()["items"][0]
+    body = {"skill_id": skill["id"], "direction": "teach", "level": 2}
+    assert world.member.post(space + "/me/skills", body).status_code == 201
+    items = world.organiser.get(space + "/member-skills").json()["items"]
+    mine = next(one for one in items if one["id"] == world.member.ids["membership"])
+    assert mine["skills"] == [{"skill": skill, "direction": "teach"}]
+    assert code_of(world.stranger.get(space + "/member-skills")) == (404, "not_found")

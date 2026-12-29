@@ -14,8 +14,12 @@ from app.discovery.service import Snapshot
 from app.permissions import Action
 from app.schemas import Limit, PersonRef, SkillRef
 from engine import RULES
+from engine.combine import Item
 from engine.graph import Link
 from engine.suggest import Reason
+from engine.together import Fact
+
+OWN_LEVEL = {"same_level", "near_level"}  # Where 0 means "new to it", and must be said
 
 router = APIRouter(prefix="/spaces/{space_id}", tags=["discovery"])
 
@@ -25,7 +29,7 @@ TimeViewer = Annotated[Membership, Depends(require(Action.VIEW_SHARED_TIME))]
 
 
 def _person(snapshot: Snapshot, id_: uuid.UUID) -> PersonRef:
-    return PersonRef(id=id_, display_name=snapshot.names[id_])
+    return PersonRef(id=id_, display_name=snapshot.names[id_], portrait=snapshot.portraits[id_])
 
 
 def _people(snapshot: Snapshot, ids: Iterable[uuid.UUID]) -> list[PersonRef]:
@@ -57,18 +61,35 @@ def _reason(snapshot: Snapshot, reason: Reason, time_zone: str) -> s.ReasonOut:
     return s.ReasonOut(
         code=reason.code,
         skills=[_skill(snapshot, id_) for id_ in reason.skills],
-        levels=reason.levels or None,
+        levels=reason.levels if reason.levels or reason.code in OWN_LEVEL else None,
         goals=goals,
         times=times,
+        languages=list(reason.languages) if isinstance(reason, Fact) else [],
+        interests=list(reason.interests) if isinstance(reason, Fact) else [],
     )
 
 
 @router.get("/suggestions")
 def get_suggestions(
-    me: TimeViewer, db: Db, skill_id: uuid.UUID | None = None, limit: Limit = 20
+    me: TimeViewer,
+    db: Db,
+    skill_id: uuid.UUID | None = None,
+    limit: Limit = 20,
+    relationship: s.RelationshipFilter | None = None,
 ) -> s.SuggestionsOut:
-    """Who could help with one skill, or with everything on your learning list, and why."""
-    snapshot, myself, answer = service.get_suggestions(db, me, skill_id, limit)
+    """Who could help with one skill, or with everything on your learning list, and why.
+
+    With a `relationship`, the answer can also hold people who would learn a skill together with
+    you, and says which languages you share. `any` shows the kind that you prefer first.
+    Without it, only helpers are given.
+    """
+    items: list[Item]
+    if relationship is None:
+        snapshot, myself, usual = service.get_suggestions(db, me, skill_id, limit)
+        items, gaps, hidden = [Item(p, "mentor") for p in usual.people], usual.gaps, 0
+    else:
+        snapshot, myself, found = service.get_combined(db, me, skill_id, limit, relationship)
+        items, gaps, hidden = list(found.items), found.gaps, found.hidden_by_language
     zone = me.user.time_zone
     hints: list[s.Hint] = []
     if skill_id is None and not any(myself.wants(skill) for skill in myself.learns):
@@ -78,16 +99,18 @@ def get_suggestions(
     return s.SuggestionsOut(
         items=[
             s.SuggestionOut(
-                person=_person(snapshot, item.member_id),
-                wanted=_skill(snapshot, item.wanted),
-                taught=_skill(snapshot, item.taught),
-                related=not item.direct,
-                reasons=[_reason(snapshot, r, zone) for r in item.reasons],
-                warnings=[_reason(snapshot, r, zone) for r in item.warnings],
+                person=_person(snapshot, item.person.member_id),
+                wanted=_skill(snapshot, item.person.wanted),
+                taught=_skill(snapshot, item.person.taught),
+                related=not item.person.direct,
+                reasons=[_reason(snapshot, r, zone) for r in item.person.reasons],
+                warnings=[_reason(snapshot, r, zone) for r in item.person.warnings],
+                relationship=item.relationship,
+                exchange=item.exchange,
             )
-            for item in answer.people[:limit]
+            for item in items[:limit]
         ],
-        total=len(answer.people),
+        total=len(items),
         gaps=[
             s.GapOut(
                 skill=_skill(snapshot, gap.skill),
@@ -96,11 +119,12 @@ def get_suggestions(
                 not_above=gap.not_above,
                 full=gap.full,
             )
-            for gap in answer.gaps
+            for gap in gaps
         ],
         hints=hints,
         time_zone=zone,
-        rule_version=RULES,
+        rule_version=RULES if relationship is None else service.ALL_RULES,
+        hidden_by_language=hidden,
     )
 
 
@@ -166,6 +190,7 @@ def get_replacements(
                 starts_at=item.starts_at,
                 ends_at=item.ends_at,
                 time_changes=item.time_changes,
+                relationship=item.relationship,
                 reasons=[_reason(snapshot, r, zone) for r in item.suggestion.reasons]
                 if item.suggestion
                 else [],

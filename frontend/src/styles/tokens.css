@@ -1,0 +1,99 @@
+/* Peerloom, "Portraits". Everything visual starts here: use a token, or add one.
+   Later layers win, whatever their selectors. A screen's own css is in no layer, so it always wins. */
+@layer base, old, ui;
+
+:root {
+  /* Ground and ink */
+  --paper: #fff;
+  --well: #f4f5fb;
+  --line: #e2e3ee;
+  --edge: #85819c; /* around things that can be filled in: 3 to 1 on paper */
+  --ink: #191431;
+  --ink-2: #57526f;
+  --ink-hover: #2c2550;
+
+  /* Colour has a meaning.
+     Cobalt: what you can do, and what comes to you. Ink: what you give, and where you are.
+     Butter: time that you share, and now. Blossom: someone waits for you. Mint: it is done.
+     Sky has no meaning. It is a ground for people. One strong field for each view. */
+  --cobalt: #2f49f5;
+  --cobalt-deep: #1f35d0;
+  --cobalt-tint: #e4e9ff;
+  --cobalt-wash: #eef1ff;
+  --butter: #ffd84d;
+  --butter-soft: #ffe796;
+  --blossom: #ffccd8;
+  --mint: #c0ebd3;
+  --mint-ink: #0d5c3a;
+  --sky: #cfdfff;
+  --danger: #96111d;
+  --danger-deep: #78101a;
+  --danger-soft: #ffe3e3;
+  --off: #e4e5ef;
+  --off-ink: #66627d;
+
+  /* Type: Mona Sans. Headings are wider and tighter, never in capitals. */
+  --sans: "Mona Sans Variable", system-ui, sans-serif;
+  --t-xs: 0.8125rem; /* 13: marks and the phone bar only */
+  --t-s: 0.90625rem; /* 14.5: second lines */
+  --t-m: 1rem;
+  --t-l: 1.125rem; /* 18: names, first sentences */
+  --t-xl: 1.25rem; /* 20: h3 */
+  --t-h2: clamp(1.4375rem, 1.25rem + 0.7vw, 1.875rem);
+  --t-h1: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --t-show: clamp(1.75rem, 1.35rem + 1.8vw, 2.875rem); /* the one large sentence of a view */
+
+  --t-open: clamp(2.25rem, min(1.2rem + 3.4vw, 9.6vh), 4.25rem); /* the pages before signing in */
+
+  /* Space, in steps of four */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 28px;
+  --s7: 40px;
+  --s8: 64px;
+  --gutter: clamp(16px, 3vw, 44px);
+  --page: 1360px;
+
+  /* Corners grow with the size of a thing. They are never all the same. */
+  --r-mark: 7px;
+  --r-tag: 10px;
+  --r-control: 14px;
+  --r-row: 20px;
+  --r-panel: 28px;
+
+  /* Only what floats has a shadow. */
+  --lift: 0 0 0 1px var(--line), 0 10px 30px rgb(25 20 49 / 0.18);
+  --lift-small: 0 1px 3px rgb(25 20 49 / 0.16);
+
+  /* Motion answers a press, in under 300 ms. */
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 160ms;
+  --slow: 280ms;
+
+  /* What lies over what */
+  --z-bar: 10;
+  --z-dock: 20;
+  --z-pop: 40;
+  --z-toast: 60;
+
+  --bar: 72px;
+  --dock: 0px; /* how much of a phone the floating bar covers */
+
+  /* Widths, written in media queries because they cannot be variables there:
+       width < 720px    phone: one column, floating bar
+       width < 960px    tablet: main columns stack
+       width < 1180px   small laptop: third columns move below
+     Design at 1534 x 729 first. That is the owner's screen. */
+  color-scheme: light;
+  accent-color: var(--cobalt);
+}
+@media (width < 720px) {
+  :root {
+    --r-panel: 24px;
+    --bar: 60px;
+    --dock: 92px;
+  }
+}

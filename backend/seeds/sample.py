@@ -7,6 +7,7 @@ are generated from a fixed seed. Nobody here is real, and the email domain canno
 import random
 import uuid
 from datetime import UTC, datetime
+from functools import lru_cache
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -211,12 +212,19 @@ def _generated() -> list[dict[str, Any]]:
     return people
 
 
+@lru_cache
+def everyone() -> list[dict[str, Any]]:
+    """The 64 people, in a fixed order. Guests get private copies of them, so do not change it."""
+    return _written() + _generated()
+
+
 def remove_sample(session: Session) -> None:
-    """Delete the sample space and its accounts, and nothing else."""
-    samples = select(Space.id).where(Space.is_sample).scalar_subquery()
+    """Delete the shared sample space and its accounts. Guests keep their private copies."""
+    shared = Space.is_sample, Space.sandbox_id.is_(None)
+    samples = select(Space.id).where(*shared).scalar_subquery()
     session.execute(delete(Event).where(Event.space_id.in_(samples)))
-    session.execute(delete(Space).where(Space.is_sample))
-    session.execute(delete(User).where(User.is_sample))
+    session.execute(delete(Space).where(*shared))
+    session.execute(delete(User).where(User.is_sample, User.sandbox_id.is_(None)))
 
 
 def load_sample(session: Session) -> int:
@@ -227,7 +235,7 @@ def load_sample(session: Session) -> int:
     session.add(Space(id=SPACE_ID, name=SPACE_NAME, time_zone=TIME_ZONE, is_sample=True, **stamp))
     session.flush()
 
-    people = _written() + _generated()
+    people = everyone()
     for number, person in enumerate(people):
         user_id, me = _id("user", number), _id("membership", number)
         session.add(

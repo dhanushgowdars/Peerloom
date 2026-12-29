@@ -2,7 +2,7 @@
 
 **Status:** complete and frozen in Phase 4. Later changes need an entry in the history below. **Update when:** an endpoint is added or changed.
 
-The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](../README.md#api).
+The committed [OpenAPI file](api/openapi.json) is the exact contract. Run the [backend](../backend/README.md) and open `/docs` to browse it. This document records conventions and endpoints. The original prototype's API is described in the [README](ORIGINAL_PROTOTYPE.md#api).
 
 ## Conventions
 
@@ -47,6 +47,7 @@ Built. `GET /health` also reports whether the service can reach its database.
 | `POST /invites/accept` | Join with a code | Signed in |
 | `GET`, `PATCH …` | Space details | Member to read, organiser to change |
 | `GET …/members` | Member list | Member |
+| `GET …/member-skills` | The skills of every member at once, without levels | Member |
 | `GET …/members/{id}` | One person and the skills they offer or want | Member |
 | `PATCH`, `DELETE …/members/{id}` | Change role, remove or leave | Organiser, or self to leave |
 | `GET`, `POST …/invites`, `DELETE …/invites/{id}` | Manage invites | Organiser |
@@ -103,6 +104,22 @@ Built. Account management, and one count for what needs the person.
 
 The first three return a new `csrf_token`, which replaces the old one.
 
+### Guests
+
+A guest is a normal account inside a private copy of the sample, so every other route works as usual. When `guest_mode` is off, the list says `available: false`, and the rest answer 404. `guests_only` says that this server has no accounts at all, so an interface should not offer to sign in.
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /demo/scenarios` | The scenarios that can be tried | Anyone |
+| `GET /demo/profile?scenario=&variant=&time_zone=` | A filled-in profile, which can be edited. The same number always gives the same answer, and the next number gives another one. | Anyone |
+| `POST /auth/guest` | Make a copy for this profile, and sign in to it. Returns `space_id` and `partner`. | Anyone, but not while signed in to a real account |
+| `POST /demo/reset` | Delete the copy and make it again from the profile that was sent first. Returns the same as entering. | Guest |
+| `POST /demo/answer` | An invented person agrees: `what` is `request`, `swap`, `contact` or `session` | Guest |
+
+- A copy ends after 2 hours without use, and after 8 hours in any case. From then on, every route answers `not_signed_in`.
+- `partner.id` is a membership. In `international` it is a public id, for `GET /discover/{id}`.
+- Entering and resetting return a new `csrf_token`.
+
 ## Every refusal
 
 Decide by `code`. The `title` is a plain sentence that can be shown as it is. This table is
@@ -151,6 +168,86 @@ complete, and a test compares it with the source.
 | 503 | `unavailable`, `sample_not_loaded` | The database cannot be reached, or there is no sample space |
 | other | `http_error` | For example 405 for a method that does not exist |
 
+### Refusals for guests
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 403 | `not_a_guest` | Only a guest can reset, or ask for an answer |
+| 409 | `signed_in` | Someone is signed in to a real account. Offer to sign out first. |
+| 409 | `already_answered` | Nobody else has to confirm this session. Read it again. |
+| 503 | `demo_full` | Every guest place is taken. Say so, and show the pictures. |
+| 403 | `guests_only` | This server is a demonstration without real accounts. Offer to try it as a guest. |
+
+### Resources and activity
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 422 | `invalid_day` | A learning log is for today or yesterday only |
+| 422 | `unknown_resource` | Not on the list of resources. Read the list again. |
+
+### Profiles, languages and learning together
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 409 | `not_together` | They are not both learning this skill with learning together switched on. Also the answer when one of them blocked the other. |
+| 422 | `unknown_institution` | Not on the list. Search again, or add it. |
+| 422 | `link_not_allowed` | In a private pair, a link must be from Jitsi, Google Meet, Zoom or Microsoft Teams |
+
+Existing codes are used in these new places:
+
+- `week_full` also means that one of the two already has three sessions of learning together in seven days.
+- `not_offered` is also the answer when one person blocked the other, including for something that was already waiting.
+- `sample_account` is also the answer when a demo account adds an institution.
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /lists` | Fixed choices for a profile | Anyone |
+| `GET`, `PUT /me/learner-profile` | Own studies, languages and portrait. `PUT` replaces all of it. | Signed in |
+| `GET /institutions?query=`, `POST /institutions` | Find at most ten, or add one. Adding a known one returns it. | Signed in |
+| `GET …/members/{id}` | Now has `about`, which is null when the person hides it or entered nothing | Member |
+| `GET …/suggestions?relationship=` | `any`, `mentor`, `together` or `exchange`. Without it, the answer is that of version 1, `exchange` is always false and `hidden_by_language` is 0. | Member |
+| `POST …/requests` with `kind: together` | `teacher_id` is the person who was asked. They only host: `i_teach` is false for both, both may give `new_level`, and there is one seat. | Member |
+| `GET …/sessions/{id}/replacements` | Each result now has a `relationship`, which is the `kind` to ask for | Affected person |
+
+### Discovery, contacts, pairs, blocks and reports
+
+| Status | Code | Meaning, and what the interface should do |
+| --- | --- | --- |
+| 403 | `discovery_off` | This server does not offer discovery. Hide it. Leaving, blocking and reporting still work. |
+| 403 | `discovery_closed` | Switch your own discovery profile on first |
+| 403 | `account_too_new` | Contacts can be sent a day after joining |
+| 409 | `show_first` | To filter by a field, show your own first. The title names it. |
+| 409 | `already_connected` | There is already a private pair with this person |
+| 409 | `they_asked_first` | This person has asked you. Offer to answer. |
+| 409 | `asked_before` | The same person can be asked again after 90 days |
+| 409 | `not_taking_contacts` | Not possible now. No reason is given, and the interface should not guess one. |
+| 409 | `too_many_contacts` | Five contacts are waiting. Withdraw one, or wait. |
+| 409 | `too_many_pairs` | You have 20 private pairs. End one first. |
+| 409 | `already_closed` | The other person is no longer available. Remove the buttons. |
+
+### Videos from YouTube
+
+Separate from the checked lessons, never reviewed, and without XP (D87, D88, D91).
+
+| Method and path | Purpose | Who |
+| --- | --- | --- |
+| `GET /videos/search?q=&level=&kind=&language=` | Search YouTube. Always 200: `state` is `ok`, `off`, `used_up`, `wait` or `unavailable`, and `search_url` always works. Send it when the person presses Search, never while they type. | Signed in |
+| `GET /videos/ideas` | Words to search for, from one's own skills and goals. Never asks YouTube. | Signed in |
+| `GET /videos/mine` | Saved or finished | Signed in |
+| `PUT /videos/{id}/mark` | Save, or say that it is finished | Signed in |
+| `GET`, `PUT …/sessions/{id}/videos` | At most 10 for a session | Participant |
+
+- Show the title and the order exactly as they come, apart from the lessons, with YouTube's icon.
+- After 28 days without being read again, everything except the address is empty.
+- `state` can be `ok` with an older `read_at`: an answer up to 28 days old is shown when YouTube cannot be asked.
+
+### Blocks and names
+
+A block hides two people from each other everywhere, wherever it was made, and ends their pair (D89). Members of a shared community stay in its member list. In a pair, `display_name` is the public name, never the name of the account (D90), `portrait` is shown as in a community, and `about` holds what the partner shows in discovery, and the time zone (D86).
+
+A person who is hidden, blocked, switched off, in another demonstration or unknown always gives
+the same 404.
+
 ## The committed description
 
 [api/openapi.json](api/openapi.json) is the exact description of every request and answer. A
@@ -169,3 +266,5 @@ uv run python -m app.cli describe > ../docs/api/openapi.json
 | 2 | Suggestions and the graph take a `limit`, and return the total. Suggestions also return `hints` about missing profile information. No scores are returned. |
 | 3 | Added withdrawing a swap, keeping half a swap and previewing a departure (D58). Leaving a space now also ends coming sessions and requests. The graph has a `completed` lens, a `learned` link and `connections`. |
 | 4 | Added changing the password and email, signing out other browsers, deleting an account and `GET …/waiting`. Sessions have `answer_by` and can be `unconfirmed`. A `too_large` refusal. Errors are now described in OpenAPI. |
+| Final refinements | Added searching YouTube and videos in sessions. A block works for the whole account (D89), and a pair shows chosen names (D90). No field was removed. |
+| Before hosting | `GET /demo/scenarios` also says `guests_only`. No field was removed. |
