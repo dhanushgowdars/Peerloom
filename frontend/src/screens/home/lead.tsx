@@ -176,7 +176,7 @@ export function Ended() {
   return (
     <Panel tone="sky" label="This pair has ended" className="home-lead">
       <div className="home-lead-words">
-        <h2>You and {name} have ended this pair</h2>
+        <h2>Your pair with {name} has ended</h2>
         <p className="home-agenda">You can still read your sessions. Nothing new can be agreed.</p>
         <Buttons>
           <LinkButton look="ink" href={links.sessions()}>

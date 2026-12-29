@@ -77,12 +77,12 @@ type Known = {
   found: ReturnType<typeof useData<Suggestions>>;
 };
 
-/** In the order in which they run out: requests, sessions that are over, swaps, and contacts. */
+/** Requests come first, the soonest before the others: requests, sessions that are over, swaps, and contacts. */
 function questions(known: Known, contacts: Contact[]): Question[] {
   const { space, requests, coming, past } = known;
-  const mine = requests.filter(
-    (one) => one.status === "pending" && one.recipient.id === space.my_membership_id,
-  );
+  const mine = requests
+    .filter((one) => one.status === "pending" && one.recipient.id === space.my_membership_id)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const groups = new Map<string, Request[]>();
   for (const one of mine) {
     const key = one.swap_id ?? one.id;
@@ -128,8 +128,12 @@ function Loaded(known: Known) {
     <FirstStep />
   ) : best ? (
     <Meet one={best} zone={zone} />
+  ) : found.error && !found.data ? (
+    <ErrorState error={found.error} retry={found.reload} />
+  ) : found.data ? (
+    <NobodyYet gaps={found.data.gaps} />
   ) : (
-    <NobodyYet gaps={found.data?.gaps ?? []} />
+    <Skeleton shape="panel" times={1} />
   );
   // Whoever stands at the top already is not shown again below.
   const others = !next && !ask ? items.slice(1) : items;
@@ -190,8 +194,11 @@ function Loaded(known: Known) {
       </div>
       <AlsoWaiting shown={ask?.is} />
       {phone && <Streak />}
-      {busy ? [ahead, people] : [people, !fresh && ahead]}
-      {!fresh && !space.ended && <Learning space={space} skills={skills} week={week.data} />}
+      {busy ? [ahead, people] : [people, !fresh && (!space.ended || planned.length > 0) && ahead]}
+      {!fresh && !space.ended && (
+        // An empty week asks for free time already.
+        <Learning space={space} skills={skills} week={soon.length ? week.data : undefined} />
+      )}
     </>
   );
 }
