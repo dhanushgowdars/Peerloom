@@ -30,3 +30,5 @@ Actual results that show whether acceptance criteria were met. One folder for ea
 ```bash
 python3 docs/evidence/check_docs.py
 ```
+
+The live demonstration has its own page: [release](release/README.md).

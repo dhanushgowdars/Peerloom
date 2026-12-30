@@ -3,6 +3,7 @@
 Needs nothing but Python. It enters as two guests, and uses at most one search of YouTube's day.
 """
 
+import http.client
 import json
 import sys
 import time
@@ -12,7 +13,10 @@ from typing import Any
 
 API = "/api/v1"
 ASLEEP = 17 * 60  # Render puts a free server to sleep after 15 minutes.
-base = sys.argv[1].rstrip("/")
+WAKING = {502, 503, 504}  # What a host's proxy answers while the server behind it starts.
+LONGEST_START = 5 * 60
+PAUSE = 5
+base = ""
 failed: list[str] = []
 
 
@@ -27,13 +31,13 @@ class Visitor:
         self.cookie = self.token = self.space = ""
 
     def ask(
-        self, path: str, body: Any = None, origin: str = base, method: str = ""
+        self, path: str, body: Any = None, origin: str = "", method: str = ""
     ) -> tuple[int, Any, Any]:
         headers = {"Content-Type": "application/json", "User-Agent": "peerloom-check"}
         if self.cookie:
             headers |= {"Cookie": self.cookie, "X-CSRF-Token": self.token}
         if body is not None:
-            headers["Origin"] = origin
+            headers["Origin"] = origin or base
         data = None if body is None else json.dumps(body).encode()
         request = urllib.request.Request(  # noqa: S310
             base + path, data, headers, method=method or ("GET" if body is None else "POST")
@@ -59,12 +63,54 @@ class Visitor:
         return cookie
 
 
+def wake() -> tuple[bool, bool]:
+    """Ask until the application itself says that it and its database are ready.
+
+    Only answers that a starting server explains are asked again, and only for some minutes. The
+    second value says whether the server had to start.
+    """
+    start, slept = time.monotonic(), False
+    while True:
+        try:
+            status, answer, headers = Visitor().ask(f"{API}/health")
+            # A page to wait on can also be a 200, so the answer has to be the application's own.
+            ready = status == 200 and answer == {"status": "ok"}
+            starting = status in WAKING or (status == 200 and isinstance(answer, str))
+            found = f"{status} {headers.get('x-render-routing') or ''}".strip()
+        except (OSError, http.client.HTTPException) as error:
+            ready, starting, found = False, True, type(error).__name__
+        passed = time.monotonic() - start
+        slept = slept or not ready or passed >= PAUSE
+        print(f"     After {passed:.0f} s: {'ready' if ready else found}", flush=True)
+        if ready or not starting or passed >= LONGEST_START:
+            return ready, slept
+        time.sleep(PAUSE)
+
+
+def check_kept(guest: Visitor, before: Any, goal: Any) -> None:
+    """The same guest, with the cookie from before, still has exactly what they saved."""
+    ready, slept = wake()
+    check("The server started again", ready)
+    if not ready:
+        return
+    # Otherwise this shows nothing about a start. A visitor can have kept the server awake.
+    check("It had been asleep", slept)
+    status, me, _ = guest.ask(f"{guest.space}/me")
+    check("The same guest is still signed in", status == 200 and me["id"] == before["id"], status)
+    status, goals, _ = guest.ask(f"{guest.space}/me/goals")
+    kept = status == 200 and goal in goals["items"]
+    check("What the guest saved is still there", kept, status)
+
+
 def main() -> None:
+    global base
+    base = sys.argv[1].rstrip("/")
     nobody, one, two = Visitor(), Visitor(), Visitor()
-    start = time.monotonic()
+    check("The server is ready", wake()[0])
+    if failed:
+        sys.exit("Nothing else can be checked.")
     status, page, headers = nobody.ask("/")
     check("The first page opens", status == 200 and "Peerloom" in page)
-    print(f"     First answer after {time.monotonic() - start:.0f} s")
     check("Pages allow only their own scripts", "'self'" in headers["Content-Security-Policy"])
     check(
         "Browsers are told to use HTTPS", "max-age" in (headers["Strict-Transport-Security"] or "")
@@ -104,13 +150,10 @@ def main() -> None:
     saved = one.ask(f"{one.space}/me/goals", goal)
     check("A guest can save something", saved[0] == 201, saved[0])
     if "--cold" in sys.argv:
+        before = one.ask(f"{one.space}/me")[1]
         print(f"     Waiting {ASLEEP // 60} minutes, so that the server sleeps", flush=True)
         time.sleep(ASLEEP)
-        start = time.monotonic()
-        status, goals, _ = one.ask(f"{one.space}/me/goals")
-        print(f"     Answer after {time.monotonic() - start:.0f} s. Many seconds: it had slept.")
-        kept = status == 200 and goal["text"] in json.dumps(goals)
-        check("What the guest saved is still there", kept, status)
+        check_kept(one, before, saved[1])
     print(f"{len(failed)} failed: {', '.join(failed)}" if failed else "All checks passed.")
     sys.exit(bool(failed))
 

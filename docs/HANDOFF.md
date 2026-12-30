@@ -2,12 +2,13 @@
 
 Start here when resuming work. This page describes the present only. Rewrite it at the end of every phase, or whenever work pauses.
 
-**Last updated:** 29 December 2026
+**Last updated:** 30 December 2026
 
 ## Where things stand
 
 - **Phases 0 to 3 are complete** and merged.
 - **Phase 4 and the [complete scope](COMPLETE_SCOPE.md) are merged** into `main` (pull requests 5 and 7). All 7 CI jobs passed there. The [evidence](evidence/complete/README.md) covers every criterion except those of the owner: 4.5, 4.6, C38, and the owner's part of C49 and C50.
+- **The demonstration for guests is live** at <https://peerloom.onrender.com>, from commit `4038b43`. The [release evidence](evidence/release/README.md) says what was checked. It does not replace the walkthrough, or the owner's agreement with the page **Privacy**.
 - **The API is frozen.** A test fails on any change that is not recorded.
 - **The first design of Phase 5 was rejected** (D71). It stays on `design/peerloom-frontend`. Pull request 6 is closed.
 - **The repository is now called Peerloom.** Old addresses lead to it.
@@ -37,7 +38,9 @@ All of this is for the owner, in this order:
    ```
 
 2. Do the [walkthrough](OWNER_WALKTHROUGH.md), and report what was confusing (4.5). Each item is then fixed, or listed with a reason (4.6). Accept the screens or list what to change (C38, C49, C50). Agree with the page **Privacy**, or change it (D94).
-3. Approve the creation of the free database and server, and follow the [deployment guide](DEPLOYMENT.md). The plan is approved (D93). Nothing is deployed.
+3. In the repository's **About** box, put `https://peerloom.onrender.com` into **Website**, and correct the topic `docke` to `docker`.
+4. In **Settings**, **Advanced Security**, switch on **Dependabot alerts**. Under **Rules**, protect `main` against force pushes and deletion. Both are free for a public repository.
+5. Every 50 days, look at the workflow **Demo clean-up**. GitHub switches it off after 60 days without activity.
 
 ## Read in this order
 
@@ -73,6 +76,7 @@ All of this is for the owner, in this order:
 | Design concepts | `4038ec1`, branch `design/peerloom-v2` |
 | Complete scope, plan | `48536a4`, branch `plan/complete-scope` |
 | Complete scope, code | `7f56f7f`, branch `peerloom-complete`, merged as `0efea23` |
+| Deployed | `4038b43`, on 30 December 2026 |
 | Next tag | `m3-sessions`, on `d530dd8` |
 
 ## Things to know
@@ -104,4 +108,4 @@ All of this is for the owner, in this order:
 | --- | --- |
 | The walkthrough for 4.5 | Before a release. The roadmap says to revise the product if the journey is not useful. |
 | C38, C49 and C50 | Before the first release |
-| Licence, hosting and the future of `skill-sync/` | Phase 6 |
+| Licence and the future of `skill-sync/` | Phase 6 |

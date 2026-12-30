@@ -17,7 +17,7 @@ The skills that this project demonstrates, the choices behind it and what each o
 | **Security and privacy** | Permissions tested for every route, private copies for guests, chosen names, account-wide blocks, deletion that is searched for afterwards | [Security](SECURITY.md) |
 | **Responsive, accessible interface** | An own design system, a graph that is also a table, keyboard use, 360 to 1534 pixels | [`src/ui`](../frontend/src/ui), [screenshots](SCREENSHOTS.md) |
 | **Automated testing** | 1,778 backend tests, on a real PostgreSQL wherever data is involved, whole journeys in a browser, generated communities | [Testing](TESTING_STRATEGY.md) |
-| **CI/CD and hosting** | Seven CI jobs, one Docker image, a Blueprint for a free server, a daily clean-up. **Prepared, not deployed yet.** | [Workflows](../.github/workflows), [deployment](DEPLOYMENT.md) |
+| **CI/CD and hosting** | Seven CI jobs, one Docker image, a Blueprint for a free server, a daily clean-up. **Live** at <https://peerloom.onrender.com>. | [Workflows](../.github/workflows), [deployment](DEPLOYMENT.md) |
 | **Written decisions** | Almost 100 decisions, including those that were replaced | [Decision log](DECISION_LOG.md) |
 
 ## Decisions, and what they cost

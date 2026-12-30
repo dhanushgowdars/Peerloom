@@ -1,8 +1,8 @@
 # Public demonstration, free of charge
 
-**Status: the plan is approved (D93). Nothing is deployed yet.** The owner approves separately before anything is created at a host. Each step here is for the owner.
+**Status: live at <https://peerloom.onrender.com>** since 30 December 2026, from commit `4038b43`. The owner created the server and the database with these steps. [What was checked](evidence/release/README.md)
 
-What would be public is a **demonstration for guests only**. It has no accounts, everyone in it is invented, and each guest has a private copy. Discovery of strangers is off, and the server refuses to start if real accounts and discovery are combined.
+What is public is a **demonstration for guests only**. It has no accounts, everyone in it is invented, and each guest has a private copy. Discovery of strangers is off, and the server refuses to start if real accounts and discovery are combined.
 
 ## Where it runs
 
@@ -24,14 +24,14 @@ Read on 29 December 2026, through a search of the hosts' own pages. The hosts ca
 
 ## 1. Merge, in this order
 
-Done on 29 December 2026. Pull requests 5 and 7 are merged with a merge commit each, and `main` was then exactly the tested commit. Pull request 6 is closed without merging. What remains is the tag for Phase 3, with the commands in the [handoff](HANDOFF.md#next-action).
+Done on 29 December 2026. Pull requests 5 and 7 are merged with a merge commit each, and `main` was then exactly the tested commit. Pull request 6 is closed without merging. Pull requests 8 and 9 followed. What remains is the tag for Phase 3, with the commands in the [handoff](HANDOFF.md#next-action).
 
 ## 2. Before anything is created
 
-- [x] CI is green on `main`: all 7 jobs, on `0efea23`
+- [x] CI is green on `main`: all 7 jobs, on the deployed commit `4038b43`
 - [ ] The [walkthrough](OWNER_WALKTHROUGH.md) is done (4.5), and its issues are handled (4.6)
 - [ ] You have read the page **Privacy** in Peerloom, and agree with every sentence
-- [ ] You have approved the deployment
+- [x] You have approved the deployment
 
 ## 3. Make the database at Neon
 
@@ -88,6 +88,8 @@ Open **Actions**, **Demo check**, **Run workflow**, and enter the address. It ta
 - a real search of YouTube, and that the same search is not asked twice
 - that what a guest saved is still there after the server slept and started again
 
+**After the pause, 502 is a normal first answer.** Render's proxy can refuse a request at once while the server behind it still sleeps. So the script asks again, for five minutes at most, until the application itself says that it and its database are ready. Only then does it look for the same guest and the same saved goal, once and without a second try. If it fails with "It had been asleep", someone visited during the pause. Run it again.
+
 Then look yourself, which takes five minutes:
 
 | Do this | Expected result |
@@ -97,7 +99,7 @@ Then look yourself, which takes five minutes:
 | Enter on your phone, without Wi-Fi, and search **Resources** for `bread baking` | Videos with pictures and YouTube's mark. Each opens on YouTube. |
 | In Google's console, look at the quota of the API | One search was used for all of this |
 
-Last, put the address into the [README](../README.md), where it says **Live demonstration**, and into the field **Website** of the repository.
+The address is in the [README](../README.md). Also put it into the field **Website** of the repository.
 
 ## Changing it, and switching it off
 

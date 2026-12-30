@@ -1,10 +1,10 @@
 # Architecture
 
-**Status:** every module is built. The server is in [`backend/`](../backend/README.md) and the interface in [`frontend/`](../frontend/README.md). The hosting is prepared, and **nothing is deployed yet**. **Update when:** a module, dependency or runtime component changes.
+**Status:** every module is built. The server is in [`backend/`](../backend/README.md) and the interface in [`frontend/`](../frontend/README.md). A demonstration for guests is live at <https://peerloom.onrender.com>. **Update when:** a module, dependency or runtime component changes.
 
 Peerloom is one FastAPI service, one PostgreSQL database and one React application. This page shows the parts, what happens in a request, and why it was built this way. The [roadmap](PEERLOOM_ROADMAP.md#4-architecture) holds the approved architecture rules and the first plan.
 
-**On this page:** [Parts](#the-parts) · [One request](#one-request-from-start-to-finish) · [Decisions](#main-technical-decisions) · [Modules](#module-ownership) · [Transactions](#transactions) · [Interface](#the-interface) · [Hosting](#hosting-prepared-and-not-deployed)
+**On this page:** [Parts](#the-parts) · [One request](#one-request-from-start-to-finish) · [Decisions](#main-technical-decisions) · [Modules](#module-ownership) · [Transactions](#transactions) · [Interface](#the-interface) · [Hosting](#hosting)
 
 **Related:** [Database](DATABASE_DESIGN.md) · [Sessions and scheduling](SESSIONS.md) · [Security](SECURITY.md) · [Recommendation engine](RECOMMENDATION_ENGINE.md) · [API](API_CONTRACT.md)
 
@@ -200,9 +200,9 @@ Any failure undoes all of it, including the key.
 
 Nothing is cached, so a change to a profile or membership shows in the next answer.
 
-## Hosting, prepared and not deployed
+## Hosting
 
-**Nothing runs in public yet.** The plan is approved (D93), and the owner decides when anything is created. The settings are in [`render.yaml`](../render.yaml), and the steps in the [deployment guide](DEPLOYMENT.md).
+A demonstration for guests only runs at <https://peerloom.onrender.com> (D93). The settings are in [`render.yaml`](../render.yaml), and the steps in the [deployment guide](DEPLOYMENT.md).
 
 ```mermaid
 flowchart TB
@@ -214,5 +214,6 @@ flowchart TB
 ```
 
 - One address serves the pages and the API, so no cross-origin setting is needed.
-- The job at GitHub speaks to the database directly. The sleeping server is not woken (D96). It does nothing until the owner switches it on.
-- Search has only been tested against a stand-in for YouTube. It has not been tried with a real key.
+- The job at GitHub speaks to the database directly. The sleeping server is not woken (D96). The owner has switched it on.
+- The server asks YouTube with a real key. The automated tests use a stand-in.
+- The free server sleeps after 15 minutes. While it starts, Render can hold a request, or refuse it at once with 502. See the [evidence](evidence/release/README.md).

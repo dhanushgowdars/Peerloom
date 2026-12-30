@@ -196,7 +196,7 @@ Tests of approved decisions changed with them: blocks (D89), names in pairs (D90
 
 ## Before hosting
 
-Done after the final refinements, to prepare the [public demonstration](../../DEPLOYMENT.md). Nothing is deployed.
+Done after the final refinements, to prepare the [public demonstration](../../DEPLOYMENT.md). It was not deployed then. What happened later is in the [release evidence](../release/README.md).
 
 | What | How it was checked |
 | --- | --- |
