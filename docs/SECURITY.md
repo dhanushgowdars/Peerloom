@@ -1,6 +1,6 @@
 # Security
 
-**Status:** the controls on this page are built and tested. Nothing is deployed yet. No independent audit has been made. **Update when:** access, data, sessions or dependencies change.
+**Status:** the controls on this page are built and tested. A demonstration for guests only is public. No independent audit has been made. **Update when:** access, data, sessions or dependencies change.
 
 The [roadmap](PEERLOOM_ROADMAP.md#security-baseline) holds the security baseline, and the [product specification](PRODUCT_SPECIFICATION.md#permissions) holds the permission table. This document lists the threats, their controls and how each is proven.
 
@@ -240,7 +240,7 @@ Before adding one, check that it is needed, maintained, suitably licensed and fr
 
 Run `python -m app.cli check` with the production settings. It checks PostgreSQL's version, its logging, the tables, the database account and that no sample accounts exist. A server with `guests_only` never opens a real account, and must hold guests only. It changes nothing.
 
-A [demonstration for guests only](DEPLOYMENT.md) is approved as a plan (D93), and not deployed yet. A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
+A [demonstration for guests only](DEPLOYMENT.md) is live at <https://peerloom.onrender.com> (D93). A server with **real accounts** would first need a privacy notice for that use, data export, confirmation of email addresses, someone who handles reports, account recovery, a decision on younger users, and legal advice where relevant.
 
 ## Reviews
 
@@ -251,3 +251,4 @@ A [demonstration for guests only](DEPLOYMENT.md) is approved as a plan (D93), an
 | 2026-12-28 | Phase 3, by the developer. Not independent. | One more way to infer free time was recorded above. One fault was fixed: a clash caught only by the database gave a general error instead of a clear refusal. See the [evidence](evidence/phase-3/README.md). |
 | 2026-12-28 | Phase 4: the whole backend, by the developer. **Not independent.** | Nine findings, all fixed or recorded as limits. See the [evidence](evidence/phase-4/README.md#security-review). |
 | 2026-12-29 | Everything added by the complete scope in the backend, by a reviewer who had not written it. An automated review, not a professional one. | Eight faults were found, and all are fixed with tests in `tests/test_separate_names.py`, except that the possible deadlock between renaming and blocking was fixed by the order of locks and has no test. The most serious: a guest who finished a resource could not be deleted, a block could show who is behind a public name, and a partner in a pair saw what was hidden in discovery. |
+| 2026-12-30 | The release: dependencies, credentials in the whole history, workflows and their logs, and the live server from outside. By the developer, not independent. | No known vulnerability, no credential, and no open door was found. Two free settings at GitHub are recommended to the owner. See the [evidence](evidence/release/README.md#security-review). |

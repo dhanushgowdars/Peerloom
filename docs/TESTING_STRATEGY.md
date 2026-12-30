@@ -56,7 +56,7 @@ flowchart LR
 
 ## Verified results
 
-The latest run on `main` is [52543925627](https://github.com/dhanushgowdars/Peerloom/actions/runs/52543925627), at commit `0efea23`, on 29 December 2026. All seven jobs passed, as they did for the pull request at `7f56f7f`.
+These counts are from `main` at the deployed commit `4038b43`, run [52790227084](https://github.com/dhanushgowdars/Peerloom/actions/runs/52790227084), on 30 December 2026. All seven jobs passed. The correction of the live check then added 11 tests to the first job, in `tests/test_check_live.py`.
 
 | Job | Result |
 | --- | --- |
@@ -122,7 +122,7 @@ Where it is **no better** ([Learning together](evidence/together/README.md#where
 
 ### Not tested
 
-A real call to YouTube, a hosted server, Windows, macOS, Firefox, Safari, a real phone, a screen reader, use by real people, and an independent security review.
+Every screen on the hosted server, Windows, macOS, Firefox, Safari, a real phone, a screen reader, use by real people, and an independent security review.
 
 ## Suites
 

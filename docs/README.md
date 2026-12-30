@@ -28,7 +28,7 @@ Peerloom is documented for three kinds of reader. Start with the one that is you
 | Document | What is in it |
 | --- | --- |
 | [Demonstration](DEMO.md) | Start it with Docker, and a tour of five minutes |
-| [Deployment](DEPLOYMENT.md) | The free public demonstration, step by step. **Not deployed yet.** |
+| [Deployment](DEPLOYMENT.md) | The free public demonstration at <https://peerloom.onrender.com>, step by step |
 | [YouTube key](YOUTUBE_SETUP.md) | How to make and set one |
 | [Owner walkthrough](OWNER_WALKTHROUGH.md) | The last acceptance by the owner. **Not done yet.** |
 

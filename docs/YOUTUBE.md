@@ -1,6 +1,6 @@
 # Searching YouTube
 
-**Status:** built and tested with invented answers. **No real call to YouTube has been made yet.** **Update when:** a limit, a rule of YouTube or a step of the search changes.
+**Status:** built and tested with invented answers, and **working with a real key** on the [live demonstration](https://peerloom.onrender.com). **Update when:** a limit, a rule of YouTube or a step of the search changes.
 
 Peerloom has 76 lessons whose links and titles were checked by a program, and whose levels were set by hand. For every other subject, anyone who is signed in can search YouTube through its official Data API. Results keep YouTube's words and order, stand apart from the checked lessons, and are labelled as not reviewed. To switch this on, see [setting up the key](YOUTUBE_SETUP.md).
 
@@ -134,10 +134,10 @@ The full [comparison with Google's pages](evidence/complete/README.md#youtubes-r
 
 ## Not verified
 
-- **No real key has been used.** All tests use a [stand-in](../backend/tests/fake_youtube.py) that answers in the form of Google's documentation. If YouTube answers differently, no test here would notice.
+- **One real search is checked, and not every case.** The [check of the live server](evidence/release/README.md) found 11 results for "bread baking", and the same search was not sent twice. All automated tests use a [stand-in](../backend/tests/fake_youtube.py) that answers in the form of Google's documentation. If YouTube answers differently, no test here would notice.
 - The screenshots of a search show invented results.
 - How good real results are for a subject, a level or a language is not known.
 - The quota of 100 searches was read on Google's page on 29 December 2026. It was not tried.
-- The clean-up commands ran in a rehearsal on a local database. The scheduled workflow has not run against a hosted one.
+- The clean-up workflow ran against the hosted database by hand on 30 December 2026, and found nothing to delete yet. A run with something to delete was only rehearsed on a local database.
 
 The first real check is [step 6 of the set-up](YOUTUBE_SETUP.md#6-check-that-it-works).

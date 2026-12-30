@@ -13,7 +13,9 @@ Find who can teach you a skill, or learn it with you. See why you fit. Agree on 
 
 **Python · FastAPI · PostgreSQL · React · TypeScript · Playwright · Docker**
 
-**Live demonstration: coming.** It is [prepared](docs/DEPLOYMENT.md) and not online yet.
+### [Open the live demonstration](https://peerloom.onrender.com)
+
+For guests, without an account. The free server sleeps when nobody visits, so the first page can take a minute.
 
 [Run it in a few minutes](#try-it) · [Five-minute tour](docs/DEMO.md) · [All screenshots](docs/SCREENSHOTS.md) · [Engineering notes](docs/ENGINEERING.md)
 
@@ -99,7 +101,7 @@ The calendar marks the days when both are free, in your own time zone. A request
 | --- | --- |
 | [![Resources with a search and lessons by skill](docs/evidence/complete/screenshots/resources-1440x900.webp)](docs/evidence/complete/screenshots/resources-1440x900.webp) | [![Six video cards with invented titles and drawn pictures](docs/evidence/complete/screenshots/youtube-results-1440x900.webp)](docs/evidence/complete/screenshots/youtube-results-1440x900.webp) |
 
-> The YouTube search is built and tested against invented answers in the form that Google documents. **It has not been tried with a real key yet.** Without a key, the checked lessons and a link to YouTube remain.
+> The live demonstration searches YouTube with a real key. The automated tests use invented answers in the form that Google documents, and so does this picture. Without a key, the checked lessons and a link to YouTube remain.
 
 ### Keep going
 
@@ -242,7 +244,7 @@ All people and communities in these measurements are **synthetic**. They show th
 | API design and integration of an outside API | [Contract](docs/API_CONTRACT.md), [YouTube](docs/YOUTUBE.md) |
 | Security, permissions, privacy | [Security](docs/SECURITY.md), [`test_permissions.py`](backend/tests/test_permissions.py) |
 | Responsive, accessible interface with its own design system | [`frontend/src/ui`](frontend/src/ui), [design system](docs/design/brand/README.md) |
-| Automated testing, CI/CD, preparation for hosting | [Testing](docs/TESTING_STRATEGY.md), [workflows](.github/workflows) |
+| Automated testing, CI/CD, hosting on free plans | [Testing](docs/TESTING_STRATEGY.md), [workflows](.github/workflows) |
 
 ## Try it
 
@@ -264,7 +266,7 @@ Open <http://localhost:8000>, and press **Try as guest**. The [tour](docs/DEMO.m
 
 ## Deployment
 
-A **demonstration for guests only** is prepared for free plans: one Docker image at Render, a database at Neon and a daily clean-up at GitHub. Accounts and global discovery are switched off there. **It is not deployed yet.** [Step by step](docs/DEPLOYMENT.md)
+**Live:** <https://peerloom.onrender.com>. A demonstration for guests only, on free plans: one Docker image at Render, a database at Neon and a daily clean-up at GitHub. Accounts and global discovery are switched off there. [How it is set up](docs/DEPLOYMENT.md) · [What was checked](docs/evidence/release/README.md)
 
 ## Limits
 
@@ -272,7 +274,7 @@ A **demonstration for guests only** is prepared for free plans: one Docker image
 - **Global discovery is off on every public server**, also in the guest demonstration. It works on your own computer with invented people. It stays off until emails are confirmed, someone handles reports, and there is advice on younger users.
 - **No email.** Nobody is told outside the application, and a forgotten password is reset by whoever runs the server.
 - **Levels are what people say about themselves.**
-- **Tested in Chromium only.** Not with a screen reader, on Windows, on a real phone or on a public server.
+- **Tested in Chromium only.** Not with a screen reader, on Windows or on a real phone. On the public server, a script checks the API and the first page, and not every screen.
 
 ## Documentation
 
