@@ -161,7 +161,11 @@ async function fine(page: Page, where: string, sizes = [1366, 390, 360]) {
       .map((one) => `${one.id}: ${one.nodes.map((node) => node.html.slice(0, 160)).join(" | ")}`);
     expect(found, `${where} at ${width}`).toEqual([]);
   }
-  if (before) await page.setViewportSize(before);
+  if (!before) return;
+  await page.setViewportSize(before);
+  // The page changes its form a moment after the width. Until then it still has what only a phone
+  // shows, such as the bar at the bottom and a second button to ask.
+  if (before.width >= 720) await expect(page.locator(".app-dock")).toHaveCount(0);
 }
 
 test("a session, from asking with one press to what was learned", async ({ people, later }) => {
